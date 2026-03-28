@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 17 Slides – Self-Hosted Runners: Setup & Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#a78bfa;--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#progress-bar{height:3px;background:var(--border);flex-shrink:0}
+#progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
+#slide-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;position:relative;overflow:hidden}
+.slide{width:100%;max-width:640px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-type{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2rem);line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.slide-body{font-size:clamp(.85rem,3vw,1rem);line-height:1.75;color:#cdd5dd;white-space:pre-line}
+.slide-title .slide-heading{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent)}
+.slide-title .slide-subheading{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--text);margin-bottom:.75rem}
+.slide-title .slide-domain{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.slide-key{border-left:3px solid var(--accent);padding-left:1rem}
+.slide-tip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.slide-tip .slide-type{color:#fbbf24}
+.slide-quiz{background:rgba(255,255,255,.03);border-radius:12px;padding:1.25rem;border:1px solid var(--border)}
+#controls{flex-shrink:0;padding:.75rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);border-top:1px solid var(--border)}
+#btn-prev,#btn-next{background:var(--border);color:var(--text);border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:background .15s}
+#btn-next{background:var(--accent);color:#000;font-weight:600}
+#btn-prev:hover{background:#3d444d}#btn-next:hover{filter:brightness(1.1)}
+#slide-counter{flex:1;text-align:center;font-size:.8rem;color:var(--muted)}
+#btn-audio{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;cursor:pointer;transition:all .15s;flex-shrink:0}
+#btn-audio.speaking{color:var(--accent);border-color:var(--accent)}
+#btn-audio:hover{border-color:var(--accent);color:var(--accent)}
+#speed-select{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:.3rem .5rem;font-size:.75rem;cursor:pointer}
+#ios-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center}
+#ios-overlay.show{display:flex}
+#ios-start-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer}
+#home-btn{position:absolute;top:.75rem;left:.75rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .8rem;font-size:.75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+#home-btn:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-area">
+  <a href="index.html" id="home-btn">← Home</a>
+  <div id="slide-content" class="slide"></div>
+</div>
+<div id="controls">
+  <button id="btn-prev">←</button>
+  <span id="slide-counter">1 / 19</span>
+  <button id="btn-audio" title="Read aloud">🔊</button>
+  <select id="speed-select" title="Speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+  <button id="btn-next">→</button>
+</div>
+<div id="ios-overlay">
+  <div style="font-size:2rem">🔊</div>
+  <div style="color:var(--text);font-size:1.1rem;font-weight:600">Enable Audio Narration?</div>
+  <div style="color:var(--muted);font-size:.9rem">Tap to unlock audio on iOS</div>
+  <button id="ios-start-btn">Start with Audio</button>
+  <button onclick="document.getElementById('ios-overlay').classList.remove('show');startApp(false)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem">Skip audio</button>
+</div>
+<script>
+const SLIDES = [{type:"title",heading:'Day 17',body:`Domain 5: GitHub Actions & Packages · Week 5`},
+{type:"topic",heading:'What are Self-Hosted Runners?',body:`Self-hosted runners are machines YOU manage that execute GitHub Actions workflows. Unlike GitHub-hosted runners (ephemeral VMs managed by GitHub), self-hosted runners are persistent machines under your control — physical servers, VMs, containers, or cloud instances.`},
+{type:"key",heading:'Why Use Self-Hosted Runners?',body:`• Access private network resources
+• Use custom hardware (GPU, ARM, specialized)
+• Run in air-gapped environments
+• Avoid GitHub-hosted runner costs at scale
+• Need longer job timeouts than GitHub-hosted allows`},
+{type:"tip",heading:'Exam Tip: PUBLIC REPO SECURITY RISK',body:`Self-hosted runners on PUBLIC repositories are a CRITICAL security risk.
+
+Anyone can fork a public repo and submit a PR with malicious workflow code that runs on YOUR runner — accessing your network, secrets, and infrastructure.
+
+GitHub recommends: NEVER use self-hosted runners on public repos.`},
+{type:"topic",heading:'Runner Groups & Access Control',body:`Runner groups control which organizations and repositories can use which runners. Enterprise runner groups can be shared across organizations. Organization runner groups can be restricted to specific repos.
+
+Default: newly registered runners go to the default group. New runner groups are NOT accessible to public repos by default.`},
+{type:"key",heading:'Runner Registration Levels',body:`Self-hosted runners can be added at three levels:
+
+Repository level → that repo only
+Organization level → all repos in the org
+Enterprise level → all orgs in the enterprise
+
+Higher-level runners have broader access. Use runner groups to restrict even enterprise runners.`},
+{type:"tip",heading:'Exam Tip: Registration Token',body:`To register a self-hosted runner:
+1. Settings → Actions → Runners → Add runner
+2. Select OS/architecture
+3. Run the provided config commands
+
+The registration token is time-limited and single-use. The runner authenticates to GitHub with this token during setup.`},
+{type:"topic",heading:'Ephemeral Runners',body:`Ephemeral runners process exactly ONE job then deregister automatically. Configured with the --ephemeral flag.
+
+Benefits:
+• Clean state for every job
+• No job-to-job contamination
+• No cache poisoning
+• No persistent attack vectors after job completes`},
+{type:"quiz",heading:'Quick Check',body:`What is the PRIMARY security recommendation for self-hosted runners?
+
+A) Always encrypt runner disk
+B) Use private runner groups only
+C) Never use self-hosted runners on public repos
+D) Disable GITHUB_TOKEN on self-hosted runners
+
+Answer: C — Malicious PR code from forks can execute on your runner in public repos.`},
+{type:"key",heading:'Labels & Job Routing',body:`Jobs route to runners via the runs-on key using labels.
+
+Default labels: self-hosted, linux, windows, macOS, x64, arm64
+
+Custom labels: gpu, high-memory, production, etc.
+
+Logic: ALL labels must match. runs-on: [self-hosted, gpu] requires a runner with BOTH labels.`},
+{type:"topic",heading:'Security Mitigations',body:`For self-hosted runners:
+
+1. Use ephemeral runners (--ephemeral) for isolation
+2. Run in containers for additional sandboxing
+3. Require PR approvals for outside contributors on public repos
+4. Carefully scope runner machine permissions
+5. Consider Just-in-Time runners via API`},
+{type:"tip",heading:'Exam Tip: Ephemeral vs Persistent',body:`Persistent runner: stays registered, handles multiple jobs over time. Risk: contamination between jobs.
+
+Ephemeral runner (--ephemeral): registers → one job → deregisters. Best security isolation.
+
+Just-in-Time runner: registered via API for a single job. Similar to ephemeral but API-driven.`},
+{type:"topic",heading:'Runner Monitoring',body:`Monitor self-hosted runners in:
+• Settings → Actions → Runners (status: idle, active, offline)
+• Runner application logs on the host machine
+• Audit log for runner registration/removal events
+
+Offline runners still appear in the list — jobs queue for them but won't execute.`},
+{type:"quiz",heading:'Final Quiz',body:`A job has runs-on: [self-hosted, linux, gpu]. Which runners can pick it up?
+
+A) Any self-hosted runner
+B) Runners with ANY one of those labels
+C) Only runners with ALL three labels
+D) The first available self-hosted runner
+
+Answer: C — Label matching is AND logic. All specified labels must be present on the runner.`},
+{type:"key",heading:'Day 17 Key Facts',body:`Self-hosted runners: your hardware, your responsibility
+Public repos + self-hosted = critical security risk
+Ephemeral (--ephemeral): one job → deregister
+Runner groups: restrict access by org/repo
+Labels: ALL must match (AND logic)
+Three registration scopes: repo, org, enterprise`},
+{type:"tip",heading:'Exam Tip: Scope vs Group',body:`Two different concepts to keep straight:
+
+Registration scope (repo/org/enterprise) = where the runner is registered
+
+Runner group = access policy controlling which repos/orgs can USE the runner
+
+You can register an enterprise-level runner but restrict it to only 2 orgs via a runner group.`},
+{type:"topic",heading:'Runner Application',body:`The GitHub runner application (actions-runner) runs as a service on the host. Key commands:
+
+./config.sh — configure the runner (registration)
+./run.sh — run as foreground process
+svc.sh install/start — run as background service
+
+Runner logs are in the _diag directory.`},
+{type:"key",heading:'Runner Best Practices',body:`✓ Use ephemeral runners where possible
+✓ Run on dedicated machines (not shared infra)
+✓ Apply least-privilege file system permissions
+✓ Keep runner application updated
+✓ Monitor for unexpected resource usage
+✗ Never use on public repos
+✗ Avoid storing secrets as environment variables`},
+{type:"summary",heading:'Day 17 Summary',body:`✅ Self-hosted runners: your hardware, your control
+✅ NEVER use with public repositories
+✅ Three scopes: repo, org, enterprise
+✅ Runner groups restrict access
+✅ Ephemeral = one job, clean state
+✅ Labels = AND logic for job routing
+
+Next: GitHub Actions Workflows & Security →`}];
+let cur = 0, audioEnabled = false, synth = window.speechSynthesis;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function getTypeLabel(t){
+  const m={title:'Introduction',topic:'Concept',key:'Key Points',tip:'Exam Tip',quiz:'Quick Check',summary:'Summary'};
+  return m[t]||t;
+}
+
+function render(){
+  const s = SLIDES[cur];
+  const el = document.getElementById('slide-content');
+  el.className = 'slide slide-'+s.type;
+  if(s.type==='title'){
+    el.innerHTML = `<div class="slide-type">Day 17 · ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-subheading">${s.subheading||''}</div><div class="slide-body">${s.body}</div>`;
+  } else {
+    el.innerHTML = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+  }
+  document.getElementById('progress-fill').style.width = ((cur+1)/SLIDES.length*100)+'%';
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+  if(audioEnabled) speak(s.heading+'. '+s.body);
+}
+
+function speak(text){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = parseFloat(document.getElementById('speed-select').value);
+  const btn = document.getElementById('btn-audio');
+  btn.classList.add('speaking');
+  u.onend = ()=>btn.classList.remove('speaking');
+  synth.speak(u);
+}
+
+function next(){ if(cur<SLIDES.length-1){ cur++; render(); } }
+function prev(){ if(cur>0){ cur--; render(); } }
+
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-audio').addEventListener('click', ()=>{
+  if(synth.speaking){ synth.cancel(); document.getElementById('btn-audio').classList.remove('speaking'); }
+  else { const s=SLIDES[cur]; speak(s.heading+'. '+s.body); audioEnabled=true; }
+});
+document.getElementById('speed-select').addEventListener('change', ()=>{
+  if(synth.speaking){ const s=SLIDES[cur]; synth.cancel(); speak(s.heading+'. '+s.body); }
+});
+
+let tx=0;
+document.getElementById('slide-area').addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.getElementById('slide-area').addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>50){ dx<0?next():prev(); }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  if(e.key==='ArrowLeft') prev();
+});
+
+function startApp(withAudio){
+  audioEnabled = withAudio;
+  document.getElementById('ios-overlay').classList.remove('show');
+  if(withAudio){ const u=new SpeechSynthesisUtterance(''); synth.speak(u); }
+  render();
+}
+
+if(isIOS){ document.getElementById('ios-overlay').classList.add('show'); }
+else { startApp(false); }
+</script>
+</body>
+</html>

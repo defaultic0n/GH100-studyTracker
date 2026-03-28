@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 5 Slides: SAML SSO Configuration — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 5 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">SAML SSO Configuration</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day5.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 5: SAML SSO Configuration</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-purple", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 5 · Domain 2</div><h1 class="slide-heading" style="color:var(--accent)">SAML SSO Configuration</h1><p style="color:var(--text2);max-width:400px">Federated authentication for GitHub Enterprise</p></div>`, narration: `SAML SSO Configuration. Federated authentication for GitHub Enterprise` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">What is SAML SSO?</h2><ul class="slide-body slide-list"><li>Security Assertion Markup Language Single Sign-On</li><li>GitHub = Service Provider (SP)</li><li>Your IdP = Identity Provider (Okta, Azure AD, etc)</li><li>Users authenticate at IdP, IdP vouches to GitHub</li><li>Users still have GitHub.com accounts</li></ul>`, narration: `What is SAML SSO?. Security Assertion Markup Language Single Sign-On. GitHub = Service Provider (SP). Your IdP = Identity Provider (Okta, Azure AD, etc). Users authenticate at IdP, IdP vouches to GitHub. Users still have GitHub.com accounts` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Domain 2 Weight</h2><p class="slide-body">Domain 2 (Identity & Authentication) is 20–25% of the exam — one of the highest-weighted domains. Study thoroughly.</p></div></div>`, narration: `Domain 2 Weight. Domain 2 (Identity & Authentication) is 20–25% of the exam — one of the highest-weighted domains. Study thoroughly.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Common Identity Providers</h2><ul class="slide-body slide-list"><li>Okta (most common in exam scenarios)</li><li>Microsoft Azure AD / Entra ID</li><li>OneLogin</li><li>PingFederate</li><li>Active Directory Federation Services (ADFS)</li></ul>`, narration: `Common Identity Providers. Okta (most common in exam scenarios). Microsoft Azure AD / Entra ID. OneLogin. PingFederate. Active Directory Federation Services (ADFS)` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SAML Setup: GitHub Side</h2><ul class="slide-body slide-list"><li>Organization Settings → Authentication Security</li><li>Enable SAML SSO toggle</li><li>Enter IdP SSO URL</li><li>Enter IdP Issuer URL</li><li>Paste IdP public certificate</li></ul>`, narration: `SAML Setup: GitHub Side. Organization Settings → Authentication Security. Enable SAML SSO toggle. Enter IdP SSO URL. Enter IdP Issuer URL. Paste IdP public certificate` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SAML Setup: IdP Side</h2><ul class="slide-body slide-list"><li>Create a SAML application for GitHub</li><li>ACS URL: GitHub's callback endpoint</li><li>Entity ID: https://github.com/orgs/<name></li><li>Map attributes: email, username</li><li>Assign users/groups to the app</li></ul>`, narration: `SAML Setup: IdP Side. Create a SAML application for GitHub. ACS URL: GitHub's callback endpoint. Entity ID: https://github.com/orgs/<name>. Map attributes: email, username. Assign users/groups to the app` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Test Before Enforcing!</h2><p class="slide-body">Always use "Test SAML configuration" in GitHub before enforcing. Enforcement without testing can lock out all members.</p></div></div>`, narration: `Test Before Enforcing!. Always use "Test SAML configuration" in GitHub before enforcing. Enforcement without testing can lock out all members.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enabled vs Enforced</h2><ul class="slide-body slide-list"><li>Enabled: SAML optional, GitHub credentials still work</li><li>Enforced: SAML required for all members</li><li>Enforcement removes access for unlinked users</li><li>Outside collaborators exempt from enforcement by default</li><li>Can enforce at org or enterprise level</li></ul>`, narration: `Enabled vs Enforced. Enabled: SAML optional, GitHub credentials still work. Enforced: SAML required for all members. Enforcement removes access for unlinked users. Outside collaborators exempt from enforcement by default. Can enforce at org or enterprise level` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Before Enforcing: Checklist</h2><ul class="slide-body slide-list"><li>All members must have authenticated via SAML once</li><li>Service accounts / machine users need special handling</li><li>Outside collaborators may need PAT re-authorization</li><li>Communicate to users before switching</li><li>Have a rollback plan ready</li></ul>`, narration: `Before Enforcing: Checklist. All members must have authenticated via SAML once. Service accounts / machine users need special handling. Outside collaborators may need PAT re-authorization. Communicate to users before switching. Have a rollback plan ready` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SAML Sessions</h2><ul class="slide-body slide-list"><li>Browser auth creates a SAML session for the org</li><li>Session validity set by IdP (often 8–24 hrs)</li><li>Session expiry requires re-authentication at IdP</li><li>PATs/SSH keys need separate SAML authorization</li><li>Programmatic access ≠ browser session</li></ul>`, narration: `SAML Sessions. Browser auth creates a SAML session for the org. Session validity set by IdP (often 8–24 hrs). Session expiry requires re-authentication at IdP. PATs/SSH keys need separate SAML authorization. Programmatic access ≠ browser session` },
+  { theme: "theme-coral", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">PAT Authorization Gotcha</h2><p class="slide-body">When SAML is enforced, PATs must be explicitly authorized for SSO in user settings. Developers with CI/CD pipelines must do this or their automation breaks.</p></div></div>`, narration: `PAT Authorization Gotcha. When SAML is enforced, PATs must be explicitly authorized for SSO in user settings. Developers with CI/CD pipelines must do this or their automation breaks.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Authorizing PATs for SAML</h2><ul class="slide-body slide-list"><li>User goes to Settings → Developer settings → PATs</li><li>Click "Configure SSO" next to the token</li><li>Authorize for the SAML organization</li><li>PAT now works for SAML-protected resources</li><li>SSH keys follow same process in SSH settings</li></ul>`, narration: `Authorizing PATs for SAML. User goes to Settings → Developer settings → PATs. Click "Configure SSO" next to the token. Authorize for the SAML organization. PAT now works for SAML-protected resources. SSH keys follow same process in SSH settings` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">External Identities</h2><ul class="slide-body slide-list"><li>GitHub maps: GitHub account ↔ IdP NameID</li><li>Created on first SAML authentication</li><li>Org owners can view in Security settings</li><li>Can remove/reset linked identity</li><li>Useful when users change IdP accounts</li></ul>`, narration: `External Identities. GitHub maps: GitHub account ↔ IdP NameID. Created on first SAML authentication. Org owners can view in Security settings. Can remove/reset linked identity. Useful when users change IdP accounts` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">SAML Alone ≠ Auto-Deprovision</h2><p class="slide-body">SAML does not remove users when deprovisioned in IdP. Sessions and tokens may still work. SCIM is required for automatic deprovisioning.</p></div></div>`, narration: `SAML Alone ≠ Auto-Deprovision. SAML does not remove users when deprovisioned in IdP. Sessions and tokens may still work. SCIM is required for automatic deprovisioning.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise vs Org Level SAML</h2><ul class="slide-body slide-list"><li>Org level: configure per organization</li><li>Enterprise level: applies to all orgs in enterprise</li><li>Enterprise-level SAML requires Enterprise Cloud plan</li><li>Org admins cannot override enterprise SAML policy</li><li>Enterprise SAML uses different callback/entity IDs</li></ul>`, narration: `Enterprise vs Org Level SAML. Org level: configure per organization. Enterprise level: applies to all orgs in enterprise. Enterprise-level SAML requires Enterprise Cloud plan. Org admins cannot override enterprise SAML policy. Enterprise SAML uses different callback/entity IDs` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SAML NameID</h2><ul class="slide-body slide-list"><li>The unique identifier the IdP sends for each user</li><li>Must be stable and unique per user</li><li>Usually email or employee ID</li><li>GitHub maps NameID to GitHub account</li><li>Changing NameID breaks the linked identity</li></ul>`, narration: `SAML NameID. The unique identifier the IdP sends for each user. Must be stable and unique per user. Usually email or employee ID. GitHub maps NameID to GitHub account. Changing NameID breaks the linked identity` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Troubleshooting SAML</h2><ul class="slide-body slide-list"><li>Check IdP-side SAML assertions (tools: SAML tracer browser ext)</li><li>Verify certificate matches in GitHub settings</li><li>Check NameID format matches what GitHub expects</li><li>Ensure ACS URL is correct in IdP config</li><li>Enable SAML logging in IdP if available</li></ul>`, narration: `Troubleshooting SAML. Check IdP-side SAML assertions (tools: SAML tracer browser ext). Verify certificate matches in GitHub settings. Check NameID format matches what GitHub expects. Ensure ACS URL is correct in IdP config. Enable SAML logging in IdP if available` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SAML vs EMU: High Level</h2><ul class="slide-body slide-list"><li>SAML SSO: users have personal GitHub accounts + IdP auth</li><li>EMU: GitHub accounts fully controlled/owned by enterprise</li><li>SAML: users can belong to non-enterprise orgs</li><li>EMU: users ONLY exist within the enterprise</li><li>(Full EMU details: Day 8)</li></ul>`, narration: `SAML vs EMU: High Level. SAML SSO: users have personal GitHub accounts + IdP auth. EMU: GitHub accounts fully controlled/owned by enterprise. SAML: users can belong to non-enterprise orgs. EMU: users ONLY exist within the enterprise. (Full EMU details: Day 8)` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 5 Key Points</h2><ul class="slide-body slide-list"><li>SAML SSO = federated auth; GitHub is SP, IdP is source of truth</li><li>Enable → optional SAML. Enforce → required for all</li><li>PATs must be separately authorized for SAML</li><li>SAML alone does NOT auto-deprovision users</li><li>Test configuration before enforcing</li></ul>`, narration: `Summary: Day 5 Key Points. SAML SSO = federated auth; GitHub is SP, IdP is source of truth. Enable → optional SAML. Enforce → required for all. PATs must be separately authorized for SAML. SAML alone does NOT auto-deprovision users. Test configuration before enforcing` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Day 5 Complete</h1><p class="slide-body" style="max-width:400px;text-align:center">Next: Day 6 — SCIM provisioning for automated user lifecycle management.</p><a href="../days/topic-day6.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Day 5 Complete. Next: Day 6 — SCIM provisioning for automated user lifecycle management.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

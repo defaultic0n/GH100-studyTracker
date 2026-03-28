@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 13 Slides – Secret Scanning: Setup, Partners & Push Protection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#a78bfa;--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#progress-bar{height:3px;background:var(--border);flex-shrink:0}
+#progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
+#slide-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;position:relative;overflow:hidden}
+.slide{width:100%;max-width:640px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-type{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2rem);line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.slide-body{font-size:clamp(.85rem,3vw,1rem);line-height:1.75;color:#cdd5dd;white-space:pre-line}
+.slide-title .slide-heading{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent)}
+.slide-title .slide-subheading{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--text);margin-bottom:.75rem}
+.slide-title .slide-domain{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.slide-key{border-left:3px solid var(--accent);padding-left:1rem}
+.slide-tip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.slide-tip .slide-type{color:#fbbf24}
+.slide-quiz{background:rgba(255,255,255,.03);border-radius:12px;padding:1.25rem;border:1px solid var(--border)}
+#controls{flex-shrink:0;padding:.75rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);border-top:1px solid var(--border)}
+#btn-prev,#btn-next{background:var(--border);color:var(--text);border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:background .15s}
+#btn-next{background:var(--accent);color:#000;font-weight:600}
+#btn-prev:hover{background:#3d444d}#btn-next:hover{filter:brightness(1.1)}
+#slide-counter{flex:1;text-align:center;font-size:.8rem;color:var(--muted)}
+#btn-audio{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;cursor:pointer;transition:all .15s;flex-shrink:0}
+#btn-audio.speaking{color:var(--accent);border-color:var(--accent)}
+#btn-audio:hover{border-color:var(--accent);color:var(--accent)}
+#speed-select{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:.3rem .5rem;font-size:.75rem;cursor:pointer}
+#ios-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center}
+#ios-overlay.show{display:flex}
+#ios-start-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer}
+#home-btn{position:absolute;top:.75rem;left:.75rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .8rem;font-size:.75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+#home-btn:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-area">
+  <a href="index.html" id="home-btn">← Home</a>
+  <div id="slide-content" class="slide"></div>
+</div>
+<div id="controls">
+  <button id="btn-prev">←</button>
+  <span id="slide-counter">1 / 20</span>
+  <button id="btn-audio" title="Read aloud">🔊</button>
+  <select id="speed-select" title="Speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+  <button id="btn-next">→</button>
+</div>
+<div id="ios-overlay">
+  <div style="font-size:2rem">🔊</div>
+  <div style="color:var(--text);font-size:1.1rem;font-weight:600">Enable Audio Narration?</div>
+  <div style="color:var(--muted);font-size:.9rem">Tap to unlock audio on iOS</div>
+  <button id="ios-start-btn">Start with Audio</button>
+  <button onclick="document.getElementById('ios-overlay').classList.remove('show');startApp(false)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem">Skip audio</button>
+</div>
+<script>
+const SLIDES = [{type:"title",heading:'Day 13',body:`Domain 4: Secure Development & Compliance · Week 4`},
+{type:"topic",heading:'What is Secret Scanning?',body:`Secret scanning automatically detects secrets, credentials, and tokens committed to GitHub repos. It scans the ENTIRE commit history when enabled — not just new commits. It's free for public repos; requires GHAS for private repos.`},
+{type:"key",heading:'Three Types of Patterns',body:`Partner Patterns — ~200+ service providers (AWS, Stripe, GitHub) register their secret formats.
+
+Custom Patterns — Org/enterprise-defined regex for proprietary secrets.
+
+Non-Provider Patterns — Common patterns like generic API keys, RSA private keys.`},
+{type:"tip",heading:'Exam Tip: Full History Scan',body:`Secret scanning scans the ENTIRE commit history when enabled.
+
+This means historical secrets committed years ago will surface.
+
+Closing an alert does NOT delete the secret from history.
+
+Always: (1) revoke the secret, (2) rotate, (3) close alert.`},
+{type:"topic",heading:'Push Protection',body:`Push protection BLOCKS pushes containing recognized secrets before they enter the repository. Unlike reactive scanning, it's proactive. When a push is blocked, the developer sees the secret type and location and can request a bypass if it's a false positive.`},
+{type:"key",heading:'Bypass Reasons',body:`When push protection blocks a push, developers choose a bypass reason:
+
+• False positive — not actually a secret
+• Used in tests — test/mock credential
+• Fix later — real but needs immediate push
+
+All bypasses are logged in the audit trail.`},
+{type:"tip",heading:'Exam Tip: Bypass Audit Trail',body:`Push protection bypass creates an AUDIT LOG ENTRY.
+
+Org owners can:
+• Review bypass reasons in the audit log
+• Require mandatory bypass review
+• Set up notifications for bypasses
+
+This creates accountability even when bypassed.`},
+{type:"topic",heading:'Partner Program & Auto-Revocation',body:`GitHub partners with 200+ service providers. When a secret is detected in a PUBLIC repo, GitHub notifies the provider. Many providers (AWS, Google Cloud, GitHub itself) AUTO-REVOKE the credential immediately.
+
+This protection applies to ALL public repos — no GHAS needed.`},
+{type:"quiz",heading:'Quick Check',body:`Who performs the auto-revocation of a detected AWS key in a public repo?
+
+A) GitHub deletes the commit
+B) GitHub makes the repo private
+C) AWS revokes the key
+D) The repo owner is required to revoke
+
+Answer: C — GitHub notifies AWS through the partner program. AWS performs the revocation.`},
+{type:"key",heading:'Custom Patterns',body:`Custom patterns allow detection of proprietary secrets.
+
+• Regex-based definition
+• Can be set at repo, org, or enterprise level
+• Enterprise-level applies to ALL repos
+• Test with DRY-RUN before enabling
+• Dry run shows matches without creating alerts`},
+{type:"topic",heading:'Alert States',body:`Secret scanning alerts have these states:
+
+Open — Active alert needing action
+Revoked — Secret invalidated at provider ✓
+False Positive — Not actually a secret ✓
+Used in Tests — Test credential only ✓
+Won't Fix — Acknowledged, not changing ✓
+
+Any state except Open = 'closed' alert.`},
+{type:"tip",heading:'Exam Tip: Custom Pattern Scope',body:`Custom patterns at each level:
+
+Repo level → that repo only
+Org level → all repos in org
+Enterprise level → all repos in all orgs
+
+Org/enterprise patterns apply even if the repo hasn't individually enabled secret scanning — this is important for compliance coverage.`},
+{type:"topic",heading:'Validity Checks',body:`For select partner patterns, GitHub can check if a detected secret is still ACTIVE by probing the provider's API. Alerts show 'Active', 'Inactive', or 'Unknown' validity status. This helps prioritize remediation — focus on active secrets first.`},
+{type:"quiz",heading:'Final Quiz',body:`An org wants to detect a proprietary internal API key format across ALL repos automatically. What should they configure?
+
+A) A custom pattern at repo level in each repo
+B) A custom pattern at organization or enterprise level
+C) A GitHub App with custom webhook listeners
+D) Pre-receive hooks on the GHES server
+
+Answer: B — Org or enterprise level custom patterns apply to all repos automatically.`},
+{type:"key",heading:'Push Protection Setup',body:`Enable push protection:
+• Per repo: Settings → Code security → Push protection
+• Org-wide: Org Settings → Code security → Push protection
+• Enterprise-wide: Enterprise security policy
+
+Requires GHAS for private repos.
+Free for public repos.`},
+{type:"tip",heading:'Exam Tip: Alerts vs Push Protection',body:`Two modes of secret scanning:
+
+Alerts (reactive) — Fires AFTER secret enters repo
+Push protection (proactive) — Blocks BEFORE secret enters repo
+
+Best security: enable BOTH.
+Minimum viable: push protection prevents the mistake.`},
+{type:"topic",heading:'Excluding Paths',body:`Secret scanning can be configured to exclude specific paths using a .github/secret_scanning.yml file. Use this to reduce false positives from test fixture directories, documentation examples, or deliberately non-sensitive pattern matches.`},
+{type:"key",heading:'Day 13 Key Facts',body:`Secret scanning: entire history when enabled
+Push protection: proactive blocking before commit
+Bypass: logged with reason, auditable
+Auto-revocation: done by partner, not GitHub
+Custom patterns: org/enterprise = all repos
+Dry run: test patterns before activating`},
+{type:"summary",heading:'Day 13 Summary',body:`✅ Scans entire commit history on enable
+✅ Push protection = proactive, alerts = reactive
+✅ Bypass creates audit trail
+✅ Auto-revocation by the partner provider
+✅ Enterprise custom patterns cover all repos
+✅ Dry-run before activating custom patterns
+
+Next: Code Scanning with CodeQL →`}];
+let cur = 0, audioEnabled = false, synth = window.speechSynthesis;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function getTypeLabel(t){
+  const m={title:'Introduction',topic:'Concept',key:'Key Points',tip:'Exam Tip',quiz:'Quick Check',summary:'Summary'};
+  return m[t]||t;
+}
+
+function render(){
+  const s = SLIDES[cur];
+  const area = document.getElementById('slide-content');
+  let inner = '';
+  if(s.type==='title'){
+    inner = `<div class="slide-type">${getTypeLabel(s.type)}</div>
+    <div class="slide-heading">${s.heading}</div>
+    <div class="slide-subheading">${s.body.split('\n')[0]||''}</div>
+    <div class="slide-domain">${s.body.split('\n').slice(1).join(' ')}</div>`;
+    area.className='slide slide-title';
+  } else if(s.type==='key'){
+    inner = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide slide-key';
+  } else if(s.type==='tip'){
+    inner = `<div class="slide-type">🎯 ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide slide-tip';
+  } else if(s.type==='quiz'){
+    inner = `<div class="slide-type">❓ ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide slide-quiz';
+  } else {
+    inner = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide';
+  }
+  area.innerHTML = inner;
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+  document.getElementById('progress-fill').style.width = ((cur+1)/SLIDES.length*100)+'%';
+  if(audioEnabled) speak(s.heading+'. '+s.body);
+}
+
+function speak(text){
+  if(!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = parseFloat(document.getElementById('speed-select').value);
+  const btn = document.getElementById('btn-audio');
+  btn.classList.add('speaking');
+  u.onend = ()=>btn.classList.remove('speaking');
+  synth.speak(u);
+}
+
+function next(){ if(cur<SLIDES.length-1){ cur++; render(); } }
+function prev(){ if(cur>0){ cur--; render(); } }
+
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-audio').addEventListener('click', ()=>{
+  if(synth.speaking){ synth.cancel(); document.getElementById('btn-audio').classList.remove('speaking'); }
+  else speak(SLIDES[cur].heading+'. '+SLIDES[cur].body);
+});
+
+let tx=0;
+document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>50){ dx<0?next():prev(); }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  if(e.key==='ArrowLeft') prev();
+});
+
+function startApp(withAudio){
+  audioEnabled = withAudio;
+  document.getElementById('ios-overlay').classList.remove('show');
+  if(withAudio){ const u=new SpeechSynthesisUtterance(''); synth.speak(u); }
+  render();
+}
+
+if(isIOS){ document.getElementById('ios-overlay').classList.add('show'); }
+else { startApp(false); }
+</script>
+</body>
+</html>

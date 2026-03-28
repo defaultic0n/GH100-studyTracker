@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 18 Slides – GitHub Actions: Workflows, Security & Best Practices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#60a5fa;--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#progress-bar{height:3px;background:var(--border);flex-shrink:0}
+#progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
+#slide-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;position:relative;overflow:hidden}
+.slide{width:100%;max-width:640px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-type{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2rem);line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.slide-body{font-size:clamp(.85rem,3vw,1rem);line-height:1.75;color:#cdd5dd;white-space:pre-line}
+.slide-title .slide-heading{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent)}
+.slide-title .slide-subheading{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--text);margin-bottom:.75rem}
+.slide-title .slide-domain{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.slide-key{border-left:3px solid var(--accent);padding-left:1rem}
+.slide-tip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.slide-tip .slide-type{color:#fbbf24}
+.slide-quiz{background:rgba(255,255,255,.03);border-radius:12px;padding:1.25rem;border:1px solid var(--border)}
+#controls{flex-shrink:0;padding:.75rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);border-top:1px solid var(--border)}
+#btn-prev,#btn-next{background:var(--border);color:var(--text);border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:background .15s}
+#btn-next{background:var(--accent);color:#000;font-weight:600}
+#btn-prev:hover{background:#3d444d}#btn-next:hover{filter:brightness(1.1)}
+#slide-counter{flex:1;text-align:center;font-size:.8rem;color:var(--muted)}
+#btn-audio{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;cursor:pointer;transition:all .15s;flex-shrink:0}
+#btn-audio.speaking{color:var(--accent);border-color:var(--accent)}
+#btn-audio:hover{border-color:var(--accent);color:var(--accent)}
+#speed-select{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:.3rem .5rem;font-size:.75rem;cursor:pointer}
+#ios-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center}
+#ios-overlay.show{display:flex}
+#ios-start-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer}
+#home-btn{position:absolute;top:.75rem;left:.75rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .8rem;font-size:.75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+#home-btn:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-area">
+  <a href="index.html" id="home-btn">← Home</a>
+  <div id="slide-content" class="slide"></div>
+</div>
+<div id="controls">
+  <button id="btn-prev">←</button>
+  <span id="slide-counter">1 / 19</span>
+  <button id="btn-audio" title="Read aloud">🔊</button>
+  <select id="speed-select" title="Speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+  <button id="btn-next">→</button>
+</div>
+<div id="ios-overlay">
+  <div style="font-size:2rem">🔊</div>
+  <div style="color:var(--text);font-size:1.1rem;font-weight:600">Enable Audio Narration?</div>
+  <div style="color:var(--muted);font-size:.9rem">Tap to unlock audio on iOS</div>
+  <button id="ios-start-btn">Start with Audio</button>
+  <button onclick="document.getElementById('ios-overlay').classList.remove('show');startApp(false)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem">Skip audio</button>
+</div>
+<script>
+const SLIDES = [{type:"title",heading:'Day 18',body:`Domain 5: GitHub Actions & Packages · Week 5`},
+{type:"topic",heading:'GitHub Actions Core Concepts',body:`Workflows are YAML files in .github/workflows/ triggered by events. A workflow contains one or more jobs. Jobs contain steps. Steps run actions (uses:) or shell commands (run:).
+
+Jobs run in PARALLEL by default.
+Sequential execution requires the needs: key.`},
+{type:"key",heading:'Workflow Structure',body:`on: push              # trigger
+jobs:
+  build:              # job name
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3   # action
+      - run: npm test               # command
+  deploy:
+    needs: [build]    # sequential!`},
+{type:"tip",heading:'Exam Tip: Parallel vs Sequential',body:`Jobs run PARALLEL by default — this is tested!
+
+To make job B wait for job A:
+In job B: needs: [jobA]
+
+If jobA fails:
+• All downstream jobs are SKIPPED by default
+• Override with: if: always() or if: failure()
+
+needs: creates a dependency graph, not just ordering.`},
+{type:"topic",heading:'Secrets & GITHUB_TOKEN',body:`Secrets are encrypted env vars for sensitive data.
+
+Scopes: repository, environment (deployment gate), organization.
+
+Access: \${{ secrets.SECRET_NAME }}
+
+GITHUB_TOKEN: automatically generated per run, scoped to the repository. Best practice: use minimum required permissions.`},
+{type:"key",heading:'GITHUB_TOKEN Permissions',body:`Configure GITHUB_TOKEN permissions:
+
+Workflow-level (top of file):
+permissions:
+  contents: read
+  pull-requests: write
+
+Default can be set to read-all or write-all at org/repo level.
+
+Best practice: set read-all globally, grant write only where needed.`},
+{type:"tip",heading:'Exam Tip: GITHUB_TOKEN Scope',body:`GITHUB_TOKEN is auto-created per workflow run.
+
+It CAN'T trigger other workflows (prevents infinite loops).
+
+It CAN be configured with the permissions: key.
+
+For cross-repo operations: use a PAT or GitHub App token — GITHUB_TOKEN only has access to its own repository.`},
+{type:"topic",heading:'Actions Security: Pinning',body:`Reference actions by commit SHA for maximum security:
+
+Insecure: uses: actions/checkout@v3 (tag is mutable)
+Secure: uses: actions/checkout@f43a0e5 (SHA is immutable)
+
+Why: an attacker who compromises the action's repo can change what @v3 points to. A SHA cannot be changed.`},
+{type:"quiz",heading:'Quick Check',body:`A job must run even if the previous job failed. What condition should you add?
+
+A) on-failure: true
+B) needs: [prev-job] with no condition
+C) if: failure() (or if: always())
+D) allow-failure: true
+
+Answer: C — By default, if a needed job fails, dependent jobs are skipped. Add if: failure() to run on failure, or if: always() to always run.`},
+{type:"key",heading:'Reusable Workflows',body:`Define once, call from anywhere:
+
+REUSABLE WORKFLOW:
+on:
+  workflow_call:    # this makes it reusable
+
+CALLER WORKFLOW:
+jobs:
+  run-ci:
+    uses: org/repo/.github/workflows/ci.yml@main
+    secrets: inherit   # passes all secrets`},
+{type:"tip",heading:'Exam Tip: workflow_call Syntax',body:`Reusable workflows are called at the JOB level, not step level:
+
+✓ jobs:
+     build:
+       uses: org/repo/.github/workflows/ci.yml@main
+
+✗ steps:
+     - uses: org/repo/.github/workflows/ci.yml  # WRONG
+
+The uses: key at job level replaces steps: entirely.`},
+{type:"topic",heading:'pull_request_target — Danger Zone',body:`pull_request_target runs in the BASE branch context (not the fork) with WRITE permissions and CAN access secrets.
+
+Danger: using it with code from an untrusted fork allows the fork to:
+• Access repository secrets
+• Write to the base repository
+• Trigger supply chain attacks`},
+{type:"key",heading:'Safe Triggers for Fork PRs',body:`For workflows triggered by fork pull requests:
+
+SAFE: pull_request
+• Runs in fork context
+• Read-only access
+• No secrets
+
+DANGEROUS: pull_request_target
+• Runs in base context
+• Write access + secrets
+• Should NOT run untrusted fork code`},
+{type:"tip",heading:'Exam Tip: OIDC vs Secrets',body:`For cloud authentication (AWS, Azure, GCP):
+
+OLD WAY: store cloud credentials as secrets — long-lived, need rotation
+
+BEST PRACTICE: OIDC (OpenID Connect)
+• Workflow requests short-lived token from cloud provider
+• No credentials stored in GitHub
+• Token expires after workflow run
+• No rotation required`},
+{type:"quiz",heading:'Final Quiz',body:`An org wants to enforce standard CI across all teams. What feature ensures every team uses the approved workflow?
+
+A) Branch protection rules
+B) Required status checks
+C) Reusable workflows
+D) Organization secrets
+
+Answer: C — Teams call the org's reusable workflow (uses: org/.github/.github/workflows/ci.yml@main) instead of writing their own. Centralized enforcement.`},
+{type:"key",heading:'Day 18 Key Facts',body:`Jobs parallel by default; needs: = sequential
+GITHUB_TOKEN: auto-created, repo-scoped, configurable
+Pin actions to commit SHA for supply chain security
+pull_request_target: dangerous with fork code
+Reusable workflows: uses: at job level, on: workflow_call
+OIDC: short-lived cloud tokens, no stored credentials`},
+{type:"tip",heading:'Exam Tip: Action Policy Levels',body:`Control which actions can be used:
+
+Level 1: Allow all actions (most permissive)
+Level 2: Allow actions from GitHub + verified creators
+Level 3: Allow specific actions by pattern (owner/repo@ref)
+Level 4: Disable Actions entirely
+
+Can be set at enterprise → org → repo level. More restrictive downstream wins.`},
+{type:"topic",heading:'Concurrency & Environments',body:`Concurrency groups prevent multiple simultaneous runs:
+
+concurrency:
+  group: \${{ github.ref }}
+  cancel-in-progress: true
+
+Environments provide deployment gates:
+• Required reviewers (human approval)
+• Environment secrets (scoped to that environment)
+• Wait timer before deployment proceeds`},
+{type:"summary",heading:'Day 18 Summary',body:`✅ Jobs are parallel by default — needs: for sequential
+✅ GITHUB_TOKEN: auto-created, use permissions: key
+✅ Pin actions to SHA for supply chain security
+✅ pull_request_target + fork code = dangerous
+✅ Reusable workflows: uses: at job level
+✅ OIDC > stored credentials for cloud auth
+
+Next: GitHub Packages & Reusable Workflows Deep Dive →`}];
+let cur = 0, audioEnabled = false, synth = window.speechSynthesis;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function getTypeLabel(t){
+  const m={title:'Introduction',topic:'Concept',key:'Key Points',tip:'Exam Tip',quiz:'Quick Check',summary:'Summary'};
+  return m[t]||t;
+}
+
+function render(){
+  const s = SLIDES[cur];
+  const el = document.getElementById('slide-content');
+  el.className = 'slide slide-'+s.type;
+  if(s.type==='title'){
+    el.innerHTML = `<div class="slide-type">Day 18 · ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-subheading">${s.subheading||''}</div><div class="slide-body">${s.body}</div>`;
+  } else {
+    el.innerHTML = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+  }
+  document.getElementById('progress-fill').style.width = ((cur+1)/SLIDES.length*100)+'%';
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+  if(audioEnabled) speak(s.heading+'. '+s.body);
+}
+
+function speak(text){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = parseFloat(document.getElementById('speed-select').value);
+  const btn = document.getElementById('btn-audio');
+  btn.classList.add('speaking');
+  u.onend = ()=>btn.classList.remove('speaking');
+  synth.speak(u);
+}
+
+function next(){ if(cur<SLIDES.length-1){ cur++; render(); } }
+function prev(){ if(cur>0){ cur--; render(); } }
+
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-audio').addEventListener('click', ()=>{
+  if(synth.speaking){ synth.cancel(); document.getElementById('btn-audio').classList.remove('speaking'); }
+  else { const s=SLIDES[cur]; speak(s.heading+'. '+s.body); audioEnabled=true; }
+});
+document.getElementById('speed-select').addEventListener('change', ()=>{
+  if(synth.speaking){ const s=SLIDES[cur]; synth.cancel(); speak(s.heading+'. '+s.body); }
+});
+
+let tx=0;
+document.getElementById('slide-area').addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.getElementById('slide-area').addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>50){ dx<0?next():prev(); }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  if(e.key==='ArrowLeft') prev();
+});
+
+function startApp(withAudio){
+  audioEnabled = withAudio;
+  document.getElementById('ios-overlay').classList.remove('show');
+  if(withAudio){ const u=new SpeechSynthesisUtterance(''); synth.speak(u); }
+  render();
+}
+
+if(isIOS){ document.getElementById('ios-overlay').classList.add('show'); }
+else { startApp(false); }
+</script>
+</body>
+</html>

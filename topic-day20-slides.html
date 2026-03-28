@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 20 Slides – Complete Review & Exam Readiness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#fbbf24;--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#progress-bar{height:3px;background:var(--border);flex-shrink:0}
+#progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
+#slide-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;position:relative;overflow:hidden}
+.slide{width:100%;max-width:640px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-type{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2rem);line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.slide-body{font-size:clamp(.85rem,3vw,1rem);line-height:1.75;color:#cdd5dd;white-space:pre-line}
+.slide-title .slide-heading{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent)}
+.slide-title .slide-subheading{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--text);margin-bottom:.75rem}
+.slide-title .slide-domain{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.slide-key{border-left:3px solid var(--accent);padding-left:1rem}
+.slide-tip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.slide-tip .slide-type{color:#fbbf24}
+.slide-quiz{background:rgba(255,255,255,.03);border-radius:12px;padding:1.25rem;border:1px solid var(--border)}
+#controls{flex-shrink:0;padding:.75rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);border-top:1px solid var(--border)}
+#btn-prev,#btn-next{background:var(--border);color:var(--text);border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:background .15s}
+#btn-next{background:var(--accent);color:#000;font-weight:600}
+#btn-prev:hover{background:#3d444d}#btn-next:hover{filter:brightness(1.1)}
+#slide-counter{flex:1;text-align:center;font-size:.8rem;color:var(--muted)}
+#btn-audio{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;cursor:pointer;transition:all .15s;flex-shrink:0}
+#btn-audio.speaking{color:var(--accent);border-color:var(--accent)}
+#btn-audio:hover{border-color:var(--accent);color:var(--accent)}
+#speed-select{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:.3rem .5rem;font-size:.75rem;cursor:pointer}
+#ios-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center}
+#ios-overlay.show{display:flex}
+#ios-start-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer}
+#home-btn{position:absolute;top:.75rem;left:.75rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .8rem;font-size:.75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+#home-btn:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-area">
+  <a href="index.html" id="home-btn">← Home</a>
+  <div id="slide-content" class="slide"></div>
+</div>
+<div id="controls">
+  <button id="btn-prev">←</button>
+  <span id="slide-counter">1 / 18</span>
+  <button id="btn-audio" title="Read aloud">🔊</button>
+  <select id="speed-select" title="Speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+  <button id="btn-next">→</button>
+</div>
+<div id="ios-overlay">
+  <div style="font-size:2rem">🔊</div>
+  <div style="color:var(--text);font-size:1.1rem;font-weight:600">Enable Audio Narration?</div>
+  <div style="color:var(--muted);font-size:.9rem">Tap to unlock audio on iOS</div>
+  <button id="ios-start-btn">Start with Audio</button>
+  <button onclick="document.getElementById('ios-overlay').classList.remove('show');startApp(false)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem">Skip audio</button>
+</div>
+<script>
+const SLIDES = [{type:"title",heading:'Day 20',body:`GH-100 GitHub Administration Certification · All Domains · Week 5 🎓`},
+{type:"key",heading:'Domain 1: Enterprise Fundamentals',body:`GHEC: SaaS, GitHub-managed
+GHES: self-hosted VM, air-gap capable
+Management Console: port 8443
+ghe-support-bundle: collects diagnostics (NO repo data)
+ghe-support-bundle -u: generates AND uploads directly
+Dormant (90 days): still consumes a license seat
+Suspended: does NOT consume a seat`},
+{type:"tip",heading:'Exam Tip: Domain 1 Must-Knows',body:`Critical Domain 1 items:
+
+1. Air-gapped environment → GHES (not GHEC)
+2. Port 8443 → Management Console
+3. LDAP integration → GHES only, not GHEC
+4. 90-day dormant → still = 1 seat
+5. backup-utils version must be ≥ GHES version
+6. Restore requires maintenance mode first`},
+{type:"key",heading:'Domain 2: Auth & Identities',body:`SAML SSO: 3 required fields (Sign-on URL, Issuer, Certificate)
+SCIM: requires SAML first; automates provisioning
+Team Sync: Azure AD and Okta ONLY; ~1 hour interval
+EMU: enterprise-controlled, no public repos, no outside activity
+GitHub App: own identity, fine-grained, org-installable
+OAuth App: acts as the user
+Fine-grained PAT: repo-scoped with specific permissions`},
+{type:"tip",heading:'Exam Tip: Domain 2 Must-Knows',body:`Critical Domain 2 items:
+
+1. SCIM requires SAML to be set up first
+2. Team Sync ONLY supports Azure AD and Okta
+3. EMU accounts cannot create public repos or join outside orgs
+4. GitHub App = its own identity (not the user)
+5. Deploy keys: per-repo SSH keys, can be read-only or read-write
+6. PAT authorization required after SAML enforcement`},
+{type:"topic",heading:'Domain 3: Access & Permissions',body:`5 permission levels: Read → Triage → Write → Maintain → Admin
+
+Know Triage and Maintain specifically:
+• Triage: manage issues/PRs, no write access to code
+• Maintain: manage repo settings, no sensitive/destructive actions
+
+Security Manager: team-based role for security visibility without admin`},
+{type:"key",heading:'Domain 3: Rulesets vs Branch Protection',body:`Classic Branch Protection:
+• Repository level only
+• Cannot target multiple repos at once
+• Admin bypass by default
+
+Rulesets (modern):
+• Organization AND enterprise level
+• Apply to all/filtered repos at once
+• Bypass lists are explicit
+• 'Include administrators' removes admin bypass`},
+{type:"tip",heading:'Exam Tip: Domain 3 Must-Knows',body:`Critical Domain 3 items:
+
+1. Effective permission = HIGHEST across all team memberships
+2. CODEOWNERS: LAST matching rule wins
+3. Nested teams: children inherit parents (not vice versa)
+4. Internal repos: visible to enterprise members only
+5. Deleted repo: 90-day recovery window
+6. Rulesets = org/enterprise level; classic = repo only`},
+{type:"quiz",heading:'Domain 1-3 Quiz',body:`An org wants branch protection on all 300 repos. New repos should get it automatically. What should they use?
+
+A) A GitHub Action to copy protection rules on repo creation
+B) Branch protection rules set manually per repo
+C) Organization-level rulesets targeting all repos
+D) Enterprise policy enabling required status checks
+
+Answer: C — Org-level rulesets apply to all current AND future repos automatically. Classic branch protection = per-repo only.`},
+{type:"key",heading:'Domain 4: Security Features',body:`Secret Scanning: full history; partner auto-revocation; push protection = proactive
+Dependabot Alerts: requires dependency graph for private repos
+Dependabot Security Updates: auto-PRs for vulnerable deps
+Dependabot Version Updates: needs dependabot.yml config file
+Code Scanning: CodeQL or SARIF; default suite for CI; 90-day alert retention
+GHAS required for private repos (secret scanning, code scanning, push protection)`},
+{type:"tip",heading:'Exam Tip: Domain 4 Must-Knows',body:`Critical Domain 4 items:
+
+1. Dependabot alerts/security updates ≠ GHAS required
+2. Version updates ONLY needs the dependabot.yml file
+3. SARIF = third-party tool integration format
+4. CodeQL default suite = recommended for CI
+5. Audit logs: 180 days; git events NOT default
+6. Push protection bypass is logged in audit trail`},
+{type:"key",heading:'Domain 5: Actions & Packages',body:`Self-hosted + public repo = NEVER (security risk)
+Ephemeral runner: one job → deregister
+Runner registration: repo, org, or enterprise level
+Job sequence: needs: key (parallel by default)
+Reusable workflow: on: workflow_call; called with uses: in job
+pull_request_target: dangerous with fork code
+ghcr.io: container registry; write:packages to publish`},
+{type:"tip",heading:'Exam Tip: Domain 5 Must-Knows',body:`Critical Domain 5 items:
+
+1. Self-hosted runners + public repos = critical risk
+2. Ephemeral runners: best isolation per job
+3. Pin actions to commit SHA (not @v2 tags)
+4. Reusable workflow: uses: at job level, NOT step level
+5. GITHUB_TOKEN: same-repo only; restricted with permissions:
+6. Cache: 10 GB limit, 7-day eviction, immutable keys`},
+{type:"quiz",heading:'Final Practice Question',body:`A company deprovisioned an employee in Okta. Their GitHub EMU account is still active. Which feature is misconfigured?
+
+A) SAML SSO
+B) SCIM provisioning
+C) Team synchronization
+D) Enterprise policy enforcement
+
+Answer: B — SCIM is responsible for deprovisioning. SAML handles authentication only. SCIM should have automatically suspended the GitHub account when the Okta user was deprovisioned.`},
+{type:"topic",heading:'Exam Format Reminders',body:`GH-100 GitHub Administration:
+
+• Multiple choice questions
+• Scenario-based questions (most common)
+• Domain weights:
+  — User Support: 15%
+  — Auth/Identities: 20%
+  — Deployment/Licensing: 15%
+  — Access/Permissions: 20%
+  — Security/Compliance: 10%
+  — Actions: 20%`},
+{type:"key",heading:'High-Value Scenario Patterns',body:`Scenario: 'auto-deprovision when employee leaves' → EMU + SCIM
+Scenario: 'apply rules to all repos centrally' → Org/enterprise rulesets
+Scenario: 'block secrets before commit' → Push protection
+Scenario: 'clean isolated job environment' → Ephemeral runners
+Scenario: 'cloud auth without stored credentials' → OIDC
+Scenario: 'air-gapped GitHub deployment' → GHES`},
+{type:"tip",heading:'Last-Minute Study Tips',body:`Focus your final review on:
+
+• SCIM vs SAML vs Team Sync distinctions
+• Rulesets vs classic branch protection
+• GITHUB_TOKEN permissions and limitations
+• pull_request_target dangers
+• Dependabot's three features (alerts, security updates, version updates)
+• EMU restrictions
+• Audit log retention: 180 days`},
+{type:"summary",heading:"You're Ready! 🎓",body:`✅ Domain 1: GHES vs GHEC, port 8443, dormancy, support bundles
+✅ Domain 2: SAML → SCIM, Team Sync (Azure AD/Okta only), EMUs
+✅ Domain 3: 5 permission levels, rulesets vs classic rules, CODEOWNERS
+✅ Domain 4: Push protection, Dependabot 3 features, SARIF, audit logs
+✅ Domain 5: Ephemeral runners, reusable workflows, OIDC, ghcr.io
+
+🎯 Good luck on your GH-100 exam!`}];
+let cur = 0, audioEnabled = false, synth = window.speechSynthesis;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function getTypeLabel(t){
+  const m={title:'Introduction',topic:'Concept',key:'Key Points',tip:'Exam Tip',quiz:'Quick Check',summary:'Summary'};
+  return m[t]||t;
+}
+
+function render(){
+  const s = SLIDES[cur];
+  const el = document.getElementById('slide-content');
+  el.className = 'slide slide-'+s.type;
+  if(s.type==='title'){
+    el.innerHTML = `<div class="slide-type">Day 20 · ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-subheading">${s.subheading||''}</div><div class="slide-body">${s.body}</div>`;
+  } else {
+    el.innerHTML = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+  }
+  document.getElementById('progress-fill').style.width = ((cur+1)/SLIDES.length*100)+'%';
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+  if(audioEnabled) speak(s.heading+'. '+s.body);
+}
+
+function speak(text){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = parseFloat(document.getElementById('speed-select').value);
+  const btn = document.getElementById('btn-audio');
+  btn.classList.add('speaking');
+  u.onend = ()=>btn.classList.remove('speaking');
+  synth.speak(u);
+}
+
+function next(){ if(cur<SLIDES.length-1){ cur++; render(); } }
+function prev(){ if(cur>0){ cur--; render(); } }
+
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-audio').addEventListener('click', ()=>{
+  if(synth.speaking){ synth.cancel(); document.getElementById('btn-audio').classList.remove('speaking'); }
+  else { const s=SLIDES[cur]; speak(s.heading+'. '+s.body); audioEnabled=true; }
+});
+document.getElementById('speed-select').addEventListener('change', ()=>{
+  if(synth.speaking){ const s=SLIDES[cur]; synth.cancel(); speak(s.heading+'. '+s.body); }
+});
+
+let tx=0;
+document.getElementById('slide-area').addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.getElementById('slide-area').addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>50){ dx<0?next():prev(); }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  if(e.key==='ArrowLeft') prev();
+});
+
+function startApp(withAudio){
+  audioEnabled = withAudio;
+  document.getElementById('ios-overlay').classList.remove('show');
+  if(withAudio){ const u=new SpeechSynthesisUtterance(''); synth.speak(u); }
+  render();
+}
+
+if(isIOS){ document.getElementById('ios-overlay').classList.add('show'); }
+else { startApp(false); }
+</script>
+</body>
+</html>

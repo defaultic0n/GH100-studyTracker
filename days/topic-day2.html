@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2: Managing GitHub Enterprise Cloud — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 2: Managing GitHub Enterprise Cloud</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day2-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 1: Support GitHub Enterprise</div>
+    <h1>Managing GitHub Enterprise Cloud</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 1 · Session 2 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>Enterprise Cloud Administration Overview</h2>
+      <p>As an enterprise administrator on GitHub Enterprise Cloud, you work primarily through the enterprise account settings at <code>github.com/enterprises/&lt;enterprise-slug&gt;</code>. From here you manage organizations, policies, billing, security, and compliance.</p>
+<div class="def-box"><div class="def-term">Enterprise Slug</div>The URL-safe identifier for your enterprise account, used in API endpoints and navigation. Example: <code>github.com/enterprises/acme-corp</code></div>
+<p>Enterprise owners can add and remove organizations from the enterprise, apply policies, configure identity management, and view usage data — all without needing to be an owner in each individual organization.</p>
+    </section>
+    <section class="section" id="sec2">
+      <h2>Managing Organizations in GHEC</h2>
+      <p>Organizations are the primary unit of collaboration within GitHub Enterprise. An enterprise account can contain multiple organizations, allowing different teams or business units to have their own spaces while remaining under enterprise governance.</p>
+<div class="def-box"><div class="def-term">Creating Organizations</div>Enterprise owners can create new organizations directly within the enterprise account, or transfer existing organizations into the enterprise.</div>
+<div class="highlight">When you <strong>transfer</strong> an existing organization to an enterprise, it retains all its existing settings but becomes subject to enterprise policies. Members retain their existing roles.</div>
+<p>You can also <strong>remove</strong> an organization from an enterprise. The organization becomes independent (GitHub Free or Team tier) and is no longer subject to enterprise policies.</p>
+<div class="exam-tip">Know the difference: creating an org in an enterprise vs transferring an existing org. Transferred orgs keep their data and members but gain enterprise policy enforcement.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Enterprise Policies</h2>
+      <p>Enterprise policies let you enforce consistent governance across all organizations. Policies can either <strong>enforce a specific setting</strong> or <strong>allow organizations to choose</strong>.</p>
+<div class="def-box"><div class="def-term">Policy Enforcement</div>When a policy is enforced at the enterprise level, organization owners cannot override it. Examples: restricting repository visibility changes, enforcing 2FA, restricting base permissions.</div>
+<p>Key enterprise policies include:</p>
+<ul>
+<li><strong>Repository policies</strong>: Who can create repos, default visibility, forking rules</li>
+<li><strong>Team policies</strong>: Who can create teams, team visibility</li>
+<li><strong>Actions policies</strong>: Which Actions can be used, runner groups</li>
+<li><strong>Security policies</strong>: Advanced Security, secret scanning, Dependabot</li>
+</ul>
+<div class="exam-tip">When enterprise policy is set to "enforced," the option is greyed out in org settings. When set to "allow organizations to configure," org admins have freedom to choose.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>Billing and License Management</h2>
+      <p>GitHub Enterprise Cloud billing is managed at the enterprise level. Enterprise owners can view, manage, and report on usage.</p>
+<div class="def-box"><div class="def-term">Billing Manager</div>A role in the enterprise that has read-only access to billing information. Billing managers cannot manage enterprise members or settings — they only see billing data.</div>
+<p>The enterprise billing page shows:</p>
+<ul>
+<li>License seat usage and available seats</li>
+<li>GitHub Actions minutes consumed (for hosted runners)</li>
+<li>GitHub Packages storage usage</li>
+<li>GitHub Advanced Security committer count</li>
+</ul>
+<div class="warning-box">GitHub Advanced Security (GHAS) is billed separately from Enterprise seats. GHAS is licensed per <strong>unique active committer</strong> — not per seat. A committer who pushes to multiple repos counts once.</div>
+<p>Enterprise owners can download billing and license reports as CSV files for auditing purposes.</p>
+    </section>
+    <section class="section" id="sec5">
+      <h2>Enterprise Audit Log</h2>
+      <p>The enterprise audit log records every significant action taken within the enterprise — by users, organization owners, and enterprise administrators.</p>
+<div class="def-box"><div class="def-term">Audit Log</div>A chronological record of events in the enterprise. Each entry includes: actor, action, affected resource, timestamp, and IP address.</div>
+<p>Enterprise owners can access the audit log and:</p>
+<ul>
+<li>Search and filter by event type, actor, date range</li>
+<li>Export audit log data as JSON or CSV</li>
+<li>Stream audit log data in real time to external SIEM tools</li>
+</ul>
+<div class="highlight">Audit log <strong>streaming</strong> allows you to send events in real time to Amazon S3, Azure Blob Storage, Google Cloud Storage, Splunk, or Datadog. This is essential for compliance use cases.</div>
+<div class="exam-tip">Audit log retention: GitHub retains enterprise audit logs for 7 days in the web UI, but audit log streaming can preserve events indefinitely in your storage system. Know this distinction.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day1.html" class="nav-btn" style="text-decoration:none">← Day 1</a>
+    <a href="topic-day2-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day3.html" class="nav-btn" style="text-decoration:none">Day 3 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `An enterprise owner wants to ensure that no organization admin can change repository visibility to public. How should this be configured?`, options: ["Configure a branch protection rule", "Set an enterprise policy to restrict visibility changes", "Enable secret scanning in each organization", "Create a GitHub Actions workflow to detect changes"], answer: 1, explanation: `Enterprise policies allow owners to enforce settings across all organizations. Restricting repository visibility changes is a standard enterprise policy.` },
+    { question: `What role should be assigned to a person who needs to view billing information for the enterprise but should NOT be able to manage members or settings?`, options: ["Enterprise owner", "Organization owner", "Billing manager", "Security manager"], answer: 2, explanation: `The billing manager role provides read-only access to billing data without granting administrative permissions over the enterprise.` },
+    { question: `GitHub Advanced Security is billed based on which metric?`, options: ["Number of repositories with GHAS enabled", "Number of unique active committers", "Number of enterprise seat licenses", "Number of secret scanning alerts"], answer: 1, explanation: `GHAS is licensed per unique active committer — a developer who commits to multiple repos with GHAS enabled is counted only once.` },
+    { question: `How long does GitHub retain enterprise audit logs in the web UI?`, options: ["24 hours", "30 days", "7 days", "90 days"], answer: 2, explanation: `GitHub retains audit logs in the web UI for 7 days. Audit log streaming must be configured to retain events longer-term.` },
+    { question: `An existing organization with 50 repositories and 200 members is transferred to an enterprise account. What happens to the existing repos and members?`, options: ["All repos are deleted and must be recreated", "Repos and members are retained; enterprise policies now apply", "Members lose their roles and must be re-invited", "The org is converted to a new GitHub Free account"], answer: 1, explanation: `When an organization is transferred to an enterprise, all existing data (repos, members, teams) is preserved. The org simply becomes subject to enterprise policies.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_2', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_2')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

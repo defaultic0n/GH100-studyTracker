@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 18: GitHub Actions: Workflows, Security & Best Practices — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 18: GitHub Actions: Workflows, Security & Best Practices</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 5</div>
+  <h1>GitHub Actions: Workflows, Security & Best Practices</h1>
+  <p class="hero-meta">Day 18 · Week Week 5 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s18-1">1. GitHub Actions Core Concepts</a>
+<a href="#s18-2">2. Secrets & Environment Variables</a>
+<a href="#s18-3">3. Workflow Permissions & Security</a>
+<a href="#s18-4">4. Reusable Workflows</a>
+<a href="#s18-5">5. Actions Security Best Practices</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s18-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">GitHub Actions Core Concepts</div></div><div class="section-body"><p class="section-text">GitHub Actions is GitHub's CI/CD platform. Key concepts: Workflows are YAML files in .github/workflows/ that define automated processes. A workflow is triggered by events (push, pull_request, schedule, etc.) and consists of jobs. Jobs contain steps. Steps run actions or shell commands. Jobs run in parallel by default; sequential execution requires the needs key. Each job runs in a fresh environment (on GitHub-hosted runners).</p><div class="defs"><div class="def"><div class="def-term">Workflow</div><div class="def-desc">YAML file in .github/workflows/ defining automated processes triggered by events</div></div><div class="def"><div class="def-term">Job</div><div class="def-desc">A collection of steps that run on the same runner in sequence</div></div><div class="def"><div class="def-term">Step</div><div class="def-desc">An individual task within a job — either an action (uses:) or a shell command (run:)</div></div><div class="def"><div class="def-term">Action</div><div class="def-desc">A reusable unit of workflow logic, hosted at a GitHub repo and referenced with uses:</div></div><div class="def"><div class="def-term">Event</div><div class="def-desc">The trigger that starts a workflow (push, pull_request, schedule, workflow_dispatch, etc.)</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Jobs run in PARALLEL by default. To run sequentially: job2 must use needs: [job1]. The needs key defines dependencies between jobs. A failed job causes all dependent jobs to be skipped unless you use if: always() or if: failure().</div></div></div></div><div class="section" id="s18-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">Secrets & Environment Variables</div></div><div class="section-body"><p class="section-text">Secrets are encrypted environment variables for sensitive data. Scopes: repository secrets (all workflows in repo), environment secrets (workflows referencing that environment), organization secrets (repos permitted by admin). Access in workflows: ${{ secrets.SECRET_NAME }}. Secrets are masked in logs automatically. GitHub Actions has several default environment variables (GITHUB_TOKEN, GITHUB_REF, GITHUB_SHA, GITHUB_WORKSPACE, etc.).</p><div class="defs"><div class="def"><div class="def-term">GITHUB_TOKEN</div><div class="def-desc">Automatically generated token for each workflow run — provides scoped access to the repository</div></div><div class="def"><div class="def-term">Environment Secrets</div><div class="def-desc">Secrets scoped to a deployment environment — only accessible when job references that environment</div></div><div class="def"><div class="def-term">Secret Masking</div><div class="def-desc">Automatic redaction of secret values in workflow logs</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">GITHUB_TOKEN is automatically created for each workflow run with the repository's scope. Its default permissions can be configured: read-all or write-all at org/repo level, or per-workflow with permissions: key. Best practice: use minimum required permissions.</div></div></div></div><div class="section" id="s18-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Workflow Permissions & Security</div></div><div class="section-body"><p class="section-text">Actions can be restricted at org/enterprise level: allow all actions, allow actions from GitHub/verified creators only, allow specific actions by pattern (owner/repo@version), or disable actions entirely. The permissions key in a workflow file restricts GITHUB_TOKEN permissions for that specific workflow. Best practice: set permissions: read-all at top and grant write permissions only to specific jobs that need it.</p><div class="defs"><div class="def"><div class="def-term">Actions Policy</div><div class="def-desc">Org/enterprise setting controlling which third-party actions can be used</div></div><div class="def"><div class="def-term">permissions key</div><div class="def-desc">Workflow-level setting restricting the GITHUB_TOKEN's permissions for that run</div></div><div class="def"><div class="def-term">Pinning</div><div class="def-desc">Referencing actions by commit SHA instead of a mutable tag (e.g., @v2) to prevent supply chain attacks</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Action pinning: instead of uses: actions/checkout@v3, use uses: actions/checkout@abc123def (commit SHA). This prevents a compromised action version from injecting malicious code. Critical for high-security workflows. GitHub Dependabot can auto-update pinned action SHAs.</div></div></div></div><div class="section" id="s18-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Reusable Workflows</div></div><div class="section-body"><p class="section-text">Reusable workflows allow you to define a workflow once and call it from other workflows. A reusable workflow uses on: workflow_call as its trigger. It is called using the jobs.<job_id>.uses key with the path org/repo/.github/workflows/file.yml@ref. Inputs and outputs can be defined. Secrets can be passed using secrets: inherit (passes all secrets) or by explicitly passing named secrets. Reusable workflows help enforce consistent CI/CD patterns across an organization.</p><div class="defs"><div class="def"><div class="def-term">workflow_call</div><div class="def-desc">The trigger that makes a workflow reusable — called by other workflows</div></div><div class="def"><div class="def-term">uses:</div><div class="def-desc">The key used in a job to call a reusable workflow instead of specifying steps</div></div><div class="def"><div class="def-term">secrets: inherit</div><div class="def-desc">Passes all calling workflow's secrets to the reusable workflow</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Reusable workflow syntax:
+
+caller workflow: uses: org/repo/.github/workflows/ci.yml@main
+
+reusable workflow: on: workflow_call:
+
+Organizations use reusable workflows to enforce standards — teams must use the org-approved workflow rather than writing their own.</div></div></div></div><div class="section" id="s18-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Actions Security Best Practices</div></div><div class="section-body"><p class="section-text">Key security practices for GitHub Actions: (1) Pin actions to commit SHAs to prevent supply chain attacks; (2) Use minimum required GITHUB_TOKEN permissions; (3) Avoid using pull_request_target with untrusted code from forks; (4) Use environment protection rules for production deployments; (5) Avoid storing secrets in workflow files; (6) Use OIDC (OpenID Connect) for cloud authentication instead of long-lived credentials; (7) Review third-party actions before use.</p><div class="defs"><div class="def"><div class="def-term">pull_request_target</div><div class="def-desc">Dangerous trigger — runs in the context of the BASE branch with write permissions, can access secrets</div></div><div class="def"><div class="def-term">OIDC</div><div class="def-desc">OpenID Connect — allows workflows to authenticate to cloud providers without storing credentials as secrets</div></div><div class="def"><div class="def-term">Supply Chain Attack</div><div class="def-desc">Attack where a compromised action dependency injects malicious code into your workflow</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">pull_request_target runs with WRITE access to the base repo and can access secrets. Using it with untrusted fork code is a severe security vulnerability. If you need to run a workflow on PRs from forks, use pull_request (read-only) instead.</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. How do you make job B run only after job A completes successfully?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp18-0')"><span class="option-letter">A.</span> List job A before job B in the YAML file</div><div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp18-0')"><span class="option-letter">B.</span> Set job B's runs-on to wait for job A</div><div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp18-0')"><span class="option-letter">C.</span> Use needs: [jobA] in job B's definition</div><div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp18-0')"><span class="option-letter">D.</span> Set a condition: after-job: jobA in job B</div></div><div class="explanation" id="exp18-0">💡 The needs: key defines job dependencies in GitHub Actions. Without needs:, all jobs run in parallel. With needs: [jobA], job B waits for job A to complete successfully before starting.</div></div><div class="question-card"><div class="question-text">Q2. What is the MOST SECURE way to reference a third-party action in a workflow?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,2,'exp18-1')"><span class="option-letter">A.</span> uses: owner/action@latest</div><div class="option" data-q="1" onclick="answerQuestion(1,1,2,'exp18-1')"><span class="option-letter">B.</span> uses: owner/action@v2</div><div class="option" data-q="1" onclick="answerQuestion(1,2,2,'exp18-1')"><span class="option-letter">C.</span> uses: owner/action@a1b2c3d4 (full commit SHA)</div><div class="option" data-q="1" onclick="answerQuestion(1,3,2,'exp18-1')"><span class="option-letter">D.</span> uses: owner/action (no version)</div></div><div class="explanation" id="exp18-1">💡 Pinning to a full commit SHA (e.g., @a1b2c3d) is the most secure approach. Tags like @v2 are mutable — an attacker who compromises the action's repo can change what @v2 points to. A commit SHA is immutable.</div></div><div class="question-card"><div class="question-text">Q3. Which trigger should be used with caution because it runs workflows with write access and secrets on PR code?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,2,'exp18-2')"><span class="option-letter">A.</span> push</div><div class="option" data-q="2" onclick="answerQuestion(2,1,2,'exp18-2')"><span class="option-letter">B.</span> pull_request</div><div class="option" data-q="2" onclick="answerQuestion(2,2,2,'exp18-2')"><span class="option-letter">C.</span> pull_request_target</div><div class="option" data-q="2" onclick="answerQuestion(2,3,2,'exp18-2')"><span class="option-letter">D.</span> workflow_dispatch</div></div><div class="explanation" id="exp18-2">💡 pull_request_target runs in the context of the base branch (not the fork) with write access and can access secrets. Using it with untrusted fork code creates a security vulnerability where a fork PR can access your repo's secrets.</div></div><div class="question-card"><div class="question-text">Q4. A reusable workflow uses on: workflow_call. How is it invoked from another workflow?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,2,'exp18-3')"><span class="option-letter">A.</span> trigger: org/repo/.github/workflows/ci.yml@main</div><div class="option" data-q="3" onclick="answerQuestion(3,1,2,'exp18-3')"><span class="option-letter">B.</span> import: org/repo/.github/workflows/ci.yml@main</div><div class="option" data-q="3" onclick="answerQuestion(3,2,2,'exp18-3')"><span class="option-letter">C.</span> uses: org/repo/.github/workflows/ci.yml@main (in a job definition)</div><div class="option" data-q="3" onclick="answerQuestion(3,3,2,'exp18-3')"><span class="option-letter">D.</span> include: org/repo/.github/workflows/ci.yml@main</div></div><div class="explanation" id="exp18-3">💡 Reusable workflows are called using the uses: key in a job definition (not in steps). The path follows the format org/repo/.github/workflows/filename.yml@ref. This replaces the steps: key for that job.</div></div><div class="question-card"><div class="question-text">Q5. What is the recommended alternative to storing cloud credentials as GitHub secrets for production deployments?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,2,'exp18-4')"><span class="option-letter">A.</span> Store credentials as environment variables instead of secrets</div><div class="option" data-q="4" onclick="answerQuestion(4,1,2,'exp18-4')"><span class="option-letter">B.</span> Use a GitHub App with cloud provider permissions</div><div class="option" data-q="4" onclick="answerQuestion(4,2,2,'exp18-4')"><span class="option-letter">C.</span> OIDC (OpenID Connect) federation with the cloud provider</div><div class="option" data-q="4" onclick="answerQuestion(4,3,2,'exp18-4')"><span class="option-letter">D.</span> Embed credentials directly in the workflow YAML</div></div><div class="explanation" id="exp18-4">💡 OIDC allows GitHub Actions to request a short-lived token from the cloud provider (AWS, Azure, GCP) without storing long-lived credentials as secrets. This eliminates credential rotation requirements and reduces the secret sprawl attack surface.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day18-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 18;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

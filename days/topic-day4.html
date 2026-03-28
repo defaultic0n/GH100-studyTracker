@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4: Support Bundles & Troubleshooting — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 4: Support Bundles & Troubleshooting</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day4-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 1: Support GitHub Enterprise</div>
+    <h1>Support Bundles & Troubleshooting</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 1 · Session 4 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>Support Bundles Explained</h2>
+      <p>When things go wrong with GitHub Enterprise, GitHub Support needs diagnostic data. A <strong>support bundle</strong> is a compressed archive containing system logs, configuration data, and diagnostic output — everything Support needs to investigate an issue.</p>
+<div class="def-box"><div class="def-term">Support Bundle</div>A compressed archive (.tar.gz) generated from a GHES instance containing: system logs, application logs, configuration settings (sanitized), performance metrics, and diagnostic output. Does NOT contain repository data or user content.</div>
+<p>Support bundles can be generated in two ways:</p>
+<ul>
+<li>Via the <strong>Management Console</strong>: navigate to Support → Generate Bundle</li>
+<li>Via <strong>admin SSH</strong>: run <code>ghe-support-bundle -o /tmp/bundle.tar.gz</code></li>
+</ul>
+<div class="exam-tip">Support bundles do not contain sensitive user data, repository contents, or credentials. They contain logs and system configuration. This is safe to send to GitHub Support.</div>
+    </section>
+    <section class="section" id="sec2">
+      <h2>Support Bundle Contents & Types</h2>
+      <p>There are different types of support bundles for different situations:</p>
+<div class="def-box"><div class="def-term">Standard Bundle</div>The default bundle type. Contains logs from the past 2 days plus system diagnostics. Use for most issues.</div>
+<div class="def-box"><div class="def-term">Extended Bundle</div>Contains logs from the past 8 days. Use for intermittent issues or problems that occurred several days ago. Generated with <code>ghe-support-bundle -e</code> flag.</div>
+<p>Bundle contents typically include:</p>
+<ul>
+<li>Application logs (GitHub app, Gitaly, Pages, etc.)</li>
+<li>System logs (syslog, audit, kernel)</li>
+<li>Performance metrics and resource usage</li>
+<li>Current configuration (passwords/secrets are redacted)</li>
+</ul>
+<div class="highlight">You can also generate a support bundle from the <strong>enterprise settings on GitHub.com</strong> for GHEC issues — different from GHES bundles, but same concept.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Troubleshooting Methodology</h2>
+      <p>When users report issues with GitHub Enterprise, follow a structured troubleshooting approach:</p>
+<p><strong>1. Gather information</strong>: What exactly is failing? For which users? When did it start? Any recent changes?</p>
+<p><strong>2. Check system health</strong>: Review the GHES management console dashboard, run <code>ghe-diagnostics</code>, check that all services are running.</p>
+<p><strong>3. Examine logs</strong>: Relevant log files in GHES are in <code>/var/log/github/</code>. The <code>production.log</code> file shows application-level errors.</p>
+<p><strong>4. Check resources</strong>: CPU, memory, disk usage — resource exhaustion causes many GHES issues. Monitor storage especially (code search index grows continuously).</p>
+<div class="def-box"><div class="def-term">Nomad / Services</div>GHES uses Nomad to orchestrate internal services. If a service is unhealthy, <code>ghe-nomad-jobs</code> shows status. <code>ghe-diagnostics</code> includes service health checks.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>Common GHES Issues & Solutions</h2>
+      <p>Several categories of issues appear frequently in GHES environments:</p>
+<div class="highlight"><strong>Authentication failures</strong>: Usually caused by misconfigured SAML/LDAP settings. Test authentication in the Management Console before enabling it for all users.</div>
+<div class="highlight"><strong>Git operation failures</strong>: Often caused by storage issues on the Gitaly service. Check disk usage and Gitaly service health.</div>
+<div class="highlight"><strong>Actions failures</strong>: Self-hosted runners disconnecting, network issues, or misconfigured runner groups. Check runner status in Actions settings.</div>
+<div class="highlight"><strong>Slow performance</strong>: Usually resource exhaustion (CPU, memory, disk I/O). Use <code>ghe-diagnostics</code> and system monitoring to identify bottlenecks.</div>
+<div class="exam-tip">For the exam, know that most GHES problems have a structured diagnostic path: 1) Check Management Console dashboard, 2) Run ghe-diagnostics, 3) Generate support bundle, 4) Contact GitHub Support with bundle attached.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>Working with GitHub Support</h2>
+      <p>GitHub Enterprise customers have access to GitHub Support, with different service levels based on subscription:</p>
+<div class="def-box"><div class="def-term">GitHub Support Tiers</div>
+<ul style="margin:.3rem 0 0">
+<li><strong>GitHub Support</strong>: Standard support included with Enterprise</li>
+<li><strong>Premium Support</strong>: Faster SLAs, dedicated support portal</li>
+<li><strong>Premium Plus / GitHub Engineering Direct</strong>: Highest tier with named engineers</li>
+</ul>
+</div>
+<p>When filing a support ticket, always include:</p>
+<ul>
+<li>Support bundle (for GHES issues)</li>
+<li>Detailed description of the problem</li>
+<li>Steps to reproduce</li>
+<li>When the problem started</li>
+<li>Any recent changes made to the system</li>
+</ul>
+<div class="highlight">GitHub Support tickets can also be submitted directly from the GitHub Enterprise admin interface, which automatically attaches some diagnostic information.</div>
+<div class="exam-tip">Know that enterprise owners can submit support tickets directly from the enterprise settings UI. This is faster than the support portal for common issues.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day3.html" class="nav-btn" style="text-decoration:none">← Day 3</a>
+    <a href="topic-day4-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day5.html" class="nav-btn" style="text-decoration:none">Day 5 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `An administrator needs to troubleshoot an intermittent issue that occurred 5 days ago. What type of support bundle should they generate?`, options: ["Standard bundle (past 2 days)", "Extended bundle (past 8 days)", "Custom bundle with specific log files", "Diagnostics bundle only"], answer: 1, explanation: `Extended support bundles contain logs from the past 8 days, making them appropriate for investigating issues that occurred several days ago.` },
+    { question: `Which command generates a support bundle from the GHES administrative SSH interface?`, options: ["ghe-diagnostics", "ghe-support-bundle", "ghe-backup", "ghe-maintenance"], answer: 1, explanation: `ghe-support-bundle is the command used to generate a support bundle from the admin SSH interface on GHES.` },
+    { question: `A user reports they cannot authenticate to GHES. The admin suspects the SAML configuration is incorrect. Where should the admin first test the SAML configuration?`, options: ["In the GitHub organization settings", "In the Management Console", "By editing the SAML config file directly", "In the GitHub Actions settings"], answer: 1, explanation: `The Management Console is where GHES authentication methods (SAML, LDAP, CAS) are configured and tested.` },
+    { question: `What does a GHES support bundle contain?`, options: ["Repository data and user files", "System logs, configuration, and diagnostics (no user content)", "Only error logs from the past 24 hours", "Database dump with all user records"], answer: 1, explanation: `Support bundles contain logs, configuration data, and diagnostics. They do NOT contain repository contents, user files, or unredacted secrets.` },
+    { question: `An enterprise owner wants to submit a support ticket for a GHEC issue. What is the most efficient way to do this?`, options: ["Email GitHub support directly", "Post in the GitHub Community forum", "Submit directly from the enterprise settings UI", "Create a public issue on github/docs"], answer: 2, explanation: `Enterprise owners can submit support tickets directly from the enterprise settings UI, which streamlines the process and automatically attaches some diagnostic information.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_4', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_4')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

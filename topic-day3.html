@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3: SAML SSO Configuration — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--teal2:#14b8a6;--text:#e6edf3;--text2:#8b949e;--border:#30363d;--purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-left{display:flex;align-items:center;gap:12px}.nav-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:12px;padding:3px 8px;border-radius:20px}
+.nav-title{font-weight:600;font-size:14px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-family:monospace;font-size:18px;font-weight:700;color:var(--teal)}.timer.warning{color:var(--amber)}
+.progress-bar{position:fixed;top:56px;left:0;right:0;height:3px;background:var(--border);z-index:99}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .3s}
+.hero{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a2332 100%);border-bottom:1px solid var(--border);padding:48px 24px 40px;text-align:center}
+.hero-domain{color:var(--teal);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-family:"Playfair Display",serif;font-size:clamp(24px,5vw,40px);font-weight:700;line-height:1.2;margin-bottom:16px}
+.hero-meta{color:var(--text2);font-size:14px}main{max-width:800px;margin:0 auto;padding:32px 20px 120px}
+.content-section{margin-bottom:48px;padding:32px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden}
+.content-section::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.section-number{font-size:64px;font-weight:900;color:var(--border);position:absolute;top:16px;right:20px;line-height:1;font-family:"Playfair Display",serif}
+.content-section h2{font-family:"Playfair Display",serif;font-size:22px;margin-bottom:16px;color:var(--teal)}
+.section-body{line-height:1.8;color:#cdd5de;font-size:15px}.section-body p{margin-bottom:12px}
+.section-body ul,.section-body ol{margin:12px 0 12px 24px}.section-body li{margin-bottom:8px}
+.section-body strong{color:var(--text)}.section-body code{background:var(--bg3);color:var(--teal);padding:2px 6px;border-radius:4px;font-size:13px;font-family:monospace}
+.highlight{display:inline-block;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;margin:0 4px 8px 0}
+.def-box{background:var(--bg3);border-left:3px solid var(--blue);padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.def-term{font-weight:700;color:var(--blue);display:block;margin-bottom:4px}.def-body{font-size:14px;color:var(--text2);line-height:1.6}
+.exam-tip{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:14px 16px;border-radius:8px;margin-top:16px;font-size:14px;color:#fde68a}
+.tip-icon{margin-right:8px}
+.quiz-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:32px;margin-top:48px}
+.quiz-section h2{font-family:"Playfair Display",serif;font-size:24px;color:var(--teal);margin-bottom:24px}
+.quiz-item{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}.quiz-item:last-of-type{border-bottom:none}
+.quiz-q{font-size:15px;font-weight:500;margin-bottom:12px;line-height:1.6}.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;text-align:left;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;transition:all .2s}
+.opt-btn:hover:not([disabled]){border-color:var(--teal);color:var(--teal)}.opt-btn.correct{background:rgba(52,211,153,.15);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(248,113,113,.15);border-color:var(--coral);color:var(--coral)}
+.feedback{padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;margin-top:8px}
+.feedback.correct{background:rgba(52,211,153,.1);color:var(--green)}.feedback.wrong{background:rgba(248,113,113,.1);color:var(--coral)}
+.explanation{background:var(--bg3);padding:12px 14px;border-radius:8px;font-size:13px;color:var(--text2);margin-top:8px;line-height:1.6}
+.quiz-score{text-align:center;padding:24px;background:var(--bg3);border-radius:8px;margin-top:20px;display:none}
+.quiz-score .score-num{font-size:48px;font-weight:900;color:var(--teal);font-family:"Playfair Display",serif}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,17,23,.97);border-top:1px solid var(--border);padding:16px 20px;display:flex;gap:12px;justify-content:center;backdrop-filter:blur(12px);z-index:100}
+.btn{padding:12px 24px;border-radius:8px;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--teal);color:#0d1117}.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-done{background:var(--green);color:#0d1117}.btn-done.marked{background:var(--bg3);color:var(--green);border:1px solid var(--green)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+</style></head><body>
+<nav><div class="nav-left"><span class="nav-badge">Day 3</span><span class="nav-title">SAML SSO Configuration</span></div><div class="timer" id="timer">30:00</div></nav>
+<div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+<div class="hero"><div class="hero-domain">Domain 2: Manage Identities and Authentication</div><h1>SAML SSO Configuration</h1><p class="hero-meta">📖 Reading Session &nbsp;·&nbsp; 30 minutes &nbsp;·&nbsp; 5 sections + quiz</p></div>
+<main>
+<section class="content-section" id="section-1">
+  <div class="section-number">01</div>
+  <h2>SAML SSO Fundamentals</h2>
+  <span class="highlight">SAML 2.0</span><span class="highlight">Identity Provider</span><span class="highlight">Service Provider</span><span class="highlight">assertions</span>
+  <div class="section-body"><p><strong>SAML 2.0</strong> (Security Assertion Markup Language) is the protocol GitHub uses for Single Sign-On. It enables users to authenticate once with an Identity Provider (IdP) and access GitHub without separate credentials.</p><p><strong>Key roles:</strong></p><ul><li><strong>Identity Provider (IdP):</strong> The system that authenticates users and issues SAML assertions. Examples: Okta, Azure Active Directory, OneLogin, Ping Identity.</li><li><strong>Service Provider (SP):</strong> GitHub. It receives SAML assertions and grants access based on them.</li></ul><p>SAML assertions contain: user identity (NameID), attributes (email, username), and authentication context. GitHub validates the assertion signature using the IdP's X.509 certificate.</p></div>
+  <div class="def-box"><span class="def-term">SAML 2.0</span><span class="def-body">Security Assertion Markup Language — XML-based protocol for SSO between IdP and service providers.</span></div><div class="def-box"><span class="def-term">Identity Provider (IdP)</span><span class="def-body">System that authenticates users and issues SAML assertions. Examples: Okta, Azure AD, OneLogin.</span></div><div class="def-box"><span class="def-term">SAML Assertion</span><span class="def-body">XML document issued by IdP containing user identity, attributes, and authentication statement.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Know the three main IdPs: Okta, Azure AD, and OneLogin. GitHub is always the Service Provider. The IdP issues assertions; GitHub validates them.</div>
+</section>
+<section class="content-section" id="section-2">
+  <div class="section-number">02</div>
+  <h2>Configuring SAML SSO for GitHub Organizations</h2>
+  <span class="highlight">SSO URL</span><span class="highlight">certificate</span><span class="highlight">NameID format</span><span class="highlight">test SAML</span>
+  <div class="section-body"><p>SAML SSO is configured at the organization level for GHEC, or at the enterprise level for Enterprise Managed Users (EMUs). Configuration requires:</p><ol><li>Create an app in your IdP (GitHub-specific or custom SAML app)</li><li>Configure GitHub Org Settings → Security → SAML SSO</li><li>Enter the IdP's <strong>Sign-on URL</strong> (SAML SSO URL)</li><li>Upload the IdP's <strong>X.509 certificate</strong></li><li>Set the <strong>NameID format</strong> (typically email or username)</li><li><strong>Test SAML configuration</strong> before enabling</li></ol><p>Always test before enabling enforcement to avoid locking yourself out!</p></div>
+  <div class="def-box"><span class="def-term">Sign-on URL</span><span class="def-body">The IdP URL GitHub redirects users to for SAML authentication.</span></div><div class="def-box"><span class="def-term">X.509 Certificate</span><span class="def-body">Certificate used to verify the digital signature on SAML assertions from the IdP.</span></div><div class="def-box"><span class="def-term">NameID</span><span class="def-body">The SAML attribute used to identify the user — typically email address or username.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Always test SAML before enforcing it. Enforcement prevents non-SSO login, potentially locking out admins. Test with a non-admin user first.</div>
+</section>
+<section class="content-section" id="section-3">
+  <div class="section-number">03</div>
+  <h2>SAML Enforcement and Linked Identities</h2>
+  <span class="highlight">SAML enforcement</span><span class="highlight">linked external identity</span><span class="highlight">personal access tokens</span><span class="highlight">OAuth tokens</span>
+  <div class="section-body"><p>SAML SSO has two modes in GitHub:</p><ul><li><strong>Enabled (not enforced):</strong> Members can authenticate with or without SSO. SSO-authenticated sessions get access to private org data via SAML.</li><li><strong>Enforced:</strong> All org members MUST authenticate via SAML to access org resources. Members without linked identities are removed.</li></ul><p>When enforced, <strong>personal access tokens (PATs)</strong> and <strong>SSH keys</strong> must be authorized (linked) to the SAML org before they can access org resources. OAuth Apps also need SAML authorization.</p><p>Admins can view and revoke linked external identities from Org Settings → SAML Single Sign-On.</p></div>
+  <div class="def-box"><span class="def-term">SAML Enforcement</span><span class="def-body">Org setting requiring all members to use SSO. Non-SSO access to private resources is blocked.</span></div><div class="def-box"><span class="def-term">Linked Identity</span><span class="def-body">A GitHub account connected to an IdP identity via SAML SSO authentication.</span></div><div class="def-box"><span class="def-term">SAML-Authorized Token</span><span class="def-body">A PAT or SSH key that has been authorized to access a SAML-enforced organization.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> When SAML is enforced: PATs and SSH keys MUST be authorized for the org. Existing tokens lose org access until authorized. This is a common exam scenario.</div>
+</section>
+<section class="content-section" id="section-4">
+  <div class="section-number">04</div>
+  <h2>Supported Identity Providers</h2>
+  <span class="highlight">Okta</span><span class="highlight">Azure Active Directory</span><span class="highlight">OneLogin</span><span class="highlight">attribute mapping</span>
+  <div class="section-body"><p>GitHub officially supports SAML SSO integration with several major IdPs:</p><ul><li><strong>Okta:</strong> GitHub has a dedicated Okta app in the Okta Integration Network. Supports both SAML SSO and SCIM provisioning.</li><li><strong>Azure Active Directory (Azure AD / Microsoft Entra ID):</strong> Enterprise Gallery app available. Strong integration with Microsoft's ecosystem.</li><li><strong>OneLogin:</strong> Available as a connector in OneLogin. Supports SAML and SCIM.</li><li><strong>PingFederate:</strong> Supported for SAML.</li></ul><p>Any SAML 2.0-compliant IdP can technically be configured, but the above have official GitHub documentation and tested configurations.</p></div>
+  <div class="def-box"><span class="def-term">Okta</span><span class="def-body">Popular cloud identity provider with native GitHub SAML and SCIM integration.</span></div><div class="def-box"><span class="def-term">Azure AD</span><span class="def-body">Microsoft's cloud identity platform (now Entra ID) with GitHub Enterprise integration.</span></div><div class="def-box"><span class="def-term">SCIM</span><span class="def-body">System for Cross-domain Identity Management — used alongside SAML for automated user provisioning.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Okta, Azure AD, and OneLogin are the 'big three' IdPs for GitHub. SCIM is separate from SAML — SAML handles authentication, SCIM handles provisioning.</div>
+</section>
+<section class="content-section" id="section-5">
+  <div class="section-number">05</div>
+  <h2>Troubleshooting SAML SSO</h2>
+  <span class="highlight">SAML error codes</span><span class="highlight">certificate expiry</span><span class="highlight">NameID mismatch</span><span class="highlight">linked identity removal</span>
+  <div class="section-body"><p>Common SAML SSO issues and resolutions:</p><ul><li><strong>Certificate expired:</strong> Update the X.509 certificate in GitHub Org Settings before the IdP certificate rotates. Expired certs cause all SSO logins to fail.</li><li><strong>NameID mismatch:</strong> If the NameID format changed in the IdP (e.g., from email to username), GitHub can't match the assertion to an existing linked identity. Fix by updating the NameID mapping.</li><li><strong>User removed from org:</strong> After enforcing SAML, users with unlinked identities are removed. They need to re-authenticate via SSO to rejoin.</li><li><strong>PAT not authorized:</strong> After SAML enforcement, users must authorize each PAT for the org at github.com/settings/tokens.</li></ul></div>
+  <div class="def-box"><span class="def-term">Certificate Rotation</span><span class="def-body">Process of updating the IdP's X.509 certificate in GitHub before the old one expires.</span></div><div class="def-box"><span class="def-term">NameID Mismatch</span><span class="def-body">When the IdP's NameID format changes and GitHub can't match the assertion to a linked identity.</span></div><div class="def-box"><span class="def-term">Orphaned Linked Identity</span><span class="def-body">A GitHub user whose IdP account no longer exists — can be removed by org admins.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Certificate expiry breaks ALL SAML logins instantly. Plan certificate rotation in advance. NameID mismatch is another common failure mode — ensure consistent NameID format.</div>
+</section>
+<div class="quiz-section"><h2>📝 Session Quiz</h2>
+<div class="quiz-item" id="quiz-0">
+  <p class="quiz-q"><strong>Q1.</strong> In SAML SSO, what role does GitHub play?</p>
+  <div class="options"><button class="opt-btn" data-qi="0" data-oi="0" onclick="checkAnswer(0,0,2)">Identity Provider (IdP)</button><button class="opt-btn" data-qi="0" data-oi="1" onclick="checkAnswer(0,1,2)">Certificate Authority</button><button class="opt-btn" data-qi="0" data-oi="2" onclick="checkAnswer(0,2,2)">Service Provider (SP)</button><button class="opt-btn" data-qi="0" data-oi="3" onclick="checkAnswer(0,3,2)">Assertion Consumer only</button></div>
+  <div class="feedback" id="fb-0" style="display:none"></div>
+  <div class="explanation" id="exp-0" style="display:none"><strong>Explanation:</strong> GitHub is always the Service Provider (SP) in SAML SSO. It receives and validates SAML assertions issued by the Identity Provider.</div>
+</div>
+<div class="quiz-item" id="quiz-1">
+  <p class="quiz-q"><strong>Q2.</strong> After enabling SAML SSO enforcement, what happens to existing PATs?</p>
+  <div class="options"><button class="opt-btn" data-qi="1" data-oi="0" onclick="checkAnswer(1,0,1)">They continue working without changes</button><button class="opt-btn" data-qi="1" data-oi="1" onclick="checkAnswer(1,1,1)">They must be authorized for the SAML org</button><button class="opt-btn" data-qi="1" data-oi="2" onclick="checkAnswer(1,2,1)">They are automatically deleted</button><button class="opt-btn" data-qi="1" data-oi="3" onclick="checkAnswer(1,3,1)">They only work for public repositories</button></div>
+  <div class="feedback" id="fb-1" style="display:none"></div>
+  <div class="explanation" id="exp-1" style="display:none"><strong>Explanation:</strong> When SAML is enforced, existing PATs lose org access until explicitly authorized. Users must visit their token settings and authorize each token for the SAML org.</div>
+</div>
+<div class="quiz-item" id="quiz-2">
+  <p class="quiz-q"><strong>Q3.</strong> Which of the following are supported IdPs for GitHub SAML SSO?</p>
+  <div class="options"><button class="opt-btn" data-qi="2" data-oi="0" onclick="checkAnswer(2,0,1)">AWS Cognito and Google Workspace only</button><button class="opt-btn" data-qi="2" data-oi="1" onclick="checkAnswer(2,1,1)">Okta, Azure AD, and OneLogin</button><button class="opt-btn" data-qi="2" data-oi="2" onclick="checkAnswer(2,2,1)">Only Okta is officially supported</button><button class="opt-btn" data-qi="2" data-oi="3" onclick="checkAnswer(2,3,1)">Any OpenID Connect provider</button></div>
+  <div class="feedback" id="fb-2" style="display:none"></div>
+  <div class="explanation" id="exp-2" style="display:none"><strong>Explanation:</strong> GitHub officially supports Okta, Azure Active Directory, OneLogin, and PingFederate for SAML SSO. Any SAML 2.0-compliant IdP can be used.</div>
+</div>
+<div class="quiz-item" id="quiz-3">
+  <p class="quiz-q"><strong>Q4.</strong> What is the difference between SAML 'enabled' and 'enforced'?</p>
+  <div class="options"><button class="opt-btn" data-qi="3" data-oi="0" onclick="checkAnswer(3,0,1)">No difference — both require SSO</button><button class="opt-btn" data-qi="3" data-oi="1" onclick="checkAnswer(3,1,1)">Enabled allows optional SSO; enforced requires it for org access</button><button class="opt-btn" data-qi="3" data-oi="2" onclick="checkAnswer(3,2,1)">Enforced applies only to repos, not teams</button><button class="opt-btn" data-qi="3" data-oi="3" onclick="checkAnswer(3,3,1)">Enabled is for GHES; enforced is for GHEC</button></div>
+  <div class="feedback" id="fb-3" style="display:none"></div>
+  <div class="explanation" id="exp-3" style="display:none"><strong>Explanation:</strong> Enabled means SSO is available but optional. Enforced means ALL access to org resources requires SAML authentication.</div>
+</div>
+<div class="quiz-item" id="quiz-4">
+  <p class="quiz-q"><strong>Q5.</strong> What GitHub setting is used to authorize a PAT for a SAML-enforced org?</p>
+  <div class="options"><button class="opt-btn" data-qi="4" data-oi="0" onclick="checkAnswer(4,0,1)">Org Settings → Applications</button><button class="opt-btn" data-qi="4" data-oi="1" onclick="checkAnswer(4,1,1)">github.com/settings/tokens → Configure SSO</button><button class="opt-btn" data-qi="4" data-oi="2" onclick="checkAnswer(4,2,1)">Org Settings → Security</button><button class="opt-btn" data-qi="4" data-oi="3" onclick="checkAnswer(4,3,1)">github.com/settings/security</button></div>
+  <div class="feedback" id="fb-4" style="display:none"></div>
+  <div class="explanation" id="exp-4" style="display:none"><strong>Explanation:</strong> After SAML enforcement, users must visit their PAT settings page (github.com/settings/tokens) and click 'Configure SSO' to authorize each token for the organization.</div>
+</div>
+<div class="quiz-score" id="quiz-score"><div class="score-num" id="score-num">0/5</div><p style="color:var(--text2);margin-top:8px">Review missed topics before moving on!</p></div>
+<button class="btn btn-primary" style="margin-top:20px;width:100%" onclick="submitQuiz()">Submit Quiz</button>
+</div></main>
+<div class="done-bar">
+  <a href="index.html" class="btn btn-secondary">← Dashboard</a>
+  <a href="topic-day3-slides.html" class="btn btn-secondary">▶ Slides</a>
+  <button class="btn btn-done" id="done-btn" onclick="markDone()">✓ Mark Complete</button>
+</div>
+<script>
+let seconds=1800;
+const timerEl=document.getElementById("timer"),progressEl=document.getElementById("progress");
+function fmt(s){return Math.floor(s/60).toString().padStart(2,"0")+":"+("0"+(s%60)).slice(-2)}
+timerEl.textContent=fmt(seconds);
+setInterval(()=>{seconds--;timerEl.textContent=fmt(seconds);timerEl.className="timer"+(seconds<300?" warning":"");progressEl.style.width=((1800-seconds)/1800*100)+"%";if(seconds<=0)timerEl.textContent="00:00"},1000);
+const answers={};const correct=[2, 1, 1, 1, 1];
+function checkAnswer(qi,oi,ca){
+  if(answers[qi]!==undefined)return;answers[qi]=oi;
+  document.querySelectorAll('[data-qi="'+qi+'"]').forEach(b=>{b.disabled=true;if(+b.dataset.oi===ca)b.classList.add("correct");else if(+b.dataset.oi===oi)b.classList.add("wrong")});
+  const fb=document.getElementById("fb-"+qi);fb.style.display="block";fb.className="feedback "+(oi===ca?"correct":"wrong");fb.textContent=oi===ca?"✓ Correct!":"✗ Incorrect";
+  document.getElementById("exp-"+qi).style.display="block";
+}
+function submitQuiz(){
+  let score=0;for(let i=0;i<5;i++)if(answers[i]===correct[i])score++;
+  const sc=document.getElementById("quiz-score");sc.style.display="block";
+  document.getElementById("score-num").textContent=score+"/5";sc.scrollIntoView({behavior:"smooth"});
+  localStorage.setItem("gh100-quiz-day3",score+"/5");
+}
+function markDone(){localStorage.setItem("gh100-done-day3","1");const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}
+window.addEventListener("load",()=>{if(localStorage.getItem("gh100-done-day3")==="1"){const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 6: SCIM Provisioning & Deprovisioning — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 6: SCIM Provisioning & Deprovisioning</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day6-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 2: Manage User Identities and Authentication</div>
+    <h1>SCIM Provisioning & Deprovisioning</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 2 · Session 6 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>What is SCIM?</h2>
+      <p>SCIM (System for Cross-domain Identity Management) is a standard protocol for automating user provisioning and deprovisioning. While SAML SSO handles authentication, SCIM handles the user <em>lifecycle</em>.</p>
+<div class="def-box"><div class="def-term">SCIM</div>An open standard (RFC 7642-7644) that allows Identity Providers to automatically create, update, and delete user accounts in connected applications. For GitHub, this means automatically adding users to organizations and removing them when they leave.</div>
+<p>The key distinction from SAML:</p>
+<ul>
+<li><strong>SAML SSO</strong>: Handles who can log in (authentication)</li>
+<li><strong>SCIM</strong>: Handles who gets provisioned/deprovisioned (user lifecycle)</li>
+</ul>
+<div class="exam-tip">This is one of the most tested distinctions in Domain 2: SAML authenticates, SCIM provisions. You need BOTH for a complete identity management solution.</div>
+    </section>
+    <section class="section" id="sec2">
+      <h2>SCIM in GitHub</h2>
+      <p>SCIM for GitHub organizations works alongside SAML SSO. When a user is added to a GitHub group/application in your IdP, SCIM automatically adds them to the GitHub organization. When removed from the IdP, SCIM automatically removes them.</p>
+<div class="def-box"><div class="def-term">SCIM Provisioning Flow</div>1. Admin adds user to GitHub app group in IdP → 2. IdP sends SCIM CREATE request to GitHub → 3. GitHub adds user to organization → 4. User receives invitation email (or is auto-added for enterprise-level SCIM)</div>
+<div class="def-box"><div class="def-term">SCIM Deprovisioning Flow</div>1. Admin removes user from IdP (or user is offboarded) → 2. IdP sends SCIM DELETE/PATCH request to GitHub → 3. GitHub removes user from organization → 4. User immediately loses access to all org resources</div>
+<div class="highlight">SCIM solves the "ghost user" problem where former employees still have active GitHub access after leaving the organization because no one remembered to remove them from GitHub.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Configuring SCIM</h2>
+      <p>SCIM configuration requires both a GitHub side and an IdP side setup.</p>
+<p><strong>GitHub side requirements</strong>:</p>
+<ul>
+<li>SAML SSO must be enabled (SCIM requires SAML)</li>
+<li>Generate a SCIM API token (an org owner's PAT with <code>admin:org</code> scope)</li>
+<li>The SCIM endpoint URL: <code>https://api.github.com/scim/v2/organizations/&lt;org&gt;</code></li>
+</ul>
+<p><strong>IdP side</strong>:</p>
+<ul>
+<li>Configure the SCIM provisioning app with GitHub's endpoint URL</li>
+<li>Add the SCIM API token as the bearer token</li>
+<li>Map user attributes (email, username, display name)</li>
+<li>Assign provisioning scope (which users/groups sync)</li>
+</ul>
+<div class="warning-box">The SCIM API token must be from an organization owner with a current, valid SAML-authorized PAT. If the token expires or the user loses org ownership, SCIM will stop working.</div>
+<div class="exam-tip">SCIM requires SAML SSO to be enabled. You cannot use SCIM without SAML SSO. They work together.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>SCIM User Attributes</h2>
+      <p>SCIM uses a standardized schema to communicate user attributes between the IdP and GitHub. Key attributes:</p>
+<div class="def-box"><div class="def-term">userName</div>Maps to the GitHub username. The IdP should send a value that matches or creates a valid GitHub username. Usually set to email or employee ID.</div>
+<div class="def-box"><div class="def-term">emails</div>The user's email address. GitHub uses this to match SCIM provisioning to existing GitHub accounts (if the user already has a GitHub account with that email).</div>
+<p>When SCIM provisions a new user to an organization:</p>
+<ul>
+<li>If the user has an existing GitHub account with the matching email → they're invited to the org</li>
+<li>If no matching account exists → a new GitHub account is created (for some IdP configurations)</li>
+</ul>
+<div class="highlight">The <code>externalId</code> attribute (the IdP's unique identifier) is what SCIM uses to track the mapping between IdP users and GitHub users. This must be consistent — changing it breaks the link.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>SCIM vs Manual User Management</h2>
+      <p>Without SCIM, administrators must manually manage user membership in GitHub organizations. SCIM automates this at scale.</p>
+<p>Benefits of SCIM:</p>
+<ul>
+<li><strong>Immediate deprovisioning</strong>: Users lose access the moment they're removed from the IdP</li>
+<li><strong>Consistent provisioning</strong>: No forgetting to add users to GitHub</li>
+<li><strong>Audit trail</strong>: SCIM events appear in the organization audit log</li>
+<li><strong>Reduced admin overhead</strong>: No manual GitHub user management needed</li>
+</ul>
+<div class="def-box"><div class="def-term">Just-in-Time (JIT) Provisioning</div>An alternative to SCIM where users are automatically added to an organization on their first SAML login. JIT is simpler but does NOT handle deprovisioning — users remain in the org even after IdP access is removed.</div>
+<div class="exam-tip">JIT provisioning adds users on first login but does NOT remove them when deprovisioned. SCIM handles both provisioning AND deprovisioning. For offboarding security, SCIM is superior to JIT.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day5.html" class="nav-btn" style="text-decoration:none">← Day 5</a>
+    <a href="topic-day6-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day7.html" class="nav-btn" style="text-decoration:none">Day 7 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `What is the primary difference between SAML SSO and SCIM in GitHub?`, options: ["SAML manages repos; SCIM manages users", "SAML handles authentication; SCIM handles user lifecycle (provisioning/deprovisioning)", "SAML is for GHES only; SCIM is for GHEC only", "They are two names for the same protocol"], answer: 1, explanation: `SAML SSO controls authentication (who can log in). SCIM controls the user lifecycle — automatically adding and removing users based on IdP changes.` },
+    { question: `A user is removed from the GitHub group in the IdP while SCIM is configured. What happens to their GitHub organization access?`, options: ["Nothing happens until their SAML session expires", "They are immediately removed from the GitHub organization", "They receive a 30-day grace period before removal", "They must manually contact an admin to be removed"], answer: 1, explanation: `With SCIM configured, removing a user from the IdP triggers an immediate deprovisioning event, removing them from the GitHub organization right away.` },
+    { question: `What is required before SCIM can be configured for a GitHub organization?`, options: ["Two-factor authentication must be enforced", "SAML SSO must be enabled", "All users must have linked their accounts", "The organization must have GitHub Advanced Security"], answer: 1, explanation: `SCIM requires SAML SSO to be enabled. They are complementary — SAML handles auth, SCIM handles provisioning — but SCIM cannot be configured without SAML.` },
+    { question: `What is Just-in-Time (JIT) provisioning, and what is its key limitation compared to SCIM?`, options: ["JIT provisions users via scripts; it lacks automation", "JIT adds users on first SAML login but does not automatically deprovision them", "JIT requires SCIM to be disabled; it cannot handle provisioning", "JIT is identical to SCIM but faster"], answer: 1, explanation: `JIT provisioning automatically adds users when they first sign in via SAML, but it does not handle deprovisioning. SCIM handles both adding and removing users automatically.` },
+    { question: `Which attribute does SCIM use to track the mapping between IdP users and GitHub users?`, options: ["userName", "displayName", "externalId", "email"], answer: 2, explanation: `The externalId attribute is the IdP's unique identifier for the user. GitHub uses this to maintain the link between the IdP identity and the GitHub account.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_6', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_6')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

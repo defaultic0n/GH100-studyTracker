@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3 Slides: GitHub Enterprise Server Administration — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 3 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">GitHub Enterprise Server Administration</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day3.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 3: GitHub Enterprise Server Administration</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 3 · Domain 1</div><h1 class="slide-heading" style="color:var(--accent)">GHES Administration</h1><p style="color:var(--text2);max-width:400px">Installation, upgrades, backups & admin tools</p></div>`, narration: `GHES Administration. Installation, upgrades, backups & admin tools` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GHES as an Appliance</h2><ul class="slide-body slide-list"><li>Pre-built VM image containing all GitHub services</li><li>Deploy on VMware, Hyper-V, AWS, Azure, or GCP</li><li>Single VM contains app, database, search, and services</li><li>Sized based on your user count and repo data</li></ul>`, narration: `GHES as an Appliance. Pre-built VM image containing all GitHub services. Deploy on VMware, Hyper-V, AWS, Azure, or GCP. Single VM contains app, database, search, and services. Sized based on your user count and repo data` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Two Admin Interfaces</h2><ul class="slide-body slide-list"><li>Management Console: port 8443 — appliance config</li><li>GitHub app UI: port 443 — daily administration</li><li>Management Console for: SSL, hostname, SMTP, auth</li><li>GitHub UI for: users, orgs, repos, policies</li></ul>`, narration: `Two Admin Interfaces. Management Console: port 8443 — appliance config. GitHub app UI: port 443 — daily administration. Management Console for: SSL, hostname, SMTP, auth. GitHub UI for: users, orgs, repos, policies` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Port Numbers to Memorize</h2><p class="slide-body">Management Console = 8443. GitHub app = 443. Admin SSH = 122. Git+SSH = 22.</p></div></div>`, narration: `Port Numbers to Memorize. Management Console = 8443. GitHub app = 443. Admin SSH = 122. Git+SSH = 22.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Management Console Capabilities</h2><ul class="slide-body slide-list"><li>Configure TLS/SSL certificates</li><li>Set hostname and network settings</li><li>Configure LDAP, SAML, CAS authentication</li><li>Enable/disable services (Actions, Packages)</li><li>Apply upgrades and enable maintenance mode</li></ul>`, narration: `Management Console Capabilities. Configure TLS/SSL certificates. Set hostname and network settings. Configure LDAP, SAML, CAS authentication. Enable/disable services (Actions, Packages). Apply upgrades and enable maintenance mode` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Upgrade Types</h2><ul class="slide-body slide-list"><li>Full upgrade: new VM image or .pkg file, more downtime</li><li>Hotpatch: in-place security/bug fix, less downtime</li><li>Always check release notes for requirements</li><li>Full upgrades require maintenance mode</li></ul>`, narration: `Upgrade Types. Full upgrade: new VM image or .pkg file, more downtime. Hotpatch: in-place security/bug fix, less downtime. Always check release notes for requirements. Full upgrades require maintenance mode` },
+  { theme: "theme-coral", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Upgrade Path Rule</h2><p class="slide-body">GHES upgrades one minor version at a time. 3.9 → 3.12 requires 3 separate upgrades: 3.9→3.10, 3.10→3.11, 3.11→3.12.</p></div></div>`, narration: `Upgrade Path Rule. GHES upgrades one minor version at a time. 3.9 → 3.12 requires 3 separate upgrades: 3.9→3.10, 3.10→3.11, 3.11→3.12.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Maintenance Mode</h2><ul class="slide-body slide-list"><li>Enabled via Management Console or ghe-maintenance command</li><li>Blocks user access during critical operations</li><li>Shows a maintenance page to users</li><li>Enable before major upgrades or config changes</li><li>Always disable after operations complete</li></ul>`, narration: `Maintenance Mode. Enabled via Management Console or ghe-maintenance command. Blocks user access during critical operations. Shows a maintenance page to users. Enable before major upgrades or config changes. Always disable after operations complete` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">backup-utils</h2><ul class="slide-body slide-list"><li>Official GitHub backup tool for GHES</li><li>Creates incremental snapshots via rsync over SSH</li><li>Backs up: repos, metadata, MySQL, Redis</li><li>GitHub does NOT back up your GHES for you</li><li>Schedule regular (ideally daily or hourly) backups</li></ul>`, narration: `backup-utils. Official GitHub backup tool for GHES. Creates incremental snapshots via rsync over SSH. Backs up: repos, metadata, MySQL, Redis. GitHub does NOT back up your GHES for you. Schedule regular (ideally daily or hourly) backups` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">High Availability (HA)</h2><ul class="slide-body slide-list"><li>Primary appliance + replica appliance</li><li>Replica receives async data replication</li><li>Manual failover if primary fails</li><li>Provides resilience, not zero downtime</li><li>Combine with backups for full protection</li></ul>`, narration: `High Availability (HA). Primary appliance + replica appliance. Replica receives async data replication. Manual failover if primary fails. Provides resilience, not zero downtime. Combine with backups for full protection` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Backup vs HA</h2><p class="slide-body">backup-utils = point-in-time disaster recovery. HA replica = live failover. Different purposes. Use both.</p></div></div>`, narration: `Backup vs HA. backup-utils = point-in-time disaster recovery. HA replica = live failover. Different purposes. Use both.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Geo-Replication</h2><ul class="slide-body slide-list"><li>Additional read-only replica sites</li><li>Reduces latency for distributed teams</li><li>Clone and fetch operations served locally</li><li>Write operations still go to primary</li><li>Configured via GitHub replication commands</li></ul>`, narration: `Geo-Replication. Additional read-only replica sites. Reduces latency for distributed teams. Clone and fetch operations served locally. Write operations still go to primary. Configured via GitHub replication commands` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Admin SSH (Port 122)</h2><ul class="slide-body slide-list"><li>Connect as admin user to GHES appliance</li><li>Access ghe-* administrative commands</li><li>View system logs and diagnostics</li><li>NOT the same as git SSH (port 22)</li><li>Used by GitHub Support for troubleshooting</li></ul>`, narration: `Admin SSH (Port 122). Connect as admin user to GHES appliance. Access ghe-* administrative commands. View system logs and diagnostics. NOT the same as git SSH (port 22). Used by GitHub Support for troubleshooting` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Key ghe-* Commands</h2><ul class="slide-body slide-list"><li>ghe-support-bundle — generate support bundle</li><li>ghe-maintenance — enable/disable maintenance mode</li><li>ghe-repl-status — check HA replication lag</li><li>ghe-diagnostics — system health check</li><li>ghe-backup / ghe-restore — backup operations</li></ul>`, narration: `Key ghe-* Commands. ghe-support-bundle — generate support bundle. ghe-maintenance — enable/disable maintenance mode. ghe-repl-status — check HA replication lag. ghe-diagnostics — system health check. ghe-backup / ghe-restore — backup operations` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Storage Architecture</h2><ul class="slide-body slide-list"><li>Git repository data stored separately from app data</li><li>MySQL for metadata (users, issues, PRs)</li><li>Elasticsearch for code/issue search</li><li>Redis for caching and queues</li><li>All backed up by backup-utils</li></ul>`, narration: `Storage Architecture. Git repository data stored separately from app data. MySQL for metadata (users, issues, PRs). Elasticsearch for code/issue search. Redis for caching and queues. All backed up by backup-utils` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GHES Clustering</h2><ul class="slide-body slide-list"><li>High-availability option for large organizations</li><li>Distributes services across multiple nodes</li><li>Separate nodes for: web, jobs, storage, cache</li><li>More complex to manage than single appliance</li><li>For enterprises needing extreme scale</li></ul>`, narration: `GHES Clustering. High-availability option for large organizations. Distributes services across multiple nodes. Separate nodes for: web, jobs, storage, cache. More complex to manage than single appliance. For enterprises needing extreme scale` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Monitor & Observe GHES</h2><ul class="slide-body slide-list"><li>Built-in Collectd metrics collection</li><li>StatsD integration available</li><li>Nagios-compatible checks via /api/v3</li><li>System dashboard in Management Console</li><li>Log files accessible via admin SSH</li></ul>`, narration: `Monitor & Observe GHES. Built-in Collectd metrics collection. StatsD integration available. Nagios-compatible checks via /api/v3. System dashboard in Management Console. Log files accessible via admin SSH` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GitHub Connect (GHES + Cloud)</h2><ul class="slide-body slide-list"><li>Optional: link GHES to GitHub.com account</li><li>Enables Actions runners from cloud</li><li>Dependabot advisory database sync</li><li>License usage sync</li><li>Unified search (search cloud repos from GHES)</li></ul>`, narration: `GitHub Connect (GHES + Cloud). Optional: link GHES to GitHub.com account. Enables Actions runners from cloud. Dependabot advisory database sync. License usage sync. Unified search (search cloud repos from GHES)` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 3 Key Points</h2><ul class="slide-body slide-list"><li>Management Console port 8443, admin SSH port 122</li><li>Hotpatch for security fixes, full upgrade for new versions</li><li>Upgrade one minor version at a time</li><li>backup-utils for DR, HA replica for availability</li><li>Know ghe-support-bundle and ghe-repl-status</li></ul>`, narration: `Summary: Day 3 Key Points. Management Console port 8443, admin SSH port 122. Hotpatch for security fixes, full upgrade for new versions. Upgrade one minor version at a time. backup-utils for DR, HA replica for availability. Know ghe-support-bundle and ghe-repl-status` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Day 3 Complete</h1><p class="slide-body" style="max-width:400px;text-align:center">Next: Day 4 — Support bundles, diagnostics, troubleshooting techniques, and GitHub Support processes.</p><a href="../days/topic-day4.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Day 3 Complete. Next: Day 4 — Support bundles, diagnostics, troubleshooting techniques, and GitHub Support processes.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

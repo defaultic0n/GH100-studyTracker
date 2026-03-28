@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 14 Slides – Code Scanning with CodeQL & Third-Party Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#60a5fa;--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#progress-bar{height:3px;background:var(--border);flex-shrink:0}
+#progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
+#slide-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;position:relative;overflow:hidden}
+.slide{width:100%;max-width:640px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-type{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2rem);line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.slide-body{font-size:clamp(.85rem,3vw,1rem);line-height:1.75;color:#cdd5dd;white-space:pre-line}
+.slide-title .slide-heading{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent)}
+.slide-title .slide-subheading{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--text);margin-bottom:.75rem}
+.slide-title .slide-domain{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.slide-key{border-left:3px solid var(--accent);padding-left:1rem}
+.slide-tip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.slide-tip .slide-type{color:#fbbf24}
+.slide-quiz{background:rgba(255,255,255,.03);border-radius:12px;padding:1.25rem;border:1px solid var(--border)}
+#controls{flex-shrink:0;padding:.75rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);border-top:1px solid var(--border)}
+#btn-prev,#btn-next{background:var(--border);color:var(--text);border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:background .15s}
+#btn-next{background:var(--accent);color:#000;font-weight:600}
+#btn-prev:hover{background:#3d444d}#btn-next:hover{filter:brightness(1.1)}
+#slide-counter{flex:1;text-align:center;font-size:.8rem;color:var(--muted)}
+#btn-audio{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;cursor:pointer;transition:all .15s;flex-shrink:0}
+#btn-audio.speaking{color:var(--accent);border-color:var(--accent)}
+#btn-audio:hover{border-color:var(--accent);color:var(--accent)}
+#speed-select{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:.3rem .5rem;font-size:.75rem;cursor:pointer}
+#ios-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center}
+#ios-overlay.show{display:flex}
+#ios-start-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer}
+#home-btn{position:absolute;top:.75rem;left:.75rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .8rem;font-size:.75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+#home-btn:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-area">
+  <a href="index.html" id="home-btn">← Home</a>
+  <div id="slide-content" class="slide"></div>
+</div>
+<div id="controls">
+  <button id="btn-prev">←</button>
+  <span id="slide-counter">1 / 20</span>
+  <button id="btn-audio" title="Read aloud">🔊</button>
+  <select id="speed-select" title="Speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+  <button id="btn-next">→</button>
+</div>
+<div id="ios-overlay">
+  <div style="font-size:2rem">🔊</div>
+  <div style="color:var(--text);font-size:1.1rem;font-weight:600">Enable Audio Narration?</div>
+  <div style="color:var(--muted);font-size:.9rem">Tap to unlock audio on iOS</div>
+  <button id="ios-start-btn">Start with Audio</button>
+  <button onclick="document.getElementById('ios-overlay').classList.remove('show');startApp(false)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem">Skip audio</button>
+</div>
+<script>
+const SLIDES = [{type:"title",heading:'Day 14',body:`Domain 4: Secure Development & Compliance · Week 4`},
+{type:"topic",heading:'What is Code Scanning?',body:`Code scanning is SAST (Static Application Security Testing) — it analyzes source code without executing it to find security vulnerabilities. Powered by CodeQL (GitHub's engine) or third-party tools via SARIF. Part of GHAS for private repos; free for public repos. Results appear in PRs and the Security tab.`},
+{type:"key",heading:'CodeQL: How It Works',body:`1. Compile → CodeQL builds a database from source code
+2. Query → QL queries run against the database
+3. Results → Vulnerabilities and security issues reported
+
+CodeQL treats code as data and finds patterns matching known vulnerability classes (OWASP Top 10, CWEs).`},
+{type:"tip",heading:'Exam Tip: Supported Languages',body:`CodeQL supports:
+C/C++, C#, Go, Java/Kotlin, JavaScript/TypeScript, Python, Ruby, Swift
+
+Common trick: CodeQL does NOT support all languages.
+
+If a question mentions a language NOT in this list and asks about code scanning → answer is third-party SAST tool via SARIF.`},
+{type:"topic",heading:'Default vs Advanced Setup',body:`Default Setup: GitHub automatically configures CodeQL. No workflow file needed. Recommended for most repos. GitHub manages the schedule and configuration.
+
+Advanced Setup: Custom .github/workflows/codeql.yml file. Full control over languages, queries, schedule, and build steps.`},
+{type:"key",heading:'Query Suites',body:`Default suite — Faster, fewer false positives. Recommended for CI.
+
+Extended suite — More queries, more coverage, more false positives.
+
+Security-extended — Moderate: security queries only, more coverage than default.
+
+Custom — Organization-defined query packs.`},
+{type:"tip",heading:'Exam Tip: Default Suite for CI',body:`Q: Which query suite is recommended for CI pipelines?
+A: Default suite
+
+Reason: Faster execution + fewer false positives = less CI noise and faster feedback loops.
+
+Extended suite is for periodic deep scans, not every PR.`},
+{type:"topic",heading:'Third-Party Tools & SARIF',body:`Any SAST tool outputting SARIF 2.1 format can integrate with GitHub code scanning. Upload using the github/codeql-action/upload-sarif action. Popular tools: Snyk, SonarQube, Checkmarx, Veracode, ESLint.
+
+Results appear alongside CodeQL in the Security tab.`},
+{type:"quiz",heading:'Quick Check',body:`What format must third-party security tools output to integrate with GitHub code scanning?
+
+A) JSON
+B) XML
+C) SARIF
+D) JUNIT
+
+Answer: C — SARIF (Static Analysis Results Interchange Format) v2.1 is required for GitHub code scanning integration.`},
+{type:"key",heading:'Alert Severity Levels',body:`Critical → Requires immediate fix
+High → Fix before production
+Medium → Fix in next sprint
+Low → Fix when convenient
+Note/Warning → Informational
+
+Branch protection can block PRs with alerts above a threshold.`},
+{type:"topic",heading:'Code Scanning in Pull Requests',body:`Code scanning results appear as PR annotations inline in the diff. New alerts introduced by the PR are highlighted. Branch protection can be set to require code scanning with a minimum severity threshold — blocking merge if new alerts are introduced.`},
+{type:"tip",heading:'Exam Tip: Block PRs via Branch Rules',body:`To block PRs that introduce code scanning alerts:
+
+Location: Branch protection rules → 'Require code scanning results'
+
+This is a BRANCH PROTECTION setting — not in repo Security settings.
+
+Configure: minimum severity to block on (e.g., block if Error or higher).`},
+{type:"topic",heading:'Alert Retention & Dismissal',body:`Code scanning alert retention: 90 days.
+
+Dismissal reasons:
+• False positive — not a real vulnerability
+• Won't fix — acknowledged risk
+• Used in tests — not production code
+
+Dismissed alerts remain visible with their reason — not deleted.`},
+{type:"key",heading:'Bulk Enablement',body:`Org/enterprise admins can enable code scanning across many repos at once:
+
+• Default setup: Available at org level
+• Enterprise Security Overview: Shows which repos lack code scanning
+• Can filter and enable by team, topic, or visibility
+
+This is essential for security posture management at scale.`},
+{type:"quiz",heading:'Final Quiz',body:`A developer dismisses a code scanning alert as 'False positive.' Where does this alert appear afterward?
+
+A) It is permanently deleted
+B) It moves to a hidden archive
+C) It remains visible, marked as dismissed with reason
+D) It appears in audit logs only
+
+Answer: C — Dismissed alerts stay in the Security tab, clearly marked with the dismissal reason. This maintains audit accountability.`},
+{type:"key",heading:'Day 14 Key Facts',body:`CodeQL: compile → database → query → results
+Default suite: recommended for CI
+SARIF: required format for third-party tools
+90 days: code scanning alert retention
+Block PRs: branch protection rule, not security setting
+Bulk enable: from Security Overview at org/enterprise`},
+{type:"summary",heading:'Day 14 Summary',body:`✅ CodeQL = compile code → query for vulnerabilities
+✅ Default suite = best for CI (fewer false positives)
+✅ Third-party tools = SARIF format
+✅ Alert retention = 90 days
+✅ Block PRs via branch protection rules
+✅ Dismissed alerts remain visible with reason
+
+Next: Dependabot — Three Features →`}];
+let cur = 0, audioEnabled = false, synth = window.speechSynthesis;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function getTypeLabel(t){
+  const m={title:'Introduction',topic:'Concept',key:'Key Points',tip:'Exam Tip',quiz:'Quick Check',summary:'Summary'};
+  return m[t]||t;
+}
+
+function render(){
+  const s = SLIDES[cur];
+  const area = document.getElementById('slide-content');
+  let inner = '';
+  if(s.type==='title'){
+    inner = `<div class="slide-type">${getTypeLabel(s.type)}</div>
+    <div class="slide-heading">${s.heading}</div>
+    <div class="slide-subheading">${s.body.split('\n')[0]||''}</div>
+    <div class="slide-domain">${s.body.split('\n').slice(1).join(' ')}</div>`;
+    area.className='slide slide-title';
+  } else if(s.type==='key'){
+    inner = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide slide-key';
+  } else if(s.type==='tip'){
+    inner = `<div class="slide-type">🎯 ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide slide-tip';
+  } else if(s.type==='quiz'){
+    inner = `<div class="slide-type">❓ ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide slide-quiz';
+  } else {
+    inner = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+    area.className='slide';
+  }
+  area.innerHTML = inner;
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+  document.getElementById('progress-fill').style.width = ((cur+1)/SLIDES.length*100)+'%';
+  if(audioEnabled) speak(s.heading+'. '+s.body);
+}
+
+function speak(text){
+  if(!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = parseFloat(document.getElementById('speed-select').value);
+  const btn = document.getElementById('btn-audio');
+  btn.classList.add('speaking');
+  u.onend = ()=>btn.classList.remove('speaking');
+  synth.speak(u);
+}
+
+function next(){ if(cur<SLIDES.length-1){ cur++; render(); } }
+function prev(){ if(cur>0){ cur--; render(); } }
+
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-audio').addEventListener('click', ()=>{
+  if(synth.speaking){ synth.cancel(); document.getElementById('btn-audio').classList.remove('speaking'); }
+  else speak(SLIDES[cur].heading+'. '+SLIDES[cur].body);
+});
+
+let tx=0;
+document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>50){ dx<0?next():prev(); }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  if(e.key==='ArrowLeft') prev();
+});
+
+function startApp(withAudio){
+  audioEnabled = withAudio;
+  document.getElementById('ios-overlay').classList.remove('show');
+  if(withAudio){ const u=new SpeechSynthesisUtterance(''); synth.speak(u); }
+  render();
+}
+
+if(isIOS){ document.getElementById('ios-overlay').classList.add('show'); }
+else { startApp(false); }
+</script>
+</body>
+</html>

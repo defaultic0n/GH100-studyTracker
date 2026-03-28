@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 17: Self-Hosted Runners: Setup & Security — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 17: Self-Hosted Runners: Setup & Security</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 5</div>
+  <h1>Self-Hosted Runners: Setup & Security</h1>
+  <p class="hero-meta">Day 17 · Week Week 5 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s17-1">1. What are Self-Hosted Runners?</a>
+<a href="#s17-2">2. Runner Groups & Access Control</a>
+<a href="#s17-3">3. Setting Up Self-Hosted Runners</a>
+<a href="#s17-4">4. Security Risks & Mitigations</a>
+<a href="#s17-5">5. Labels & Job Routing</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s17-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">What are Self-Hosted Runners?</div></div><div class="section-body"><p class="section-text">Self-hosted runners are machines you manage yourself that run GitHub Actions workflows. Unlike GitHub-hosted runners (which are ephemeral VMs managed by GitHub), self-hosted runners are persistent machines you control. They can be physical servers, VMs, containers, or cloud instances. Self-hosted runners are useful for: accessing private network resources, using custom hardware (GPU, ARM), running in air-gapped environments, or avoiding GitHub-hosted runner costs.</p><div class="defs"><div class="def"><div class="def-term">Self-Hosted Runner</div><div class="def-desc">A machine you manage that runs GitHub Actions workflows, registered with GitHub</div></div><div class="def"><div class="def-term">GitHub-Hosted Runner</div><div class="def-desc">Ephemeral VMs managed by GitHub — fresh environment per job, paid per minute</div></div><div class="def"><div class="def-term">Runner Group</div><div class="def-desc">A collection of self-hosted runners with shared access policies</div></div><div class="def"><div class="def-term">Labels</div><div class="def-desc">Tags assigned to runners to route specific jobs to specific runners</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Self-hosted runners on public repositories are a HIGH security risk. Malicious PRs can run arbitrary code on the runner machine. GitHub recommends NEVER using self-hosted runners on public repositories. This is a critical exam point.</div></div></div></div><div class="section" id="s17-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">Runner Groups & Access Control</div></div><div class="section-body"><p class="section-text">Runner groups control which organizations and repositories can use which runners. Enterprise runner groups can be shared across organizations. Organization runner groups can be restricted to specific repos. By default, newly registered runners are placed in the default group. New runner groups are NOT accessible to public repositories by default — this is a security default. Enterprise owners can create runner groups and assign them to specific organizations.</p><div class="defs"><div class="def"><div class="def-term">Runner Group</div><div class="def-desc">A logical collection of runners with shared access policies at org or enterprise level</div></div><div class="def"><div class="def-term">Default Group</div><div class="def-desc">The runner group that newly registered runners are placed into by default</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Runner groups are the PRIMARY way to restrict which repos can use which self-hosted runners. By default, new groups are restricted to private repos only. To allow public repos, you must explicitly enable this — and it's strongly discouraged.</div></div></div></div><div class="section" id="s17-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Setting Up Self-Hosted Runners</div></div><div class="section-body"><p class="section-text">To add a self-hosted runner: navigate to Settings → Actions → Runners, click Add runner, select OS/architecture, then run the provided configuration commands. The runner application authenticates to GitHub using a registration token. The runner.sh application runs as a service for persistent operation. Runners can be added at: repository level, organization level, or enterprise level. Enterprise and org runners are visible and available to child organizations/repositories.</p><div class="defs"><div class="def"><div class="def-term">Registration Token</div><div class="def-desc">A time-limited token used to register a runner with GitHub — expires after one use</div></div><div class="def"><div class="def-term">Runner Application</div><div class="def-desc">The GitHub-provided software installed on the host machine that executes jobs</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Scope of runners: repo-level (that repo only), org-level (all repos in org), enterprise-level (all orgs in enterprise). Higher-level runners are more efficient to manage but have broader access. Use runner groups to restrict even enterprise runners to specific orgs/repos.</div></div></div></div><div class="section" id="s17-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Security Risks & Mitigations</div></div><div class="section-body"><p class="section-text">Self-hosted runners have significant security implications. Key risks: workflow code runs directly on your machine (no isolation by default); forked PRs can trigger workflows on public repos; environment variables and secrets may be exposed; the runner machine has network access to your infrastructure. Mitigations: use ephemeral runners (--ephemeral flag) for fresh-per-job isolation; use containers for job isolation; require approvals for outside contributors on public repos; carefully scope runner machine permissions.</p><div class="defs"><div class="def"><div class="def-term">Ephemeral Runner</div><div class="def-desc">A runner configured to only process one job then deregisters — provides clean-state isolation</div></div><div class="def"><div class="def-term">Just-in-Time Runner</div><div class="def-desc">Runner registered for a single job via API, similar to ephemeral — no persistent registration</div></div><div class="def"><div class="def-term">Environment Variables</div><div class="def-desc">Variables available to workflow jobs that can potentially leak sensitive configuration</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Ephemeral runners (--ephemeral flag) are strongly recommended for self-hosted runners. They register, run one job, and deregister. This prevents job-to-job contamination, cache poisoning, and code execution persistence attacks.</div></div></div></div><div class="section" id="s17-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Labels & Job Routing</div></div><div class="section-body"><p class="section-text">Jobs are routed to runners using the runs-on key in the workflow. Labels are used to target specific runners. Default labels: self-hosted, linux, windows, macOS, x64, arm64. Custom labels can be added to runners for specific needs (e.g., gpu, high-memory, production). A job will wait until a runner with ALL required labels is available. Wildcard matching is not supported — labels must match exactly.</p><div class="defs"><div class="def"><div class="def-term">runs-on</div><div class="def-desc">The workflow key that specifies which runner(s) a job should run on</div></div><div class="def"><div class="def-term">Label</div><div class="def-desc">A tag on a runner used to route jobs — jobs require ALL specified labels to match</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Job routing: runs-on: [self-hosted, linux, gpu] means the job needs a runner with ALL three labels. If no runner has all three labels, the job will queue indefinitely. Design your label taxonomy carefully to avoid routing deadlocks.</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. Why is using self-hosted runners with public repositories a security risk?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,1,'exp17-0')"><span class="option-letter">A.</span> Self-hosted runners cannot authenticate to GitHub for public repos</div><div class="option" data-q="0" onclick="answerQuestion(0,1,1,'exp17-0')"><span class="option-letter">B.</span> Forked PRs can execute arbitrary code on the runner machine</div><div class="option" data-q="0" onclick="answerQuestion(0,2,1,'exp17-0')"><span class="option-letter">C.</span> Public repos have lower API rate limits affecting runner registration</div><div class="option" data-q="0" onclick="answerQuestion(0,3,1,'exp17-0')"><span class="option-letter">D.</span> Runner groups cannot be configured for public repositories</div></div><div class="explanation" id="exp17-0">💡 On public repos, anyone can fork and submit a PR with malicious workflow code that would run on your self-hosted runner, potentially accessing your internal network, secrets, and infrastructure.</div></div><div class="question-card"><div class="question-text">Q2. What does the --ephemeral flag do when configuring a self-hosted runner?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,2,'exp17-1')"><span class="option-letter">A.</span> Makes the runner only available during business hours</div><div class="option" data-q="1" onclick="answerQuestion(1,1,2,'exp17-1')"><span class="option-letter">B.</span> Limits the runner to a single repository</div><div class="option" data-q="1" onclick="answerQuestion(1,2,2,'exp17-1')"><span class="option-letter">C.</span> Configures the runner to process one job then deregister</div><div class="option" data-q="1" onclick="answerQuestion(1,3,2,'exp17-1')"><span class="option-letter">D.</span> Encrypts all job outputs before sending to GitHub</div></div><div class="explanation" id="exp17-1">💡 The --ephemeral flag configures a runner as ephemeral — it registers, processes exactly one job, then deregisters. This provides clean-state isolation, preventing job-to-job contamination and persistent attack vectors.</div></div><div class="question-card"><div class="question-text">Q3. At which scope can self-hosted runners be registered?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,2,'exp17-2')"><span class="option-letter">A.</span> Repository level only</div><div class="option" data-q="2" onclick="answerQuestion(2,1,2,'exp17-2')"><span class="option-letter">B.</span> Organization level only</div><div class="option" data-q="2" onclick="answerQuestion(2,2,2,'exp17-2')"><span class="option-letter">C.</span> Repository, organization, or enterprise level</div><div class="option" data-q="2" onclick="answerQuestion(2,3,2,'exp17-2')"><span class="option-letter">D.</span> Enterprise level only — they cascade down automatically</div></div><div class="explanation" id="exp17-2">💡 Self-hosted runners can be added at repo, org, or enterprise level. Higher-level runners are accessible to child entities (org runners to all repos, enterprise runners to all orgs). Runner groups control fine-grained access.</div></div><div class="question-card"><div class="question-text">Q4. A job has runs-on: [self-hosted, gpu, large]. What runners can pick up this job?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,2,'exp17-3')"><span class="option-letter">A.</span> Any self-hosted runner</div><div class="option" data-q="3" onclick="answerQuestion(3,1,2,'exp17-3')"><span class="option-letter">B.</span> Any runner with at least one of those labels</div><div class="option" data-q="3" onclick="answerQuestion(3,2,2,'exp17-3')"><span class="option-letter">C.</span> Only runners with ALL three labels: self-hosted, gpu, and large</div><div class="option" data-q="3" onclick="answerQuestion(3,3,2,'exp17-3')"><span class="option-letter">D.</span> Only the runner group named 'self-hosted-gpu-large'</div></div><div class="explanation" id="exp17-3">💡 A job's runner requirements are AND logic — the runner must have ALL specified labels. A runner with only self-hosted and gpu (missing large) cannot pick up the job.</div></div><div class="question-card"><div class="question-text">Q5. Which runner type provides the BEST isolation between jobs on self-hosted infrastructure?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,1,'exp17-4')"><span class="option-letter">A.</span> Standard persistent self-hosted runner</div><div class="option" data-q="4" onclick="answerQuestion(4,1,1,'exp17-4')"><span class="option-letter">B.</span> Ephemeral runner with --ephemeral flag</div><div class="option" data-q="4" onclick="answerQuestion(4,2,1,'exp17-4')"><span class="option-letter">C.</span> Runner with maximum CPU and memory</div><div class="option" data-q="4" onclick="answerQuestion(4,3,1,'exp17-4')"><span class="option-letter">D.</span> Runner configured in a private runner group</div></div><div class="explanation" id="exp17-4">💡 Ephemeral runners provide the best isolation — each job gets a fresh runner instance that deregisters after the job completes. This prevents job-to-job contamination, credential leakage, and cache poisoning between jobs.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day17-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 17;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

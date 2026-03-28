@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4: SCIM, Team Sync & EMUs — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--teal2:#14b8a6;--text:#e6edf3;--text2:#8b949e;--border:#30363d;--purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-left{display:flex;align-items:center;gap:12px}.nav-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:12px;padding:3px 8px;border-radius:20px}
+.nav-title{font-weight:600;font-size:14px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-family:monospace;font-size:18px;font-weight:700;color:var(--teal)}.timer.warning{color:var(--amber)}
+.progress-bar{position:fixed;top:56px;left:0;right:0;height:3px;background:var(--border);z-index:99}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .3s}
+.hero{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a2332 100%);border-bottom:1px solid var(--border);padding:48px 24px 40px;text-align:center}
+.hero-domain{color:var(--teal);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-family:"Playfair Display",serif;font-size:clamp(24px,5vw,40px);font-weight:700;line-height:1.2;margin-bottom:16px}
+.hero-meta{color:var(--text2);font-size:14px}main{max-width:800px;margin:0 auto;padding:32px 20px 120px}
+.content-section{margin-bottom:48px;padding:32px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden}
+.content-section::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.section-number{font-size:64px;font-weight:900;color:var(--border);position:absolute;top:16px;right:20px;line-height:1;font-family:"Playfair Display",serif}
+.content-section h2{font-family:"Playfair Display",serif;font-size:22px;margin-bottom:16px;color:var(--teal)}
+.section-body{line-height:1.8;color:#cdd5de;font-size:15px}.section-body p{margin-bottom:12px}
+.section-body ul,.section-body ol{margin:12px 0 12px 24px}.section-body li{margin-bottom:8px}
+.section-body strong{color:var(--text)}.section-body code{background:var(--bg3);color:var(--teal);padding:2px 6px;border-radius:4px;font-size:13px;font-family:monospace}
+.highlight{display:inline-block;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;margin:0 4px 8px 0}
+.def-box{background:var(--bg3);border-left:3px solid var(--blue);padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.def-term{font-weight:700;color:var(--blue);display:block;margin-bottom:4px}.def-body{font-size:14px;color:var(--text2);line-height:1.6}
+.exam-tip{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:14px 16px;border-radius:8px;margin-top:16px;font-size:14px;color:#fde68a}
+.tip-icon{margin-right:8px}
+.quiz-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:32px;margin-top:48px}
+.quiz-section h2{font-family:"Playfair Display",serif;font-size:24px;color:var(--teal);margin-bottom:24px}
+.quiz-item{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}.quiz-item:last-of-type{border-bottom:none}
+.quiz-q{font-size:15px;font-weight:500;margin-bottom:12px;line-height:1.6}.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;text-align:left;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;transition:all .2s}
+.opt-btn:hover:not([disabled]){border-color:var(--teal);color:var(--teal)}.opt-btn.correct{background:rgba(52,211,153,.15);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(248,113,113,.15);border-color:var(--coral);color:var(--coral)}
+.feedback{padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;margin-top:8px}
+.feedback.correct{background:rgba(52,211,153,.1);color:var(--green)}.feedback.wrong{background:rgba(248,113,113,.1);color:var(--coral)}
+.explanation{background:var(--bg3);padding:12px 14px;border-radius:8px;font-size:13px;color:var(--text2);margin-top:8px;line-height:1.6}
+.quiz-score{text-align:center;padding:24px;background:var(--bg3);border-radius:8px;margin-top:20px;display:none}
+.quiz-score .score-num{font-size:48px;font-weight:900;color:var(--teal);font-family:"Playfair Display",serif}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,17,23,.97);border-top:1px solid var(--border);padding:16px 20px;display:flex;gap:12px;justify-content:center;backdrop-filter:blur(12px);z-index:100}
+.btn{padding:12px 24px;border-radius:8px;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--teal);color:#0d1117}.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-done{background:var(--green);color:#0d1117}.btn-done.marked{background:var(--bg3);color:var(--green);border:1px solid var(--green)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+</style></head><body>
+<nav><div class="nav-left"><span class="nav-badge">Day 4</span><span class="nav-title">SCIM, Team Sync & EMUs</span></div><div class="timer" id="timer">30:00</div></nav>
+<div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+<div class="hero"><div class="hero-domain">Domain 2: Manage Identities and Authentication</div><h1>SCIM, Team Sync & EMUs</h1><p class="hero-meta">📖 Reading Session &nbsp;·&nbsp; 30 minutes &nbsp;·&nbsp; 5 sections + quiz</p></div>
+<main>
+<section class="content-section" id="section-1">
+  <div class="section-number">01</div>
+  <h2>SCIM: Automated User Provisioning</h2>
+  <span class="highlight">SCIM 2.0</span><span class="highlight">provisioning</span><span class="highlight">deprovisioning</span><span class="highlight">user lifecycle</span>
+  <div class="section-body"><p><strong>SCIM</strong> (System for Cross-domain Identity Management) is a protocol that automates user provisioning and deprovisioning in GitHub. While SAML handles <em>authentication</em>, SCIM handles <em>user lifecycle management</em>.</p><p>With SCIM enabled, when you add a user to GitHub in your IdP, they are automatically invited to the GitHub organization. When you remove or deactivate a user in the IdP, they are automatically removed from the GitHub organization.</p><p>SCIM requires SAML SSO to be configured first. The IdP makes SCIM API calls to GitHub using a <strong>SCIM token</strong> (a PAT with <code>admin:org</code> scope). Supported for: Okta, Azure AD, and OneLogin.</p></div>
+  <div class="def-box"><span class="def-term">SCIM</span><span class="def-body">System for Cross-domain Identity Management — automates user provisioning/deprovisioning via REST API.</span></div><div class="def-box"><span class="def-term">Provisioning</span><span class="def-body">Automatically creating and granting access to users when added in the IdP.</span></div><div class="def-box"><span class="def-term">Deprovisioning</span><span class="def-body">Automatically removing or suspending users when deactivated in the IdP.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> SAML handles authentication; SCIM handles provisioning. SCIM requires SAML SSO to be configured first. Remember: SCIM needs an admin:org scoped PAT as the SCIM token.</div>
+</section>
+<section class="content-section" id="section-2">
+  <div class="section-number">02</div>
+  <h2>SCIM vs SAML: Key Differences</h2>
+  <span class="highlight">authentication vs provisioning</span><span class="highlight">just-in-time vs automated</span><span class="highlight">attribute sync</span><span class="highlight">SCIM token</span>
+  <div class="section-body"><p>Understanding the difference between SAML and SCIM is critical for the exam:</p><table style='width:100%;border-collapse:collapse;font-size:13px;margin-top:12px'><tr style='background:#21262d'><th style='padding:8px;text-align:left;border:1px solid #30363d'>Feature</th><th style='padding:8px;text-align:left;border:1px solid #30363d'>SAML SSO</th><th style='padding:8px;text-align:left;border:1px solid #30363d'>SCIM</th></tr><tr><td style='padding:8px;border:1px solid #30363d'>Purpose</td><td style='padding:8px;border:1px solid #30363d'>Authentication</td><td style='padding:8px;border:1px solid #30363d'>Provisioning</td></tr><tr style='background:#21262d'><td style='padding:8px;border:1px solid #30363d'>When triggered</td><td style='padding:8px;border:1px solid #30363d'>At login</td><td style='padding:8px;border:1px solid #30363d'>IdP group changes</td></tr><tr><td style='padding:8px;border:1px solid #30363d'>User creation</td><td style='padding:8px;border:1px solid #30363d'>JIT (first login)</td><td style='padding:8px;border:1px solid #30363d'>Automatic</td></tr><tr style='background:#21262d'><td style='padding:8px;border:1px solid #30363d'>Deprovisioning</td><td style='padding:8px;border:1px solid #30363d'>No</td><td style='padding:8px;border:1px solid #30363d'>Yes — automatic</td></tr></table></div>
+  <div class="def-box"><span class="def-term">Just-in-Time (JIT)</span><span class="def-body">SAML provision model where user accounts are created on first SSO login without SCIM.</span></div><div class="def-box"><span class="def-term">Automated Provisioning</span><span class="def-body">SCIM creates accounts and grants access when users are added to IdP groups.</span></div><div class="def-box"><span class="def-term">SCIM Token</span><span class="def-body">A PAT with admin:org scope used by the IdP to make SCIM API calls to GitHub.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> SAML alone does JIT provisioning on first login. SCIM adds automated provisioning AND deprovisioning. Without SCIM, you must manually remove users from GitHub when they leave.</div>
+</section>
+<section class="content-section" id="section-3">
+  <div class="section-number">03</div>
+  <h2>Team Synchronization with IdP Groups</h2>
+  <span class="highlight">team sync</span><span class="highlight">IdP groups</span><span class="highlight">team membership</span><span class="highlight">sync interval</span>
+  <div class="section-body"><p><strong>Team Synchronization</strong> maps GitHub teams to IdP groups (e.g., Okta groups or Azure AD security groups). When IdP group membership changes, GitHub team membership updates automatically.</p><p>Setup requirements:</p><ul><li>SAML SSO must be enabled (not necessarily enforced)</li><li>SCIM must be configured</li><li>IdP must support team sync (Okta or Azure AD)</li></ul><p>Once configured, team sync updates run approximately every hour. GitHub team maintainers can still manually manage team members, but IdP group changes take precedence at the next sync.</p></div>
+  <div class="def-box"><span class="def-term">Team Synchronization</span><span class="def-body">Feature mapping GitHub teams to IdP groups so membership updates automatically.</span></div><div class="def-box"><span class="def-term">IdP Group</span><span class="def-body">A group in the Identity Provider (Okta group, Azure AD security group) synced to a GitHub team.</span></div><div class="def-box"><span class="def-term">Sync Interval</span><span class="def-body">Team sync updates run approximately hourly — changes aren't instantaneous.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Team sync requires both SAML SSO and SCIM. Supported IdPs: Okta and Azure AD only. Syncs run every ~1 hour. Manual team changes are overridden by IdP at the next sync.</div>
+</section>
+<section class="content-section" id="section-4">
+  <div class="section-number">04</div>
+  <h2>Enterprise Managed Users (EMUs)</h2>
+  <span class="highlight">EMU</span><span class="highlight">managed user accounts</span><span class="highlight">enterprise-only accounts</span><span class="highlight">identity restriction</span>
+  <div class="section-body"><p><strong>Enterprise Managed Users (EMUs)</strong> is an advanced GHEC feature where ALL user accounts are provisioned and managed entirely by the enterprise through SCIM. Users cannot have personal GitHub.com activity.</p><p>Key differences from standard GHEC:</p><ul><li>User accounts are created by the enterprise (not self-registered)</li><li>Users can ONLY access enterprise resources — no public GitHub.com activity</li><li>Personal access tokens are restricted</li><li>Usernames follow the pattern: <code>username_enterprise-slug</code></li><li>Users cannot fork enterprise repos to personal accounts</li></ul><p>EMUs are ideal for highly regulated industries needing full control over user identities.</p></div>
+  <div class="def-box"><span class="def-term">Enterprise Managed Users (EMUs)</span><span class="def-body">GHEC feature where all user accounts are enterprise-provisioned via SCIM — no personal GitHub activity.</span></div><div class="def-box"><span class="def-term">Managed User Account</span><span class="def-body">A GitHub account created and controlled by an enterprise, not self-registered.</span></div><div class="def-box"><span class="def-term">Enterprise Slug</span><span class="def-body">Unique identifier for the enterprise, appended to usernames in EMU accounts.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> EMUs = enterprise controls ALL user accounts. Users cannot have personal GitHub activity. Contrast with standard GHEC where users have personal accounts and join orgs.</div>
+</section>
+<section class="content-section" id="section-5">
+  <div class="section-number">05</div>
+  <h2>Managing External Identities</h2>
+  <span class="highlight">external identities</span><span class="highlight">identity removal</span><span class="highlight">SAML revocation</span><span class="highlight">SCIM deprovisioning</span>
+  <div class="section-body"><p>Managing external identities is an important admin task. External identities link GitHub accounts to IdP identities.</p><p><strong>Viewing external identities:</strong> Org Settings → Security → SAML Single Sign-On → or via API: <code>GET /orgs/{org}/credential-authorizations</code></p><p><strong>Revoking a SAML identity:</strong> Removes the link between a GitHub account and the IdP identity. The user must re-authenticate via SSO to restore the link.</p><p><strong>SCIM deprovisioning flow:</strong> IdP deactivates user → SCIM call removes org membership → User loses access immediately → GitHub account persists (not deleted)</p></div>
+  <div class="def-box"><span class="def-term">External Identity</span><span class="def-body">The connection between a GitHub account and an IdP identity established via SAML SSO.</span></div><div class="def-box"><span class="def-term">Credential Authorization</span><span class="def-body">API endpoint to view and manage SAML-linked credentials (PATs, SSH keys) in an org.</span></div><div class="def-box"><span class="def-term">SCIM Deprovisioning</span><span class="def-body">Automatic org removal when the IdP deactivates a user — account remains but access is revoked.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> SCIM deprovisioning removes org membership but does NOT delete the GitHub account. The user's repos and contributions remain. Only org access is revoked.</div>
+</section>
+<div class="quiz-section"><h2>📝 Session Quiz</h2>
+<div class="quiz-item" id="quiz-0">
+  <p class="quiz-q"><strong>Q1.</strong> What is the primary purpose of SCIM in GitHub Enterprise?</p>
+  <div class="options"><button class="opt-btn" data-qi="0" data-oi="0" onclick="checkAnswer(0,0,1)">Single sign-on authentication</button><button class="opt-btn" data-qi="0" data-oi="1" onclick="checkAnswer(0,1,1)">Automated user provisioning and deprovisioning</button><button class="opt-btn" data-qi="0" data-oi="2" onclick="checkAnswer(0,2,1)">Branch protection enforcement</button><button class="opt-btn" data-qi="0" data-oi="3" onclick="checkAnswer(0,3,1)">Audit log collection</button></div>
+  <div class="feedback" id="fb-0" style="display:none"></div>
+  <div class="explanation" id="exp-0" style="display:none"><strong>Explanation:</strong> SCIM automates user lifecycle management — provisioning users when they're added to IdP groups and deprovisioning them when removed. SAML handles authentication.</div>
+</div>
+<div class="quiz-item" id="quiz-1">
+  <p class="quiz-q"><strong>Q2.</strong> What protocol does SAML handle that SCIM does not?</p>
+  <div class="options"><button class="opt-btn" data-qi="1" data-oi="0" onclick="checkAnswer(1,0,1)">User provisioning</button><button class="opt-btn" data-qi="1" data-oi="1" onclick="checkAnswer(1,1,1)">Authentication</button><button class="opt-btn" data-qi="1" data-oi="2" onclick="checkAnswer(1,2,1)">Group synchronization</button><button class="opt-btn" data-qi="1" data-oi="3" onclick="checkAnswer(1,3,1)">Token authorization</button></div>
+  <div class="feedback" id="fb-1" style="display:none"></div>
+  <div class="explanation" id="exp-1" style="display:none"><strong>Explanation:</strong> SAML handles authentication — verifying who the user is at login. SCIM handles provisioning — creating, updating, and removing user access.</div>
+</div>
+<div class="quiz-item" id="quiz-2">
+  <p class="quiz-q"><strong>Q3.</strong> Which IdPs support GitHub team synchronization?</p>
+  <div class="options"><button class="opt-btn" data-qi="2" data-oi="0" onclick="checkAnswer(2,0,1)">Okta only</button><button class="opt-btn" data-qi="2" data-oi="1" onclick="checkAnswer(2,1,1)">Okta and Azure AD only</button><button class="opt-btn" data-qi="2" data-oi="2" onclick="checkAnswer(2,2,1)">Okta, Azure AD, and OneLogin</button><button class="opt-btn" data-qi="2" data-oi="3" onclick="checkAnswer(2,3,1)">Any SAML 2.0 provider</button></div>
+  <div class="feedback" id="fb-2" style="display:none"></div>
+  <div class="explanation" id="exp-2" style="display:none"><strong>Explanation:</strong> GitHub team synchronization is supported only with Okta and Azure AD (Microsoft Entra ID). OneLogin and others support SCIM provisioning but not team sync.</div>
+</div>
+<div class="quiz-item" id="quiz-3">
+  <p class="quiz-q"><strong>Q4.</strong> What happens to a user's GitHub account when SCIM deprovisioning occurs?</p>
+  <div class="options"><button class="opt-btn" data-qi="3" data-oi="0" onclick="checkAnswer(3,0,1)">Account is permanently deleted</button><button class="opt-btn" data-qi="3" data-oi="1" onclick="checkAnswer(3,1,1)">Account remains but org membership is removed</button><button class="opt-btn" data-qi="3" data-oi="2" onclick="checkAnswer(3,2,1)">Account is converted to read-only</button><button class="opt-btn" data-qi="3" data-oi="3" onclick="checkAnswer(3,3,1)">Account is suspended for 30 days</button></div>
+  <div class="feedback" id="fb-3" style="display:none"></div>
+  <div class="explanation" id="exp-3" style="display:none"><strong>Explanation:</strong> SCIM deprovisioning removes org membership but does NOT delete the GitHub account. The user's repos, contributions, and account remain — only org access is revoked.</div>
+</div>
+<div class="quiz-item" id="quiz-4">
+  <p class="quiz-q"><strong>Q5.</strong> What is a key characteristic of Enterprise Managed Users (EMUs)?</p>
+  <div class="options"><button class="opt-btn" data-qi="4" data-oi="0" onclick="checkAnswer(4,0,1)">Users can access both org and personal GitHub.com</button><button class="opt-btn" data-qi="4" data-oi="1" onclick="checkAnswer(4,1,1)">All user accounts are provisioned by the enterprise via SCIM</button><button class="opt-btn" data-qi="4" data-oi="2" onclick="checkAnswer(4,2,1)">Users can fork org repos to personal accounts</button><button class="opt-btn" data-qi="4" data-oi="3" onclick="checkAnswer(4,3,1)">EMU is only available on GHES</button></div>
+  <div class="feedback" id="fb-4" style="display:none"></div>
+  <div class="explanation" id="exp-4" style="display:none"><strong>Explanation:</strong> EMUs means the enterprise controls ALL user accounts through SCIM. Users cannot have personal GitHub activity — they can only access enterprise resources.</div>
+</div>
+<div class="quiz-score" id="quiz-score"><div class="score-num" id="score-num">0/5</div><p style="color:var(--text2);margin-top:8px">Review missed topics before moving on!</p></div>
+<button class="btn btn-primary" style="margin-top:20px;width:100%" onclick="submitQuiz()">Submit Quiz</button>
+</div></main>
+<div class="done-bar">
+  <a href="index.html" class="btn btn-secondary">← Dashboard</a>
+  <a href="topic-day4-slides.html" class="btn btn-secondary">▶ Slides</a>
+  <button class="btn btn-done" id="done-btn" onclick="markDone()">✓ Mark Complete</button>
+</div>
+<script>
+let seconds=1800;
+const timerEl=document.getElementById("timer"),progressEl=document.getElementById("progress");
+function fmt(s){return Math.floor(s/60).toString().padStart(2,"0")+":"+("0"+(s%60)).slice(-2)}
+timerEl.textContent=fmt(seconds);
+setInterval(()=>{seconds--;timerEl.textContent=fmt(seconds);timerEl.className="timer"+(seconds<300?" warning":"");progressEl.style.width=((1800-seconds)/1800*100)+"%";if(seconds<=0)timerEl.textContent="00:00"},1000);
+const answers={};const correct=[1, 1, 1, 1, 1];
+function checkAnswer(qi,oi,ca){
+  if(answers[qi]!==undefined)return;answers[qi]=oi;
+  document.querySelectorAll('[data-qi="'+qi+'"]').forEach(b=>{b.disabled=true;if(+b.dataset.oi===ca)b.classList.add("correct");else if(+b.dataset.oi===oi)b.classList.add("wrong")});
+  const fb=document.getElementById("fb-"+qi);fb.style.display="block";fb.className="feedback "+(oi===ca?"correct":"wrong");fb.textContent=oi===ca?"✓ Correct!":"✗ Incorrect";
+  document.getElementById("exp-"+qi).style.display="block";
+}
+function submitQuiz(){
+  let score=0;for(let i=0;i<5;i++)if(answers[i]===correct[i])score++;
+  const sc=document.getElementById("quiz-score");sc.style.display="block";
+  document.getElementById("score-num").textContent=score+"/5";sc.scrollIntoView({behavior:"smooth"});
+  localStorage.setItem("gh100-quiz-day4",score+"/5");
+}
+function markDone(){localStorage.setItem("gh100-done-day4","1");const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}
+window.addEventListener("load",()=>{if(localStorage.getItem("gh100-done-day4")==="1"){const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

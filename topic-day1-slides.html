@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 Slides: GitHub Enterprise Fundamentals — GH-100</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--text:#e6edf3;--text2:#8b949e;--border:#30363d}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;display:flex;flex-direction:column}
+#overlay{position:fixed;inset:0;z-index:200;background:rgba(13,17,23,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.overlay-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:13px;padding:4px 12px;border-radius:20px;margin-bottom:20px}
+.overlay h2{font-family:"Playfair Display",serif;font-size:clamp(22px,5vw,36px);margin-bottom:12px}
+.overlay p{color:var(--text2);font-size:15px;margin-bottom:32px;max-width:360px}
+.start-btn{background:var(--teal);color:#0d1117;font-weight:700;font-size:16px;padding:14px 40px;border-radius:8px;border:none;cursor:pointer;font-family:"DM Sans",sans-serif}
+.top-bar{height:52px;background:rgba(13,17,23,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.tb-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:11px;padding:2px 8px;border-radius:20px}
+.tb-title{font-size:13px;font-weight:600;margin-left:10px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{font-size:12px;color:var(--text2);font-weight:600}
+.sw{flex:1;overflow:hidden;position:relative;touch-action:pan-y}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 24px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.slide.active{opacity:1;pointer-events:all}
+.slide.section-slide .slide-inner{border:2px solid var(--sa);background:var(--sb);border-radius:16px;padding:36px 28px;max-width:480px;width:100%}
+.slide-domain{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;color:var(--sa)}
+.slide h1{font-family:"Playfair Display",serif;font-size:clamp(24px,6vw,42px);font-weight:700;line-height:1.2;margin-bottom:14px;color:var(--sa)}
+.slide h2{font-family:"Playfair Display",serif;font-size:clamp(18px,4vw,30px);font-weight:700;margin-bottom:18px;color:var(--sa)}
+.slide-body{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:#cdd5de;max-width:640px;text-align:left;width:100%}
+.slide-body ul{margin-left:18px}.slide-body li{margin-bottom:7px}.slide-body strong{color:#e6edf3}
+.slide-body code{background:var(--bg3);color:var(--teal);padding:2px 5px;border-radius:4px;font-size:12px;font-family:monospace}
+.def-card{background:var(--bg2);border-left:3px solid var(--sa);border-radius:0 8px 8px 0;padding:9px 13px;margin:7px 0;text-align:left;width:100%;max-width:640px}
+.def-card strong{color:var(--sa);display:block;margin-bottom:3px;font-size:13px}.def-card span{color:var(--text2);font-size:12px}
+.tip-card{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:11px 14px;border-radius:8px;margin-top:10px;font-size:12px;color:#fde68a;text-align:left;width:100%;max-width:640px}
+.dots{display:flex;gap:4px;justify-content:center;padding:8px;flex-wrap:wrap;max-width:400px;margin:0 auto;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0}
+.dot.active{background:var(--teal)}.dot.done{background:var(--text2)}
+.controls{background:rgba(13,17,23,.95);border-top:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:7px;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600}
+.ctrl-btn.active{background:var(--teal);color:#0d1117;border-color:var(--teal)}
+.speed-group{display:flex;gap:3px}.sp{flex:1}
+.ctrl-nav{background:var(--teal);color:#0d1117;border:none;padding:7px 14px;border-radius:7px;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:700}
+.ctrl-nav:disabled{background:var(--bg3);color:var(--text2);cursor:not-allowed;border:1px solid var(--border)}
+.ai{font-size:10px;color:var(--teal);font-weight:600;display:none}.ai.v{display:block}
+.pl{position:absolute;bottom:0;left:0;height:2px;background:var(--teal);transition:width .3s}
+</style></head><body>
+<div id="overlay">
+  <div class="overlay-badge">Day 1 · Slides</div>
+  <h2>GitHub Enterprise Fundamentals</h2>
+  <p>20 slides with voiceover. Tap Start to enable audio on iOS.</p>
+  <button class="start-btn" onclick="start()">▶ Start Presentation</button>
+</div>
+<div class="top-bar">
+  <div style="display:flex;align-items:center"><span class="tb-badge">Day 1</span><span class="tb-title">GitHub Enterprise Fundamentals</span></div>
+  <span class="sc" id="sc">1 / 17</span>
+</div>
+<div class="sw" id="sw"><div class="pl" id="pl" style="width:0%"></div></div>
+<div class="dots" id="dots"></div>
+<div class="controls">
+  <button class="ctrl-btn" id="btn-auto" onclick="toggleAuto()">⏵ Auto</button>
+  <span class="ai" id="ai">● PLAYING</span>
+  <div class="sp"></div>
+  <div class="speed-group">
+    <button class="ctrl-btn" onclick="setSpeed(0.8)" id="sp-0.8">0.8×</button>
+    <button class="ctrl-btn active" onclick="setSpeed(1)" id="sp-1">1×</button>
+    <button class="ctrl-btn" onclick="setSpeed(1.2)" id="sp-1.2">1.2×</button>
+    <button class="ctrl-btn" onclick="setSpeed(1.5)" id="sp-1.5">1.5×</button>
+  </div>
+  <div class="sp"></div>
+  <button class="ctrl-nav" id="btn-prev" onclick="prev()" disabled>‹</button>
+  <button class="ctrl-nav" id="btn-next" onclick="next()">›</button>
+</div>
+<script>
+const S=[{"title":"GitHub Enterprise Fundamentals","body":"Deployment options, licensing, and support","type":"section","bg":"rgba(167,139,250,0.15)","accent":"#a78bfa","notes":"Welcome to Day 1 of GH-100 exam prep. Today covers GitHub Enterprise fundamentals — the foundation for everything on the exam."},{"title":"GHEC vs GHES","body":"<ul><li><strong>GHEC</strong> = GitHub Enterprise Cloud<br>→ SaaS hosted by GitHub<br>→ No infrastructure to manage<br>→ Best for most organizations</li><li><strong>GHES</strong> = GitHub Enterprise Server<br>→ Self-hosted appliance<br>→ Full data sovereignty<br>→ Best for strict compliance</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"GHEC versus GHES is the most tested distinction. GHEC is cloud, GHES is self-hosted. Know when to recommend each."},{"title":"Enterprise Account Architecture","body":"<ul><li><strong>Enterprise Account</strong> — top level</li><li>→ Contains multiple <strong>Organizations</strong></li><li>→ Organizations contain <strong>Teams</strong></li><li>→ Teams access <strong>Repositories</strong></li><li>Enterprise policies cascade to all orgs</li><li>Unified billing and security overview</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"The hierarchy is: Enterprise Account contains Organizations, which contain Teams and Repos. Enterprise policies override organization settings."},{"title":"Per-User Licensing","body":"<ul><li>GitHub Enterprise uses <strong>per-user licensing</strong></li><li>Consumed by: org members, private repo collaborators, billing managers</li><li><strong>Dormant users</strong> (90+ days inactive) still consume seats</li><li>Suspend dormant users to free seats</li><li>View usage: Enterprise Settings → License</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Every active user costs one seat. Dormant users are inactive for 90 or more days but still consume seats unless suspended. Regularly audit and suspend inactive accounts."},{"title":"GitHub Connect","body":"Linking GHES to GitHub.com for license deduplication","type":"section","bg":"rgba(96,165,250,0.15)","accent":"#60a5fa","notes":"GitHub Connect bridges your on-premise GHES with GitHub.com. Its primary benefit for licensing is deduplication."},{"title":"GitHub Connect Benefits","body":"<ul><li><strong>License reconciliation</strong> — deduplicates GHES + GHEC users</li><li>Enables Dependabot updates on GHES</li><li>GitHub Actions can access github.com runners</li><li>Unified search across GHES and GitHub.com</li><li>Without it: user on both = 2 seats consumed</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"GitHub Connect prevents double-counting. A user who exists on both GHES and GHEC would count as two seats without Connect. With Connect, they count as one."},{"title":"Support Resources","body":"Tiers, bundles, and the Management Console","type":"section","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Let's cover support resources — how to get help and what diagnostic tools exist."},{"title":"Support Tiers","body":"<ul><li><strong>Standard Support</strong> — included, access to support portal</li><li><strong>Premium Support</strong> — faster SLAs, named TAM, escalations</li><li><strong>GitHub Community</strong> — public forum, non-critical questions</li><li><strong>githubstatus.com</strong> — check first during outages!</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Always check githubstatus.com before filing a ticket. Premium Support includes a Technical Account Manager. Standard Support is included with all Enterprise plans."},{"title":"GHES Management Console","body":"<ul><li>Web interface at <code>https://[hostname]:8443</code></li><li>Requires <strong>admin password</strong> (not a GitHub account)</li><li>Used for: upgrades, license uploads, maintenance mode, SSL, SMTP</li><li>Different from the GitHub admin panel at <code>/stafftools</code></li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"The Management Console on port 8443 is GHES-specific. It's the control plane for the appliance. Don't confuse it with the GitHub admin UI."},{"title":"Support Bundles","body":"Generating diagnostics for GitHub Support","type":"section","bg":"rgba(251,191,36,0.15)","accent":"#fbbf24","notes":"Support bundles are the primary diagnostic tool for GHES. You need to know two ways to generate them."},{"title":"Generating Support Bundles","body":"<ul><li><strong>Via Management Console:</strong><br>Support → Generate Support Bundle</li><li><strong>Via CLI:</strong><br><code>ghe-support-bundle -o /tmp/bundle.tgz</code></li><li><strong>Extended bundle:</strong><br><code>ghe-support-bundle -t 3600</code></li><li>Bundles: ✅ logs, config, diagnostics — ❌ NO repo data</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Two methods: Management Console and the ghe-support-bundle CLI command. Extended bundles capture more history. Crucially, bundles do NOT contain repository content."},{"title":"Troubleshooting","body":"Key CLI commands and upgrade procedures","type":"section","bg":"rgba(52,211,153,0.15)","accent":"#34d399","notes":"Let's cover the troubleshooting commands you need to know for the exam."},{"title":"Essential GHES CLI Commands","body":"<ul><li><code>ghe-check-disk-usage</code> — check storage</li><li><code>ghe-repl-status</code> — HA replica sync</li><li><code>ghe-support-bundle</code> — generate diagnostic</li><li><code>ghe-preflights</code> — pre-upgrade checks</li><li><code>ghe-config-apply</code> — apply changes</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Memorize these CLI commands. They appear in scenario questions. ghe-repl-status checks HA sync. ghe-preflights catches issues before upgrades."},{"title":"Maintenance Mode and Upgrades","body":"<ul><li>Enable <strong>Maintenance Mode</strong> before major upgrades</li><li>Enable via: Management Console or <code>ghe-maintenance -s</code></li><li><strong>Hot patches</strong>: minor fixes, no restart needed</li><li>After upgrade: validate via Management Console dashboard</li><li>Pre-upgrade: run <code>ghe-preflights</code></li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Maintenance mode required before major upgrades — this is tested. Hot patches are the exception — no downtime needed. Always run ghe-preflights before upgrading."},{"title":"HA Architecture","body":"<ul><li>GHES supports <strong>active-passive HA</strong></li><li>Primary → replicates to → Replica</li><li>Replica is read-only while primary is active</li><li>Failover: <code>ghe-repl-promote</code></li><li>Monitor: <code>ghe-repl-status</code></li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"GHES HA is active-passive. The replica syncs but doesn't serve traffic. To failover, promote the replica with ghe-repl-promote. Monitor sync with ghe-repl-status."},{"title":"Day 1 Summary","body":"<ul><li>🏢 GHEC = cloud; GHES = self-hosted</li><li>🔑 Enterprise Account manages multiple orgs</li><li>💳 Per-user licensing; Connect deduplicates</li><li>🛠️ Management Console on port 8443</li><li>📦 ghe-support-bundle for diagnostics</li><li>⚡ Maintenance mode before major upgrades</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Six key takeaways from Day 1. Know the deployment options, licensing model, Management Console port, support bundle command, and upgrade requirements."},{"title":"Up Next: Day 2","body":"<ul><li>Managing GHEC organizations in depth</li><li>Enterprise policies and their three states</li><li>Audit logs and log streaming</li><li>Outside collaborators and security settings</li></ul>","type":"content","bg":"rgba(167,139,250,0.15)","accent":"#a78bfa","notes":"Day 2 builds on this foundation — deeper into GHEC organization management. Great work today!"}];
+let cur=0,auto=false,rate=1,spk=false;
+const sw=document.getElementById("sw"),de=document.getElementById("dots"),scEl=document.getElementById("sc"),pl=document.getElementById("pl");
+function build(){
+  S.forEach((s,i)=>{
+    const d=document.createElement("div");
+    d.className="slide"+(s.type==="section"?" section-slide":"")+(i===0?" active":"");
+    d.style.setProperty("--sa",s.accent);d.style.setProperty("--sb",s.bg);
+    d.innerHTML=s.type==="section"?`<div class="slide-inner"><div class="slide-domain">Domain 1: Support GitHub Enterprise</div><h1>${s.title}</h1><div class="slide-body" style="text-align:center;color:${s.accent}">${s.body}</div></div>`:`<h2>${s.title}</h2><div class="slide-body">${s.body}</div>`;
+    sw.appendChild(d);
+    const dot=document.createElement("div");dot.className="dot"+(i===0?" active":"");de.appendChild(dot);
+  });
+}
+function show(n){
+  sw.querySelectorAll(".slide").forEach((s,i)=>s.classList.toggle("active",i===n));
+  de.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===n?" active":i<n?" done":"")});
+  cur=n;scEl.textContent=(n+1)+" / "+S.length;pl.style.width=((n+1)/S.length*100)+"%";
+  document.getElementById("btn-prev").disabled=n===0;document.getElementById("btn-next").disabled=n===S.length-1;
+}
+function speak(txt,cb){
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.rate=rate;u.lang="en-US";spk=true;
+  u.onend=()=>{spk=false;if(cb)cb()};u.onerror=()=>{spk=false;if(cb)cb()};
+  window.speechSynthesis.speak(u);
+}
+function autoAdv(){
+  if(!auto)return;
+  speak(S[cur].notes,()=>{if(!auto)return;if(cur<S.length-1)setTimeout(()=>{if(!auto)return;show(cur+1);autoAdv()},600);else stopAuto()});
+}
+function stopAuto(){auto=false;window.speechSynthesis.cancel();document.getElementById("btn-auto").className="ctrl-btn";document.getElementById("btn-auto").textContent="⏵ Auto";document.getElementById("ai").classList.remove("v")}
+function toggleAuto(){
+  auto=!auto;
+  if(auto){document.getElementById("btn-auto").className="ctrl-btn active";document.getElementById("btn-auto").textContent="⏸ Pause";document.getElementById("ai").classList.add("v");autoAdv()}
+  else stopAuto();
+}
+function next(){window.speechSynthesis.cancel();if(auto)stopAuto();if(cur<S.length-1)show(cur+1)}
+function prev(){window.speechSynthesis.cancel();if(auto)stopAuto();if(cur>0)show(cur-1)}
+function setSpeed(s){rate=s;document.querySelectorAll(".speed-group .ctrl-btn").forEach(b=>b.classList.remove("active"));document.getElementById("sp-"+s).classList.add("active");if(auto&&spk){window.speechSynthesis.cancel();autoAdv()}}
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next()}if(e.key==="ArrowLeft"){e.preventDefault();prev()}});
+let tx=0;sw.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+sw.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){if(dx<0)next();else prev()}},{passive:true});
+function start(){document.getElementById("overlay").style.display="none";window.speechSynthesis.speak(new SpeechSynthesisUtterance(""))}
+build();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

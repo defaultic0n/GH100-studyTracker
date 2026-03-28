@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1: GitHub Enterprise Fundamentals — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--teal2:#14b8a6;--text:#e6edf3;--text2:#8b949e;--border:#30363d;--purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-left{display:flex;align-items:center;gap:12px}.nav-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:12px;padding:3px 8px;border-radius:20px}
+.nav-title{font-weight:600;font-size:14px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-family:monospace;font-size:18px;font-weight:700;color:var(--teal)}.timer.warning{color:var(--amber)}
+.progress-bar{position:fixed;top:56px;left:0;right:0;height:3px;background:var(--border);z-index:99}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .3s}
+.hero{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a2332 100%);border-bottom:1px solid var(--border);padding:48px 24px 40px;text-align:center}
+.hero-domain{color:var(--teal);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-family:"Playfair Display",serif;font-size:clamp(24px,5vw,40px);font-weight:700;line-height:1.2;margin-bottom:16px}
+.hero-meta{color:var(--text2);font-size:14px}main{max-width:800px;margin:0 auto;padding:32px 20px 120px}
+.content-section{margin-bottom:48px;padding:32px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden}
+.content-section::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.section-number{font-size:64px;font-weight:900;color:var(--border);position:absolute;top:16px;right:20px;line-height:1;font-family:"Playfair Display",serif}
+.content-section h2{font-family:"Playfair Display",serif;font-size:22px;margin-bottom:16px;color:var(--teal)}
+.section-body{line-height:1.8;color:#cdd5de;font-size:15px}.section-body p{margin-bottom:12px}
+.section-body ul,.section-body ol{margin:12px 0 12px 24px}.section-body li{margin-bottom:8px}
+.section-body strong{color:var(--text)}.section-body code{background:var(--bg3);color:var(--teal);padding:2px 6px;border-radius:4px;font-size:13px;font-family:monospace}
+.highlight{display:inline-block;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;margin:0 4px 8px 0}
+.def-box{background:var(--bg3);border-left:3px solid var(--blue);padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.def-term{font-weight:700;color:var(--blue);display:block;margin-bottom:4px}.def-body{font-size:14px;color:var(--text2);line-height:1.6}
+.exam-tip{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:14px 16px;border-radius:8px;margin-top:16px;font-size:14px;color:#fde68a}
+.tip-icon{margin-right:8px}
+.quiz-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:32px;margin-top:48px}
+.quiz-section h2{font-family:"Playfair Display",serif;font-size:24px;color:var(--teal);margin-bottom:24px}
+.quiz-item{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}.quiz-item:last-of-type{border-bottom:none}
+.quiz-q{font-size:15px;font-weight:500;margin-bottom:12px;line-height:1.6}.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;text-align:left;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;transition:all .2s}
+.opt-btn:hover:not([disabled]){border-color:var(--teal);color:var(--teal)}.opt-btn.correct{background:rgba(52,211,153,.15);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(248,113,113,.15);border-color:var(--coral);color:var(--coral)}
+.feedback{padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;margin-top:8px}
+.feedback.correct{background:rgba(52,211,153,.1);color:var(--green)}.feedback.wrong{background:rgba(248,113,113,.1);color:var(--coral)}
+.explanation{background:var(--bg3);padding:12px 14px;border-radius:8px;font-size:13px;color:var(--text2);margin-top:8px;line-height:1.6}
+.quiz-score{text-align:center;padding:24px;background:var(--bg3);border-radius:8px;margin-top:20px;display:none}
+.quiz-score .score-num{font-size:48px;font-weight:900;color:var(--teal);font-family:"Playfair Display",serif}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,17,23,.97);border-top:1px solid var(--border);padding:16px 20px;display:flex;gap:12px;justify-content:center;backdrop-filter:blur(12px);z-index:100}
+.btn{padding:12px 24px;border-radius:8px;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--teal);color:#0d1117}.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-done{background:var(--green);color:#0d1117}.btn-done.marked{background:var(--bg3);color:var(--green);border:1px solid var(--green)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+</style></head><body>
+<nav><div class="nav-left"><span class="nav-badge">Day 1</span><span class="nav-title">GitHub Enterprise Fundamentals</span></div><div class="timer" id="timer">30:00</div></nav>
+<div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+<div class="hero"><div class="hero-domain">Domain 1: Support GitHub Enterprise</div><h1>GitHub Enterprise Fundamentals</h1><p class="hero-meta">📖 Reading Session &nbsp;·&nbsp; 30 minutes &nbsp;·&nbsp; 5 sections + quiz</p></div>
+<main>
+<section class="content-section" id="section-1">
+  <div class="section-number">01</div>
+  <h2>GitHub Enterprise Overview</h2>
+  <span class="highlight">GHEC</span><span class="highlight">GHES</span><span class="highlight">Enterprise Account</span><span class="highlight">GitHub.com hosting</span>
+  <div class="section-body"><p><strong>GitHub Enterprise</strong> is GitHub's commercial offering for organizations requiring advanced security, compliance, and admin controls. Two main deployment options exist.</p><p><strong>GitHub Enterprise Cloud (GHEC)</strong> is SaaS hosted by GitHub on github.com. No infrastructure to manage, includes SSO, SAML, audit logs, and advanced security.</p><p><strong>GitHub Enterprise Server (GHES)</strong> is a self-hosted appliance installed on your servers or cloud VMs. Full data sovereignty for strict compliance requirements.</p><p>Both are managed via an <strong>Enterprise Account</strong> — a top-level umbrella over multiple organizations with centralized billing, policy enforcement, and user management.</p></div>
+  <div class="def-box"><span class="def-term">GHEC</span><span class="def-body">GitHub Enterprise Cloud — SaaS hosted by GitHub with enterprise SSO, audit logs, and security features.</span></div><div class="def-box"><span class="def-term">GHES</span><span class="def-body">GitHub Enterprise Server — self-hosted appliance for full data control.</span></div><div class="def-box"><span class="def-term">Enterprise Account</span><span class="def-body">Top-level account managing multiple GitHub organizations with unified policy and billing.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> GHEC = GitHub-hosted SaaS; GHES = self-hosted appliance. Enterprise Account is the umbrella over multiple orgs. This distinction is tested heavily.</div>
+</section>
+<section class="content-section" id="section-2">
+  <div class="section-number">02</div>
+  <h2>GitHub Enterprise Licensing</h2>
+  <span class="highlight">per-user licensing</span><span class="highlight">consumed licenses</span><span class="highlight">dormant users</span><span class="highlight">license reconciliation</span>
+  <div class="section-body"><p>GitHub Enterprise uses <strong>per-user licensing</strong>. A license is consumed when a user is an org member, private repo collaborator, billing manager, or has a pending invite.</p><p>Users inactive for 90+ days are <strong>dormant</strong> — they still consume seats unless suspended. View usage from Enterprise Settings → License.</p><p>For GHES, download a license file from GitHub.com and upload it via the Management Console. <strong>GitHub Connect</strong> deduplicates users between GHES and GHEC, preventing double-counting.</p></div>
+  <div class="def-box"><span class="def-term">Consumed License</span><span class="def-body">A license seat used by an active org member, collaborator, or billing manager.</span></div><div class="def-box"><span class="def-term">Dormant User</span><span class="def-body">User with no activity for 90+ days. Still consumes a seat unless suspended.</span></div><div class="def-box"><span class="def-term">GitHub Connect</span><span class="def-body">Links GHES to GitHub.com for license deduplication, Dependabot updates, and Actions.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> GitHub Connect enables license reconciliation. Dormant users still consume seats. Suspend them to free seats.</div>
+</section>
+<section class="content-section" id="section-3">
+  <div class="section-number">03</div>
+  <h2>Support Tiers and Resources</h2>
+  <span class="highlight">GitHub Support portal</span><span class="highlight">support bundles</span><span class="highlight">premium support</span><span class="highlight">GitHub Community</span>
+  <div class="section-body"><p><strong>Standard Support</strong> is included with GitHub Enterprise. <strong>Premium Support</strong> adds faster SLAs and a named Technical Account Manager.</p><p>When filing a ticket, provide: description, repro steps, logs, support bundles, and GHES version.</p><p>Check <strong>githubstatus.com</strong> first during outages. The GitHub Community forum handles non-critical questions.</p></div>
+  <div class="def-box"><span class="def-term">Support Bundle</span><span class="def-body">GHES diagnostic archive with logs, config, and metrics — sent to GitHub Support for troubleshooting.</span></div><div class="def-box"><span class="def-term">Technical Account Manager</span><span class="def-body">Dedicated support professional for Premium Support customers.</span></div><div class="def-box"><span class="def-term">githubstatus.com</span><span class="def-body">GitHub's real-time status page for service health and incidents.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Support bundles are GHES-specific. Generated from the Management Console or via ghe-support-bundle CLI.</div>
+</section>
+<section class="content-section" id="section-4">
+  <div class="section-number">04</div>
+  <h2>Generating Support Bundles</h2>
+  <span class="highlight">Management Console</span><span class="highlight">ghe-support-bundle</span><span class="highlight">diagnostic log</span><span class="highlight">extended bundle</span>
+  <div class="section-body"><p>Two ways to generate support bundles:</p><ul><li><strong>Management Console:</strong> https://[hostname]:8443 → Support → Generate support bundle</li><li><strong>CLI:</strong> <code>ghe-support-bundle -o /tmp/bundle.tgz</code></li></ul><p>Extended bundle: <code>ghe-support-bundle -t 3600</code> (captures 1 hour of logs). Bundles contain logs, config, git hooks, diagnostics — but <strong>NOT</strong> repository content or user data.</p></div>
+  <div class="def-box"><span class="def-term">ghe-support-bundle</span><span class="def-body">CLI command to generate a diagnostic support bundle on GHES.</span></div><div class="def-box"><span class="def-term">Management Console</span><span class="def-body">Web admin interface for GHES on port 8443.</span></div><div class="def-box"><span class="def-term">Extended Bundle</span><span class="def-body">Support bundle capturing longer log history, useful for intermittent issues.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Port 8443 for Management Console. ghe-support-bundle is the CLI command. Bundles contain logs/config but NOT repo data.</div>
+</section>
+<section class="content-section" id="section-5">
+  <div class="section-number">05</div>
+  <h2>Troubleshooting GitHub Enterprise</h2>
+  <span class="highlight">pre-upgrade checks</span><span class="highlight">hot patching</span><span class="highlight">ghe-check-disk-usage</span><span class="highlight">replica sync</span>
+  <div class="section-body"><p>Key GHES diagnostic commands:</p><ul><li><code>ghe-check-disk-usage</code> — check storage</li><li><code>ghe-repl-status</code> — HA replica sync status</li><li><code>ghe-preflights</code> — pre-upgrade validation</li><li><code>ghe-config-apply</code> — apply config changes</li></ul><p><strong>Hot patching</strong>: minor fixes without restart. <strong>Major upgrades</strong>: require maintenance mode. Enable via Management Console or <code>ghe-maintenance -s</code>.</p></div>
+  <div class="def-box"><span class="def-term">Maintenance Mode</span><span class="def-body">GHES state preventing user access during upgrades.</span></div><div class="def-box"><span class="def-term">Hot Patch</span><span class="def-body">Minor GHES update applied without full restart — for security fixes.</span></div><div class="def-box"><span class="def-term">ghe-repl-status</span><span class="def-body">CLI command to check HA replication between primary and replica nodes.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Maintenance mode required BEFORE major upgrades. Hot patches skip this requirement. ghe-repl-status monitors replica health.</div>
+</section>
+<div class="quiz-section"><h2>📝 Session Quiz</h2>
+<div class="quiz-item" id="quiz-0">
+  <p class="quiz-q"><strong>Q1.</strong> What is the primary difference between GHEC and GHES?</p>
+  <div class="options"><button class="opt-btn" data-qi="0" data-oi="0" onclick="checkAnswer(0,0,1)">GHEC is free; GHES requires a license</button><button class="opt-btn" data-qi="0" data-oi="1" onclick="checkAnswer(0,1,1)">GHEC is GitHub-hosted SaaS; GHES is self-hosted</button><button class="opt-btn" data-qi="0" data-oi="2" onclick="checkAnswer(0,2,1)">GHEC supports SAML; GHES does not</button><button class="opt-btn" data-qi="0" data-oi="3" onclick="checkAnswer(0,3,1)">GHEC uses per-user licensing; GHES uses per-repo</button></div>
+  <div class="feedback" id="fb-0" style="display:none"></div>
+  <div class="explanation" id="exp-0" style="display:none"><strong>Explanation:</strong> GHEC is SaaS hosted by GitHub. GHES is a self-hosted appliance you manage on your infrastructure.</div>
+</div>
+<div class="quiz-item" id="quiz-1">
+  <p class="quiz-q"><strong>Q2.</strong> Which port does the GHES Management Console use?</p>
+  <div class="options"><button class="opt-btn" data-qi="1" data-oi="0" onclick="checkAnswer(1,0,2)">443</button><button class="opt-btn" data-qi="1" data-oi="1" onclick="checkAnswer(1,1,2)">3000</button><button class="opt-btn" data-qi="1" data-oi="2" onclick="checkAnswer(1,2,2)">8443</button><button class="opt-btn" data-qi="1" data-oi="3" onclick="checkAnswer(1,3,2)">8080</button></div>
+  <div class="feedback" id="fb-1" style="display:none"></div>
+  <div class="explanation" id="exp-1" style="display:none"><strong>Explanation:</strong> The GHES Management Console is on port 8443 (HTTPS). Commonly tested.</div>
+</div>
+<div class="quiz-item" id="quiz-2">
+  <p class="quiz-q"><strong>Q3.</strong> What command generates a support bundle on GHES?</p>
+  <div class="options"><button class="opt-btn" data-qi="2" data-oi="0" onclick="checkAnswer(2,0,1)">ghe-generate-bundle</button><button class="opt-btn" data-qi="2" data-oi="1" onclick="checkAnswer(2,1,1)">ghe-support-bundle</button><button class="opt-btn" data-qi="2" data-oi="2" onclick="checkAnswer(2,2,1)">ghe-diagnostic</button><button class="opt-btn" data-qi="2" data-oi="3" onclick="checkAnswer(2,3,1)">ghe-logs-export</button></div>
+  <div class="feedback" id="fb-2" style="display:none"></div>
+  <div class="explanation" id="exp-2" style="display:none"><strong>Explanation:</strong> ghe-support-bundle generates diagnostic bundles via CLI. Also available in the Management Console.</div>
+</div>
+<div class="quiz-item" id="quiz-3">
+  <p class="quiz-q"><strong>Q4.</strong> How does GitHub Connect help with licensing?</p>
+  <div class="options"><button class="opt-btn" data-qi="3" data-oi="0" onclick="checkAnswer(3,0,1)">Adds license seats automatically</button><button class="opt-btn" data-qi="3" data-oi="1" onclick="checkAnswer(3,1,1)">Deduplicates users between GHES and GHEC</button><button class="opt-btn" data-qi="3" data-oi="2" onclick="checkAnswer(3,2,1)">Sends invoices to GitHub</button><button class="opt-btn" data-qi="3" data-oi="3" onclick="checkAnswer(3,3,1)">Enables SSO between GHES and GHEC</button></div>
+  <div class="feedback" id="fb-3" style="display:none"></div>
+  <div class="explanation" id="exp-3" style="display:none"><strong>Explanation:</strong> GitHub Connect links GHES to GitHub.com and deduplicates users, preventing double-counting of license seats.</div>
+</div>
+<div class="quiz-item" id="quiz-4">
+  <p class="quiz-q"><strong>Q5.</strong> What must be enabled before performing a major GHES upgrade?</p>
+  <div class="options"><button class="opt-btn" data-qi="4" data-oi="0" onclick="checkAnswer(4,0,1)">High Availability mode</button><button class="opt-btn" data-qi="4" data-oi="1" onclick="checkAnswer(4,1,1)">Maintenance mode</button><button class="opt-btn" data-qi="4" data-oi="2" onclick="checkAnswer(4,2,1)">Backup mode</button><button class="opt-btn" data-qi="4" data-oi="3" onclick="checkAnswer(4,3,1)">Read-only mode</button></div>
+  <div class="feedback" id="fb-4" style="display:none"></div>
+  <div class="explanation" id="exp-4" style="display:none"><strong>Explanation:</strong> Maintenance mode must be enabled before major upgrades to prevent new requests during the process.</div>
+</div>
+<div class="quiz-score" id="quiz-score"><div class="score-num" id="score-num">0/5</div><p style="color:var(--text2);margin-top:8px">Review missed topics before moving on!</p></div>
+<button class="btn btn-primary" style="margin-top:20px;width:100%" onclick="submitQuiz()">Submit Quiz</button>
+</div></main>
+<div class="done-bar">
+  <a href="index.html" class="btn btn-secondary">← Dashboard</a>
+  <a href="topic-day1-slides.html" class="btn btn-secondary">▶ Slides</a>
+  <button class="btn btn-done" id="done-btn" onclick="markDone()">✓ Mark Complete</button>
+</div>
+<script>
+let seconds=1800;
+const timerEl=document.getElementById("timer"),progressEl=document.getElementById("progress");
+function fmt(s){return Math.floor(s/60).toString().padStart(2,"0")+":"+("0"+(s%60)).slice(-2)}
+timerEl.textContent=fmt(seconds);
+setInterval(()=>{seconds--;timerEl.textContent=fmt(seconds);timerEl.className="timer"+(seconds<300?" warning":"");progressEl.style.width=((1800-seconds)/1800*100)+"%";if(seconds<=0)timerEl.textContent="00:00"},1000);
+const answers={};const correct=[1, 2, 1, 1, 1];
+function checkAnswer(qi,oi,ca){
+  if(answers[qi]!==undefined)return;answers[qi]=oi;
+  document.querySelectorAll('[data-qi="'+qi+'"]').forEach(b=>{b.disabled=true;if(+b.dataset.oi===ca)b.classList.add("correct");else if(+b.dataset.oi===oi)b.classList.add("wrong")});
+  const fb=document.getElementById("fb-"+qi);fb.style.display="block";fb.className="feedback "+(oi===ca?"correct":"wrong");fb.textContent=oi===ca?"✓ Correct!":"✗ Incorrect";
+  document.getElementById("exp-"+qi).style.display="block";
+}
+function submitQuiz(){
+  let score=0;for(let i=0;i<5;i++)if(answers[i]===correct[i])score++;
+  const sc=document.getElementById("quiz-score");sc.style.display="block";
+  document.getElementById("score-num").textContent=score+"/5";sc.scrollIntoView({behavior:"smooth"});
+  localStorage.setItem("gh100-quiz-day1",score+"/5");
+}
+function markDone(){localStorage.setItem("gh100-done-day1","1");const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}
+window.addEventListener("load",()=>{if(localStorage.getItem("gh100-done-day1")==="1"){const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4 Slides: SCIM, Team Sync & EMUs — GH-100</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--text:#e6edf3;--text2:#8b949e;--border:#30363d}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;display:flex;flex-direction:column}
+#overlay{position:fixed;inset:0;z-index:200;background:rgba(13,17,23,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.overlay-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:13px;padding:4px 12px;border-radius:20px;margin-bottom:20px}
+.overlay h2{font-family:"Playfair Display",serif;font-size:clamp(22px,5vw,36px);margin-bottom:12px}
+.overlay p{color:var(--text2);font-size:15px;margin-bottom:32px;max-width:360px}
+.start-btn{background:var(--teal);color:#0d1117;font-weight:700;font-size:16px;padding:14px 40px;border-radius:8px;border:none;cursor:pointer;font-family:"DM Sans",sans-serif}
+.top-bar{height:52px;background:rgba(13,17,23,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.tb-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:11px;padding:2px 8px;border-radius:20px}
+.tb-title{font-size:13px;font-weight:600;margin-left:10px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{font-size:12px;color:var(--text2);font-weight:600}
+.sw{flex:1;overflow:hidden;position:relative;touch-action:pan-y}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 24px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.slide.active{opacity:1;pointer-events:all}
+.slide.section-slide .slide-inner{border:2px solid var(--sa);background:var(--sb);border-radius:16px;padding:36px 28px;max-width:480px;width:100%}
+.slide-domain{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;color:var(--sa)}
+.slide h1{font-family:"Playfair Display",serif;font-size:clamp(24px,6vw,42px);font-weight:700;line-height:1.2;margin-bottom:14px;color:var(--sa)}
+.slide h2{font-family:"Playfair Display",serif;font-size:clamp(18px,4vw,30px);font-weight:700;margin-bottom:18px;color:var(--sa)}
+.slide-body{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:#cdd5de;max-width:640px;text-align:left;width:100%}
+.slide-body ul{margin-left:18px}.slide-body li{margin-bottom:7px}.slide-body strong{color:#e6edf3}
+.slide-body code{background:var(--bg3);color:var(--teal);padding:2px 5px;border-radius:4px;font-size:12px;font-family:monospace}
+.def-card{background:var(--bg2);border-left:3px solid var(--sa);border-radius:0 8px 8px 0;padding:9px 13px;margin:7px 0;text-align:left;width:100%;max-width:640px}
+.def-card strong{color:var(--sa);display:block;margin-bottom:3px;font-size:13px}.def-card span{color:var(--text2);font-size:12px}
+.tip-card{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:11px 14px;border-radius:8px;margin-top:10px;font-size:12px;color:#fde68a;text-align:left;width:100%;max-width:640px}
+.dots{display:flex;gap:4px;justify-content:center;padding:8px;flex-wrap:wrap;max-width:400px;margin:0 auto;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0}
+.dot.active{background:var(--teal)}.dot.done{background:var(--text2)}
+.controls{background:rgba(13,17,23,.95);border-top:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:7px;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600}
+.ctrl-btn.active{background:var(--teal);color:#0d1117;border-color:var(--teal)}
+.speed-group{display:flex;gap:3px}.sp{flex:1}
+.ctrl-nav{background:var(--teal);color:#0d1117;border:none;padding:7px 14px;border-radius:7px;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:700}
+.ctrl-nav:disabled{background:var(--bg3);color:var(--text2);cursor:not-allowed;border:1px solid var(--border)}
+.ai{font-size:10px;color:var(--teal);font-weight:600;display:none}.ai.v{display:block}
+.pl{position:absolute;bottom:0;left:0;height:2px;background:var(--teal);transition:width .3s}
+</style></head><body>
+<div id="overlay">
+  <div class="overlay-badge">Day 4 · Slides</div>
+  <h2>SCIM, Team Sync & EMUs</h2>
+  <p>20 slides with voiceover. Tap Start to enable audio on iOS.</p>
+  <button class="start-btn" onclick="start()">▶ Start Presentation</button>
+</div>
+<div class="top-bar">
+  <div style="display:flex;align-items:center"><span class="tb-badge">Day 4</span><span class="tb-title">SCIM, Team Sync & EMUs</span></div>
+  <span class="sc" id="sc">1 / 13</span>
+</div>
+<div class="sw" id="sw"><div class="pl" id="pl" style="width:0%"></div></div>
+<div class="dots" id="dots"></div>
+<div class="controls">
+  <button class="ctrl-btn" id="btn-auto" onclick="toggleAuto()">⏵ Auto</button>
+  <span class="ai" id="ai">● PLAYING</span>
+  <div class="sp"></div>
+  <div class="speed-group">
+    <button class="ctrl-btn" onclick="setSpeed(0.8)" id="sp-0.8">0.8×</button>
+    <button class="ctrl-btn active" onclick="setSpeed(1)" id="sp-1">1×</button>
+    <button class="ctrl-btn" onclick="setSpeed(1.2)" id="sp-1.2">1.2×</button>
+    <button class="ctrl-btn" onclick="setSpeed(1.5)" id="sp-1.5">1.5×</button>
+  </div>
+  <div class="sp"></div>
+  <button class="ctrl-nav" id="btn-prev" onclick="prev()" disabled>‹</button>
+  <button class="ctrl-nav" id="btn-next" onclick="next()">›</button>
+</div>
+<script>
+const S=[{"title":"SCIM and User Provisioning","body":"Automated lifecycle management, team sync, and EMUs","type":"section","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Day 4 continues Domain 2 with SCIM — the provisioning complement to SAML. This is heavily tested because many organizations implement both."},{"title":"SAML vs SCIM","body":"<ul><li><strong>SAML:</strong> Authentication — who are you?</li><li><strong>SCIM:</strong> Provisioning — what can you access?</li><li>SAML → triggered at login</li><li>SCIM → triggered by IdP group changes</li><li>SAML = JIT provisioning on first login</li><li>SCIM = automated provisioning + deprovisioning</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"The core distinction: SAML is authentication, SCIM is provisioning. SAML fires at login. SCIM fires when IdP group membership changes. Without SCIM, deprovisioning is manual."},{"title":"How SCIM Works","body":"<ul><li>IdP makes SCIM API calls to GitHub</li><li>GitHub SCIM API endpoint: <code>https://api.github.com/scim/v2/organizations/{org}</code></li><li>IdP authenticates with a <strong>SCIM token</strong> (PAT with admin:org scope)</li><li>SCIM creates org invitations when users are added to IdP group</li><li>SCIM removes org membership when users are deactivated</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"SCIM uses a REST API. The IdP sends HTTP requests to GitHub's SCIM endpoint using a PAT with admin:org scope as the SCIM token. When users are added or removed from IdP groups, GitHub membership updates."},{"title":"SCIM Provisioning Flow","body":"<ul><li>1. Admin adds user to IdP group</li><li>2. IdP sends SCIM create request to GitHub</li><li>3. GitHub sends org invitation to user</li><li>4. User accepts → becomes org member</li><li>5. Admin removes user from IdP</li><li>6. IdP sends SCIM delete → user removed from org</li><li>7. GitHub account persists (not deleted)</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Walk through the provisioning flow. Creating: add to IdP group, SCIM call, GitHub invite. Deprovisioning: remove from IdP, SCIM call, org membership removed. The account itself is never deleted."},{"title":"Team Synchronization","body":"Mapping GitHub teams to IdP groups","type":"section","bg":"rgba(251,191,36,0.15)","accent":"#fbbf24","notes":"Team synchronization extends SCIM to automatically manage GitHub team membership based on IdP group membership."},{"title":"Team Sync Requirements","body":"<ul><li>SAML SSO must be enabled</li><li>SCIM must be configured</li><li>Supported IdPs: <strong>Okta</strong> and <strong>Azure AD</strong> only</li><li>Map GitHub teams to IdP groups in org settings</li><li>Sync runs approximately every <strong>1 hour</strong></li><li>IdP changes override manual team changes at next sync</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Team sync requires SAML plus SCIM, and only works with Okta or Azure AD. Syncs run hourly — not instantly. Manual changes to synced teams are overridden at the next sync interval."},{"title":"Team Sync vs Manual Teams","body":"<ul><li><strong>Synced team:</strong> IdP group = source of truth</li><li>Manual team membership changes are overridden at sync</li><li>GitHub team maintainers cannot add members to synced teams</li><li><strong>Non-synced team:</strong> GitHub team maintainer controls membership</li><li>Teams can be synced or unsynced independently</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"When a team is synced, the IdP group is the authority. Manual changes are overridden at the next sync. Teams can be synced independently — not all teams need to be synced."},{"title":"Enterprise Managed Users","body":"Full enterprise control over user identities","type":"section","bg":"rgba(52,211,153,0.15)","accent":"#34d399","notes":"Enterprise Managed Users, or EMUs, represent full enterprise control over all GitHub accounts. This is an important advanced topic."},{"title":"EMU Key Characteristics","body":"<ul><li>ALL user accounts created by enterprise via SCIM</li><li>Users cannot self-register on GitHub.com</li><li>Users can ONLY access enterprise resources</li><li>No personal GitHub activity (no public repos, no outside orgs)</li><li>Usernames: <code>username_enterprise-slug</code></li><li>Cannot fork enterprise repos to personal accounts</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"EMUs give enterprises complete control. Users can't have personal GitHub accounts — everything is managed by the enterprise. Usernames get the enterprise slug appended."},{"title":"EMU vs Standard GHEC","body":"<ul><li><strong>Standard GHEC:</strong> Users have personal accounts and JOIN orgs</li><li><strong>EMU:</strong> Enterprise CREATES accounts; users can only access enterprise resources</li><li>EMU ideal for: regulated industries, financial services, healthcare</li><li>Requires IdP for all account management</li><li>Users cannot contribute to open source while in EMU org</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"The key EMU versus standard GHEC distinction: standard users have personal accounts that join orgs. EMU users' entire GitHub identity is enterprise-controlled. No personal activity allowed."},{"title":"Managing External Identities","body":"<ul><li>View: Org Settings → Security → SAML SSO</li><li>Or API: <code>GET /orgs/{org}/credential-authorizations</code></li><li><strong>Revoking SAML identity:</strong> removes IdP link → user must re-auth via SSO</li><li><strong>SCIM deprovision:</strong> removes org membership (NOT the account)</li><li>Audit log: <code>authentication</code> category for SSO events</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Admins can view and manage external identities in org settings or via API. Revoking a SAML identity forces re-authentication. SCIM deprovisioning removes org access but not the GitHub account."},{"title":"Day 4 Summary","body":"<ul><li>📋 SAML = authentication; SCIM = provisioning</li><li>🔄 SCIM automates both provisioning AND deprovisioning</li><li>👥 Team sync: Okta + Azure AD only; syncs hourly</li><li>🏢 EMU: enterprise controls all user accounts</li><li>❌ SCIM deprovision removes org access, not account</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Day 4 summary: SAML authenticates, SCIM provisions. Team sync works with Okta and Azure AD and runs hourly. EMUs give enterprises full control. SCIM deprovisioning removes org access, not accounts."},{"title":"Up Next: Day 5","body":"<ul><li>Managing organizations and teams</li><li>Repository permissions and access levels</li><li>Team hierarchies and nested teams</li><li>Best practices for least-privilege access</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Tomorrow we move into Domain 3 — Access and Permissions. We'll cover the full permissions model for orgs, teams, and repositories."}];
+let cur=0,auto=false,rate=1,spk=false;
+const sw=document.getElementById("sw"),de=document.getElementById("dots"),scEl=document.getElementById("sc"),pl=document.getElementById("pl");
+function build(){
+  S.forEach((s,i)=>{
+    const d=document.createElement("div");
+    d.className="slide"+(s.type==="section"?" section-slide":"")+(i===0?" active":"");
+    d.style.setProperty("--sa",s.accent);d.style.setProperty("--sb",s.bg);
+    d.innerHTML=s.type==="section"?`<div class="slide-inner"><div class="slide-domain">Domain 2: Manage Identities and Authentication</div><h1>${s.title}</h1><div class="slide-body" style="text-align:center;color:${s.accent}">${s.body}</div></div>`:`<h2>${s.title}</h2><div class="slide-body">${s.body}</div>`;
+    sw.appendChild(d);
+    const dot=document.createElement("div");dot.className="dot"+(i===0?" active":"");de.appendChild(dot);
+  });
+}
+function show(n){
+  sw.querySelectorAll(".slide").forEach((s,i)=>s.classList.toggle("active",i===n));
+  de.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===n?" active":i<n?" done":"")});
+  cur=n;scEl.textContent=(n+1)+" / "+S.length;pl.style.width=((n+1)/S.length*100)+"%";
+  document.getElementById("btn-prev").disabled=n===0;document.getElementById("btn-next").disabled=n===S.length-1;
+}
+function speak(txt,cb){
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.rate=rate;u.lang="en-US";spk=true;
+  u.onend=()=>{spk=false;if(cb)cb()};u.onerror=()=>{spk=false;if(cb)cb()};
+  window.speechSynthesis.speak(u);
+}
+function autoAdv(){
+  if(!auto)return;
+  speak(S[cur].notes,()=>{if(!auto)return;if(cur<S.length-1)setTimeout(()=>{if(!auto)return;show(cur+1);autoAdv()},600);else stopAuto()});
+}
+function stopAuto(){auto=false;window.speechSynthesis.cancel();document.getElementById("btn-auto").className="ctrl-btn";document.getElementById("btn-auto").textContent="⏵ Auto";document.getElementById("ai").classList.remove("v")}
+function toggleAuto(){
+  auto=!auto;
+  if(auto){document.getElementById("btn-auto").className="ctrl-btn active";document.getElementById("btn-auto").textContent="⏸ Pause";document.getElementById("ai").classList.add("v");autoAdv()}
+  else stopAuto();
+}
+function next(){window.speechSynthesis.cancel();if(auto)stopAuto();if(cur<S.length-1)show(cur+1)}
+function prev(){window.speechSynthesis.cancel();if(auto)stopAuto();if(cur>0)show(cur-1)}
+function setSpeed(s){rate=s;document.querySelectorAll(".speed-group .ctrl-btn").forEach(b=>b.classList.remove("active"));document.getElementById("sp-"+s).classList.add("active");if(auto&&spk){window.speechSynthesis.cancel();autoAdv()}}
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next()}if(e.key==="ArrowLeft"){e.preventDefault();prev()}});
+let tx=0;sw.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+sw.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){if(dx<0)next();else prev()}},{passive:true});
+function start(){document.getElementById("overlay").style.display="none";window.speechSynthesis.speak(new SpeechSynthesisUtterance(""))}
+build();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

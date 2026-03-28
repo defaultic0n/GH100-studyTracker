@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 Slides: GitHub Enterprise Overview & Deployment Models — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 1 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">GitHub Enterprise Overview & Deployment Models</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day1.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 1: GitHub Enterprise Overview & Deployment ...</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-blue", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 1 · Domain 1</div><h1 class="slide-heading" style="color:var(--accent)">GitHub Enterprise Overview</h1><p style="color:var(--text2);max-width:400px">Deployment models, structure & licensing</p></div>`, narration: `GitHub Enterprise Overview. Deployment models, structure & licensing` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Two Deployment Models</h2><ul class="slide-body slide-list"><li>GitHub Enterprise Cloud (GHEC) — hosted on github.com, GitHub manages infra</li><li>GitHub Enterprise Server (GHES) — self-hosted on your own infrastructure</li><li>Both provide enterprise policies, security features & audit logs</li><li>GitHub AE exists but is rarely tested</li></ul>`, narration: `Two Deployment Models. GitHub Enterprise Cloud (GHEC) — hosted on github.com, GitHub manages infra. GitHub Enterprise Server (GHES) — self-hosted on your own infrastructure. Both provide enterprise policies, security features & audit logs. GitHub AE exists but is rarely tested` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GHEC in a Nutshell</h2><ul class="slide-body slide-list"><li>SaaS — no servers to manage</li><li>Automatic updates from GitHub</li><li>Requires internet connectivity</li><li>Scales instantly, always latest features</li><li>Best for most organizations</li></ul>`, narration: `GHEC in a Nutshell. SaaS — no servers to manage. Automatic updates from GitHub. Requires internet connectivity. Scales instantly, always latest features. Best for most organizations` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GHES in a Nutshell</h2><ul class="slide-body slide-list"><li>Self-hosted on your infrastructure</li><li>You manage upgrades & backups</li><li>Supports air-gapped deployments</li><li>Data stays in your environment</li><li>Best for regulated industries</li></ul>`, narration: `GHES in a Nutshell. Self-hosted on your infrastructure. You manage upgrades & backups. Supports air-gapped deployments. Data stays in your environment. Best for regulated industries` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Key Exam Signal</h2><p class="slide-body">Air-gapped = GHES. No infrastructure management = GHEC. Memorize this.</p></div></div>`, narration: `Key Exam Signal. Air-gapped = GHES. No infrastructure management = GHEC. Memorize this.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GitHub Connect</h2><ul class="slide-body slide-list"><li>Optional bridge between GHES and GitHub.com</li><li>Enables license sync, Dependabot advisories</li><li>Can use GitHub Actions cloud runners</li><li>GHES remains your primary instance</li><li>Disabled by default — must be explicitly enabled</li></ul>`, narration: `GitHub Connect. Optional bridge between GHES and GitHub.com. Enables license sync, Dependabot advisories. Can use GitHub Actions cloud runners. GHES remains your primary instance. Disabled by default — must be explicitly enabled` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise Account Structure</h2><ul class="slide-body slide-list"><li>Enterprise Account → Organizations → Teams → Repos</li><li>Enterprise owners have full admin access</li><li>Policies set at enterprise level override org settings</li><li>One enterprise can contain many organizations</li><li>Each org can have its own settings within enterprise policy</li></ul>`, narration: `Enterprise Account Structure. Enterprise Account → Organizations → Teams → Repos. Enterprise owners have full admin access. Policies set at enterprise level override org settings. One enterprise can contain many organizations. Each org can have its own settings within enterprise policy` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise Owner Role</h2><ul class="slide-body slide-list"><li>Manage all organizations in the enterprise</li><li>Set enterprise-wide security policies</li><li>Access billing and license management</li><li>Configure SAML SSO and audit log streaming</li><li>Can act as org owner in any member org</li></ul>`, narration: `Enterprise Owner Role. Manage all organizations in the enterprise. Set enterprise-wide security policies. Access billing and license management. Configure SAML SSO and audit log streaming. Can act as org owner in any member org` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Licensing: Per-Seat Model</h2><ul class="slide-body slide-list"><li>Each unique user = 1 seat (regardless of org count)</li><li>Members of organizations consume seats</li><li>Outside collaborators on private repos consume seats</li><li>Outside collaborators on public repos do NOT consume seats</li><li>Dormant users (90+ days) still consume seats</li></ul>`, narration: `Licensing: Per-Seat Model. Each unique user = 1 seat (regardless of org count). Members of organizations consume seats. Outside collaborators on private repos consume seats. Outside collaborators on public repos do NOT consume seats. Dormant users (90+ days) still consume seats` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">License Audit</h2><p class="slide-body">Enterprise owners can view license usage and download a CSV of all licensed users from the enterprise admin panel under Licensing.</p></div></div>`, narration: `License Audit. Enterprise owners can view license usage and download a CSV of all licensed users from the enterprise admin panel under Licensing.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">License Sync via GitHub Connect</h2><ul class="slide-body slide-list"><li>GHES installations can report usage to GitHub.com</li><li>Prevents accidental over-seat usage</li><li>Syncs automatically when GitHub Connect is enabled</li><li>Shows unified license count in GitHub.com enterprise settings</li></ul>`, narration: `License Sync via GitHub Connect. GHES installations can report usage to GitHub.com. Prevents accidental over-seat usage. Syncs automatically when GitHub Connect is enabled. Shows unified license count in GitHub.com enterprise settings` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Data Residency Considerations</h2><ul class="slide-body slide-list"><li>GHEC: data stored on GitHub's US infrastructure by default</li><li>GHES: data stays wherever you host it</li><li>GHEC offers data residency options (newer feature)</li><li>EMUs can be configured with regional data residency</li></ul>`, narration: `Data Residency Considerations. GHEC: data stored on GitHub's US infrastructure by default. GHES: data stays wherever you host it. GHEC offers data residency options (newer feature). EMUs can be configured with regional data residency` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Choosing: Business Requirements Map</h2><ul class="slide-body slide-list"><li>Regulated industry + data sovereignty → GHES</li><li>No infra management → GHEC</li><li>Air-gapped network → GHES</li><li>Fastest feature access → GHEC</li><li>Multiple orgs with unified policy → Both</li></ul>`, narration: `Choosing: Business Requirements Map. Regulated industry + data sovereignty → GHES. No infra management → GHEC. Air-gapped network → GHES. Fastest feature access → GHEC. Multiple orgs with unified policy → Both` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GHES System Requirements</h2><ul class="slide-body slide-list"><li>Runs on virtual machines or bare metal</li><li>Supports VMware, Hyper-V, AWS, Azure, GCP</li><li>Requires a license file from GitHub</li><li>Updates via hotpatching or full upgrade packages</li><li>Supports clustering for high availability</li></ul>`, narration: `GHES System Requirements. Runs on virtual machines or bare metal. Supports VMware, Hyper-V, AWS, Azure, GCP. Requires a license file from GitHub. Updates via hotpatching or full upgrade packages. Supports clustering for high availability` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">High Availability in GHES</h2><ul class="slide-body slide-list"><li>Primary + replica appliance configuration</li><li>Replica receives async data replication</li><li>Manual failover to replica if primary fails</li><li>Geo-replication possible for distributed teams</li></ul>`, narration: `High Availability in GHES. Primary + replica appliance configuration. Replica receives async data replication. Manual failover to replica if primary fails. Geo-replication possible for distributed teams` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Domain 1 Weight</h2><p class="slide-body">Domain 1 (Support GitHub Enterprise) represents 15–20% of the exam. Focus on GHEC vs GHES differences and enterprise structure.</p></div></div>`, narration: `Domain 1 Weight. Domain 1 (Support GitHub Enterprise) represents 15–20% of the exam. Focus on GHEC vs GHES differences and enterprise structure.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GitHub Enterprise Pricing Tiers</h2><ul class="slide-body slide-list"><li>GitHub Free: basic features, public/private repos</li><li>GitHub Team: team features, protected branches</li><li>GitHub Enterprise: SSO, audit logs, advanced security, policies</li><li>GitHub Advanced Security: add-on for secret/code scanning</li></ul>`, narration: `GitHub Enterprise Pricing Tiers. GitHub Free: basic features, public/private repos. GitHub Team: team features, protected branches. GitHub Enterprise: SSO, audit logs, advanced security, policies. GitHub Advanced Security: add-on for secret/code scanning` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Common Exam Question Patterns</h2><ul class="slide-body slide-list"><li>"A company wants to..." → identify deployment model</li><li>"Which role can..." → identify the correct role</li><li>"What happens when..." → know policy enforcement behavior</li><li>"How many seats..." → apply licensing rules</li></ul>`, narration: `Common Exam Question Patterns. "A company wants to..." → identify deployment model. "Which role can..." → identify the correct role. "What happens when..." → know policy enforcement behavior. "How many seats..." → apply licensing rules` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Key Points</h2><ul class="slide-body slide-list"><li>GHEC = cloud-hosted, GitHub manages, requires internet</li><li>GHES = self-hosted, you manage, supports air-gap</li><li>Enterprise → Orgs → Teams → Repos hierarchy</li><li>Per-seat licensing — 1 user = 1 seat regardless of org count</li><li>GitHub Connect bridges GHES and GitHub.com</li></ul>`, narration: `Summary: Key Points. GHEC = cloud-hosted, GitHub manages, requires internet. GHES = self-hosted, you manage, supports air-gap. Enterprise → Orgs → Teams → Repos hierarchy. Per-seat licensing — 1 user = 1 seat regardless of org count. GitHub Connect bridges GHES and GitHub.com` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Day 1 Complete</h1><p class="slide-body" style="max-width:400px;text-align:center">Next: Day 2 — Managing GitHub Enterprise Cloud settings, organizations, and billing in depth.</p><a href="../days/topic-day2.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Day 1 Complete. Next: Day 2 — Managing GitHub Enterprise Cloud settings, organizations, and billing in depth.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

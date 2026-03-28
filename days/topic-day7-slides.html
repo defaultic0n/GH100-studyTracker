@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 7 Slides: Team Synchronization & IdP Groups — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 7 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">Team Synchronization & IdP Groups</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">19 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day7.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 7: Team Synchronization & IdP Groups</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 19</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-purple", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 7 · Domain 2</div><h1 class="slide-heading" style="color:var(--accent)">Team Sync & IdP Groups</h1><p style="color:var(--text2);max-width:400px">Automated GitHub team membership via IdP</p></div>`, narration: `Team Sync & IdP Groups. Automated GitHub team membership via IdP` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Team Sync in Context</h2><ul class="slide-body slide-list"><li>SAML SSO → who can authenticate</li><li>SCIM → who gets org membership</li><li>Team Sync → who is in which team</li><li>Each layer handles a different scope</li><li>Team sync is the most granular level</li></ul>`, narration: `Team Sync in Context. SAML SSO → who can authenticate. SCIM → who gets org membership. Team Sync → who is in which team. Each layer handles a different scope. Team sync is the most granular level` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">How Team Sync Works</h2><ul class="slide-body slide-list"><li>Link a GitHub team to an IdP group</li><li>IdP group membership mirrors GitHub team</li><li>Changes in IdP propagate to GitHub</li><li>Triggers: SAML login, manual sync, SCIM event</li><li>Replaces manual team management</li></ul>`, narration: `How Team Sync Works. Link a GitHub team to an IdP group. IdP group membership mirrors GitHub team. Changes in IdP propagate to GitHub. Triggers: SAML login, manual sync, SCIM event. Replaces manual team management` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">No Manual Edits Allowed</h2><p class="slide-body">Once team sync is enabled, you CANNOT add or remove members via GitHub UI or API. IdP group is the only way to change membership.</p></div></div>`, narration: `No Manual Edits Allowed. Once team sync is enabled, you CANNOT add or remove members via GitHub UI or API. IdP group is the only way to change membership.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Team Sync Prerequisites</h2><ul class="slide-body slide-list"><li>SAML SSO must be enabled (and ideally enforced)</li><li>SCIM strongly recommended for full lifecycle</li><li>Supported IdP: Okta or Azure AD/Entra ID</li><li>Org must have GHEC (team sync requires Enterprise)</li><li>Users must have linked SAML identities</li></ul>`, narration: `Team Sync Prerequisites. SAML SSO must be enabled (and ideally enforced). SCIM strongly recommended for full lifecycle. Supported IdP: Okta or Azure AD/Entra ID. Org must have GHEC (team sync requires Enterprise). Users must have linked SAML identities` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Linking a Team to IdP Group</h2><ul class="slide-body slide-list"><li>Go to Team Settings</li><li>Find "Identity Provider Groups" section</li><li>Search for IdP group by name</li><li>Select group to link</li><li>Membership immediately begins syncing</li></ul>`, narration: `Linking a Team to IdP Group. Go to Team Settings. Find "Identity Provider Groups" section. Search for IdP group by name. Select group to link. Membership immediately begins syncing` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Multiple IdP Groups Per Team</h2><ul class="slide-body slide-list"><li>Up to 5 IdP groups per GitHub team</li><li>Team members = union of all linked groups</li><li>Useful for combining multiple IdP groups</li><li>Example: "backend-devs" + "backend-leads" → one GitHub team</li><li>Each group can be unlinked independently</li></ul>`, narration: `Multiple IdP Groups Per Team. Up to 5 IdP groups per GitHub team. Team members = union of all linked groups. Useful for combining multiple IdP groups. Example: "backend-devs" + "backend-leads" → one GitHub team. Each group can be unlinked independently` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Sync Timing</h2><ul class="slide-body slide-list"><li>Syncs when member authenticates via SAML</li><li>Can trigger manual sync from team settings</li><li>SCIM events also trigger team sync</li><li>Near-real-time for active users</li><li>Inactive users sync on next SAML login</li></ul>`, narration: `Sync Timing. Syncs when member authenticates via SAML. Can trigger manual sync from team settings. SCIM events also trigger team sync. Near-real-time for active users. Inactive users sync on next SAML login` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Scope: SCIM vs Team Sync</h2><ul class="slide-body slide-list"><li>SCIM: manages organization membership</li><li>Team Sync: manages team membership within org</li><li>SCIM removal → removes from org (and teams)</li><li>Team Sync removal → removes from team (not org)</li><li>You can have org members not in any team</li></ul>`, narration: `Scope: SCIM vs Team Sync. SCIM: manages organization membership. Team Sync: manages team membership within org. SCIM removal → removes from org (and teams). Team Sync removal → removes from team (not org). You can have org members not in any team` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Scope Distinction</h2><p class="slide-body">Removing from ALL synced teams ≠ removing from org. Org membership (SCIM) and team membership (Team Sync) are independent.</p></div></div>`, narration: `Scope Distinction. Removing from ALL synced teams ≠ removing from org. Org membership (SCIM) and team membership (Team Sync) are independent.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Nested Teams & Team Sync</h2><ul class="slide-body slide-list"><li>Parent teams with sync don't auto-sync children</li><li>Each team must be individually configured</li><li>Child team sync is independent of parent</li><li>Members of nested teams inherit parent permissions</li><li>Plan your team structure before enabling sync</li></ul>`, narration: `Nested Teams & Team Sync. Parent teams with sync don't auto-sync children. Each team must be individually configured. Child team sync is independent of parent. Members of nested teams inherit parent permissions. Plan your team structure before enabling sync` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">External Identities Page</h2><ul class="slide-body slide-list"><li>Org Settings → Security → SAML SSO</li><li>Shows: GitHub account ↔ IdP identity</li><li>Shows: SCIM externalId for each user</li><li>Shows: users who haven't linked yet</li><li>Owners can remove linked identities here</li></ul>`, narration: `External Identities Page. Org Settings → Security → SAML SSO. Shows: GitHub account ↔ IdP identity. Shows: SCIM externalId for each user. Shows: users who haven't linked yet. Owners can remove linked identities here` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Troubleshooting SSO</h2><p class="slide-body">User can't access resources after SAML enforcement? Check the External Identities page first — they may not have linked their account.</p></div></div>`, narration: `Troubleshooting SSO. User can't access resources after SAML enforcement? Check the External Identities page first — they may not have linked their account.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Common Team Sync Issues</h2><ul class="slide-body slide-list"><li>User in IdP group but not in GitHub team → haven't done SAML auth yet</li><li>Can't manually add member → team is synced, use IdP</li><li>User removed but still in team → SCIM not configured, team sync only</li><li>Wrong members in team → check all linked IdP groups</li></ul>`, narration: `Common Team Sync Issues. User in IdP group but not in GitHub team → haven't done SAML auth yet. Can't manually add member → team is synced, use IdP. User removed but still in team → SCIM not configured, team sync only. Wrong members in team → check all linked IdP groups` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Best Practices</h2><ul class="slide-body slide-list"><li>Design IdP group structure to match GitHub teams</li><li>Use SCIM + Team Sync together for full automation</li><li>Keep service accounts outside synced teams</li><li>Document which IdP groups map to which teams</li><li>Test with a small pilot group before full rollout</li></ul>`, narration: `Best Practices. Design IdP group structure to match GitHub teams. Use SCIM + Team Sync together for full automation. Keep service accounts outside synced teams. Document which IdP groups map to which teams. Test with a small pilot group before full rollout` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Team Sync Audit Events</h2><ul class="slide-body slide-list"><li>All sync events logged in org audit log</li><li>Events: team.add_member, team.remove_member</li><li>Actor shows as the sync system (not a person)</li><li>Filter audit log by action type to view sync activity</li><li>Useful for compliance reporting</li></ul>`, narration: `Team Sync Audit Events. All sync events logged in org audit log. Events: team.add_member, team.remove_member. Actor shows as the sync system (not a person). Filter audit log by action type to view sync activity. Useful for compliance reporting` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Team Permissions & Sync</h2><ul class="slide-body slide-list"><li>Team permissions (read/write/admin on repos) managed in GitHub</li><li>IdP group sync manages who is IN the team</li><li>What the team can DO is still configured in GitHub</li><li>Separate concerns: membership vs permissions</li><li>Repo access comes from team membership + team permissions</li></ul>`, narration: `Team Permissions & Sync. Team permissions (read/write/admin on repos) managed in GitHub. IdP group sync manages who is IN the team. What the team can DO is still configured in GitHub. Separate concerns: membership vs permissions. Repo access comes from team membership + team permissions` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 7 Key Points</h2><ul class="slide-body slide-list"><li>Team sync links GitHub teams to IdP groups</li><li>Synced teams: membership via IdP only, no manual edits</li><li>Up to 5 IdP groups per team</li><li>Team sync manages team membership, SCIM manages org membership</li><li>External Identities page for troubleshooting SSO links</li></ul>`, narration: `Summary: Day 7 Key Points. Team sync links GitHub teams to IdP groups. Synced teams: membership via IdP only, no manual edits. Up to 5 IdP groups per team. Team sync manages team membership, SCIM manages org membership. External Identities page for troubleshooting SSO links` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Day 7 Complete</h1><p class="slide-body" style="max-width:400px;text-align:center">Next: Day 8 — Enterprise Managed Users (EMUs) — a completely different identity model for GitHub Enterprise.</p><a href="../days/topic-day8.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Day 7 Complete. Next: Day 8 — Enterprise Managed Users (EMUs) — a completely different identity model for GitHub Enterprise.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 8: Enterprise Managed Users (EMUs) — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 8: Enterprise Managed Users (EMUs)</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day8-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 2: Manage User Identities and Authentication</div>
+    <h1>Enterprise Managed Users (EMUs)</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 2 · Session 8 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>What are Enterprise Managed Users?</h2>
+      <p>Enterprise Managed Users (EMUs) represent a fundamentally different approach to GitHub identity management compared to SAML SSO. With EMUs, GitHub user accounts are <em>created and fully controlled</em> by the enterprise — not by the individual users themselves.</p>
+<div class="def-box"><div class="def-term">Enterprise Managed Users (EMUs)</div>A GitHub Enterprise Cloud feature where all user accounts are provisioned and managed by the enterprise via SCIM. Users do not sign up for GitHub accounts — their accounts are created by the enterprise and can only exist within that enterprise context.</div>
+<p>Key characteristics of EMU accounts:</p>
+<ul>
+<li>Created automatically via SCIM provisioning</li>
+<li>Username is always in format: <code>&lt;username&gt;_&lt;enterprise-shortcode&gt;</code></li>
+<li>Cannot interact with public GitHub.com content (no starring, no contributing to outside repos)</li>
+<li>Cannot be members of organizations outside the enterprise</li>
+<li>Cannot create repositories outside the enterprise</li>
+</ul>
+<div class="exam-tip">The username format is a key EMU indicator: <code>johndoe_acmecorp</code> where "acmecorp" is the enterprise shortcode. This is how you identify EMU accounts in exam questions.</div>
+    </section>
+    <section class="section" id="sec2">
+      <h2>EMU vs Regular SAML SSO</h2>
+      <p>Understanding when to use EMUs vs regular SAML SSO is critical for the exam:</p>
+<div class="highlight"><strong>Regular SAML SSO</strong>: Users have personal GitHub.com accounts. They can authenticate to your org via SAML, but their accounts belong to them. They can have other GitHub activities, contribute to open source, etc.</div>
+<div class="highlight"><strong>EMUs</strong>: Accounts are owned and controlled by the enterprise. Users cannot use their EMU account outside the enterprise. They have no public GitHub presence under this account.</div>
+<p>Choose EMUs when:</p>
+<ul>
+<li>You need maximum control over user identities</li>
+<li>Users must not be able to interact with external repositories</li>
+<li>All activity must be contained within the enterprise</li>
+<li>Strict compliance requirements for identity management</li>
+</ul>
+<div class="exam-tip">EMUs trade flexibility for control. A developer cannot use their EMU account to contribute to open source or personal projects. If developers need public GitHub presence, EMUs are the wrong choice.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Provisioning EMU Accounts</h2>
+      <p>EMU accounts are created exclusively through SCIM — there is no other way to create EMU accounts. This makes SCIM mandatory, not optional, in an EMU environment.</p>
+<div class="def-box"><div class="def-term">Setup User</div>A special built-in admin account created when an enterprise is first configured for EMUs. Used for initial configuration before SCIM is set up. Username format: <code>admin_&lt;enterprise-shortcode&gt;</code></div>
+<p><strong>EMU provisioning flow</strong>:</p>
+<ol>
+<li>Configure IdP with GitHub EMU SCIM app</li>
+<li>Set up SAML SSO for the enterprise (required)</li>
+<li>Configure SCIM with enterprise-level endpoint</li>
+<li>Assign users/groups in IdP</li>
+<li>SCIM creates GitHub accounts automatically</li>
+</ol>
+<div class="warning-box">Once an enterprise is configured for EMUs, this CANNOT be undone. The migration to EMUs is a one-way operation. Test thoroughly in a staging enterprise before committing.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>EMU Restrictions & Capabilities</h2>
+      <p>EMU accounts have significant restrictions compared to regular GitHub accounts:</p>
+<p><strong>What EMU users CANNOT do</strong>:</p>
+<ul>
+<li>Contribute to or fork repositories outside the enterprise</li>
+<li>Create organizations outside the enterprise</li>
+<li>Star repositories outside the enterprise</li>
+<li>Follow users outside the enterprise</li>
+<li>Create GitHub Gists (or only private ones)</li>
+<li>Have a public profile visible on GitHub.com</li>
+</ul>
+<p><strong>What EMU users CAN do</strong>:</p>
+<ul>
+<li>Participate fully in all enterprise repositories and organizations</li>
+<li>Use GitHub Actions, Packages, and other features within the enterprise</li>
+<li>Receive notifications, review code, manage issues — all within the enterprise</li>
+</ul>
+<div class="exam-tip">A common exam scenario: "A company wants developers to be able to contribute to open source projects using their company GitHub account." This is incompatible with EMUs — you'd use regular SAML SSO instead.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>EMU and OIDC (GitHub Connect EMU)</h2>
+      <p>EMUs now support <strong>OIDC (OpenID Connect)</strong> as an alternative to SAML for authentication. OIDC enables <strong>Conditional Access</strong> policies from the IdP (like Azure AD Conditional Access).</p>
+<div class="def-box"><div class="def-term">OIDC for EMUs</div>An authentication protocol (OpenID Connect) that EMUs can use instead of SAML. Enables more granular access control like Conditional Access, session lifetimes controlled by IdP, and better integration with modern identity platforms.</div>
+<div class="highlight">With OIDC and Conditional Access, your IdP can enforce policies like: "Only allow GitHub access from managed devices" or "Require MFA when accessing from new locations." These policies are enforced at the IdP before GitHub access is granted.</div>
+<div class="def-box"><div class="def-term">CAP (Conditional Access Policy)</div>An IdP-enforced policy that can restrict or require additional authentication factors before granting GitHub access. Supported in EMU with OIDC authentication.</div>
+<div class="exam-tip">Remember: OIDC (not just SAML) is available for EMUs, and it enables Conditional Access Policies. This is a newer feature that appears in more recent exam questions.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day7.html" class="nav-btn" style="text-decoration:none">← Day 7</a>
+    <a href="topic-day8-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day9.html" class="nav-btn" style="text-decoration:none">Day 9 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `What is the username format for an Enterprise Managed User account in an enterprise with shortcode "techco"?`, options: ["@techco/username", "username@techco", "username_techco", "techco.username"], answer: 2, explanation: `EMU usernames follow the format: username_enterpriseshortcode. For enterprise shortcode "techco", the format is username_techco.` },
+    { question: `A company uses EMUs. A developer wants to fork an open-source repository on GitHub.com to contribute to it. Can they do this with their EMU account?`, options: ["Yes, EMU users can interact with all GitHub.com content", "No, EMU accounts cannot interact with repositories outside the enterprise", "Yes, but only for public repositories", "No, but they can create a separate personal GitHub account for open source"], answer: 1, explanation: `EMU accounts are restricted to the enterprise. They cannot fork, star, or contribute to repositories outside the enterprise.` },
+    { question: `What happens if an enterprise wants to revert from using EMUs back to regular SAML SSO?`, options: ["It can be done easily in enterprise settings", "It is not possible — the migration to EMUs is irreversible", "It requires contacting GitHub Support for a migration", "It can be done but requires re-provisioning all users"], answer: 1, explanation: `Migrating an enterprise to use EMUs is a one-way, irreversible operation. Once configured for EMUs, the enterprise cannot revert to regular SAML SSO.` },
+    { question: `What authentication protocol enables Conditional Access Policies (CAP) for Enterprise Managed Users?`, options: ["SAML", "SCIM", "OIDC (OpenID Connect)", "LDAP"], answer: 2, explanation: `OIDC (OpenID Connect) authentication for EMUs enables Conditional Access Policies, allowing the IdP to enforce policies like managed device requirements.` },
+    { question: `Which of the following correctly describes when to choose EMUs over regular SAML SSO?`, options: ["When developers need to contribute to open source projects", "When maximum enterprise control over user identities and activity containment is required", "When users need personal GitHub profiles", "When the organization has fewer than 100 members"], answer: 1, explanation: `EMUs are chosen when an enterprise needs maximum control — accounts owned by enterprise, no external GitHub activity, strict identity management. The trade-off is loss of personal GitHub account flexibility.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_8', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_8')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

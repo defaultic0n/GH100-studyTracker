@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 7 Slides: Team Sync & External Identity Providers — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+  --accent:#2dd4bf;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100vh;overflow:hidden;user-select:none;}
+.overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;gap:20px;padding:20px;}
+.overlay-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;text-align:center;}
+.overlay-sub{color:var(--text2);text-align:center;font-size:14px;max-width:400px;line-height:1.6;}
+.overlay-btn{background:var(--accent);color:#000;font-weight:700;font-size:16px;padding:14px 36px;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.slides-container{position:relative;width:100%;height:100%;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:0;}
+.slide.active{display:flex;}
+.slide-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 24px;max-width:700px;margin:0 auto;width:100%;}
+.slide-type-title .slide-inner{align-items:center;text-align:center;}
+.slide-type-title .slide-day{font-size:80px;font-family:'Playfair Display',serif;font-weight:700;color:var(--accent);opacity:0.15;line-height:1;margin-bottom:-20px;}
+.slide-type-title h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,42px);font-weight:700;margin-bottom:10px;}
+.slide-type-title .sub{font-size:14px;color:var(--text2);}
+h2{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,28px);font-weight:700;margin-bottom:18px;line-height:1.2;}
+h2 .accent{color:var(--accent);}
+.body-text{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:var(--text2);white-space:pre-line;}
+.key-card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:18px;}
+.key-card .body-text{color:var(--text);}
+.tip-card{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.3);border-radius:8px;padding:18px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.quiz-label{font-size:11px;font-weight:700;color:var(--amber);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.summary-label{font-size:11px;font-weight:700;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:100;}
+.nav-btn{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.progress-area{flex:1;display:flex;flex-direction:column;gap:4px;}
+.slide-counter{font-size:11px;color:var(--text2);text-align:center;}
+.progress-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);transition:width 0.3s;border-radius:2px;}
+.speed-btn{padding:6px 10px;border-radius:6px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.speed-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(45,212,191,0.1);}
+.sound-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;}
+.sound-btn.speaking{border-color:var(--accent);color:var(--accent);}
+.home-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;text-decoration:none;display:flex;align-items:center;}
+.auto-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-left:4px;}
+.auto-on{background:rgba(45,212,191,0.2);color:var(--teal);}
+.auto-off{background:var(--bg3);color:var(--text2);}
+</style>
+</head>
+<body>
+<div class="overlay" id="start-overlay">
+  <div style="font-size:48px">🎓</div>
+  <div class="overlay-title">Day 7 Slides<br><span style="color:var(--accent)">Team Sync & External Identity Providers</span></div>
+  <div class="overlay-sub">20 slides with voice narration. Tap Start to begin. Audio will be enabled.</div>
+  <button class="overlay-btn" onclick="startPresentation()">▶ Start Slides</button>
+  <a href="topic-day7.html" style="color:var(--text2);font-size:13px;text-decoration:underline;">← Back to Reading</a>
+</div>
+<div class="slides-container" id="slides-container">
+<div class="slide slide-type-title" id="slide-0">
+  <div class="slide-inner">
+    <div class="slide-day">7</div>
+    <h1>Team Sync & External Identity Providers</h1>
+    <p class="sub">Domain 2: User Identities & Authentication · Week 2</p>
+  </div>
+</div>
+<div class="slide" id="slide-1">
+  <div class="slide-inner">
+    <h2>What is Team Synchronization?</h2>
+    <p class="body-text">Team Synchronization links GitHub teams to IdP security groups. When a user is added to the IdP group, they automatically join the GitHub team. When removed, they leave the team. No manual GitHub team management required.</p>
+  </div>
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-inner">
+    <h2>Team Sync — How It Works</h2>
+    <div class="key-card"><p class="body-text">IdP Group ↔ GitHub Team
+
+1. Admin links a GitHub team to an IdP group
+2. IdP group membership changes (user added/removed)
+3. GitHub syncs membership on its schedule (~every hour)
+4. Or trigger manually from team settings
+
+One IdP group per GitHub team.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-inner">
+    <h2>Exam Tip: Team Sync IdP Support</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">Team Synchronization is supported with:
+• Azure Active Directory (Azure AD / Entra ID)
+• Okta
+
+NOT supported with:
+• ADFS, Ping Identity, Google Workspace, OneLogin
+
+For other IdPs → use SCIM Groups instead.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-inner">
+    <h2>Quick Check</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">How many IdP groups can be linked to a single GitHub team via Team Sync?
+
+A) Unlimited
+B) Up to 5
+C) One
+D) Two
+
+Answer: C — A GitHub team links to exactly ONE IdP group.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-inner">
+    <h2>Configuring Team Sync</h2>
+    <p class="body-text">Prerequisites:
+1. SAML SSO configured and enabled
+2. Team Sync enabled in Org Settings → Security
+3. User must have completed SAML auth
+
+Then: Team Settings → Sync with IdP group → Select group</p>
+  </div>
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-inner">
+    <h2>Team Sync vs SCIM Groups</h2>
+    <div class="key-card"><p class="body-text">Team Sync (Azure AD/Okta):
+• Native, built-in feature
+• Configured per-team in GitHub
+• Auto-syncs ~hourly
+
+SCIM Groups (other IdPs):
+• Works via SCIM protocol
+• Part of SCIM provisioning setup
+• Configured in IdP SCIM connector</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-inner">
+    <h2>External Identity Records</h2>
+    <p class="body-text">For each SAML-linked org member, GitHub stores an external identity record containing: GitHub username, IdP NameID, SCIM external ID, and linked IdP username.
+
+View at: Org Settings → Security → Authentication security</p>
+  </div>
+</div>
+<div class="slide" id="slide-8">
+  <div class="slide-inner">
+    <h2>Revoking SAML Identity</h2>
+    <p class="body-text">Admins can revoke a user's SAML identity link.
+
+Effect:
+→ Breaks the link between GitHub account and IdP
+→ If SSO enforced: user is removed from org
+→ User must re-authenticate via SAML to rejoin
+
+Use case: potential account compromise, name changes, IdP migration.</p>
+  </div>
+</div>
+<div class="slide" id="slide-9">
+  <div class="slide-inner">
+    <h2>Break-Glass Accounts</h2>
+    <div class="key-card"><p class="body-text">An emergency admin account NOT linked to SSO.
+
+Why needed: If the IdP goes down or SSO breaks, enterprise owners locked into SSO cannot log in.
+
+Best practices:
+• Keep credentials in a secure vault
+• Use strong unique password + hardware MFA
+• Monitor ALL access to break-glass accounts
+• Test annually</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-10">
+  <div class="slide-inner">
+    <h2>Exam Tip: Break-Glass Account</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">Break-glass = enterprise owner NOT tied to SSO.
+
+Critical for: IdP outages, SSO misconfiguration, cert expiry, emergency access.
+
+Without it: If SAML breaks and enforcement is on → NO ONE can log in to fix it!
+
+This is the #1 SAML implementation risk.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-11">
+  <div class="slide-inner">
+    <h2>SAML Session Duration</h2>
+    <p class="body-text">SAML sessions have configurable validity periods. Short sessions = better security but more frequent re-authentication. GitHub honors the IdP's session duration settings. After session expires, users are prompted to re-authenticate with the IdP.</p>
+  </div>
+</div>
+<div class="slide" id="slide-12">
+  <div class="slide-inner">
+    <h2>IdP Group Best Practices</h2>
+    <p class="body-text">Design IdP groups to mirror your GitHub team structure:
+• Create groups in IdP before linking teams
+• Use clear naming: github-team-{teamname}
+• Assign users to IdP groups (not directly to GitHub teams)
+• Review group membership via IdP, not GitHub
+• Document the IdP group → GitHub team mapping</p>
+  </div>
+</div>
+<div class="slide" id="slide-13">
+  <div class="slide-inner">
+    <h2>Multiple Organizations with SSO</h2>
+    <p class="body-text">In a standard GHEC enterprise, each organization can have its own SAML configuration with different IdPs. Enterprise-level SAML enforces a single IdP for all orgs. Choose enterprise SSO for uniformity or per-org SSO for flexibility.</p>
+  </div>
+</div>
+<div class="slide" id="slide-14">
+  <div class="slide-inner">
+    <h2>Nested Teams and Team Sync</h2>
+    <div class="key-card"><p class="body-text">GitHub supports nested (parent/child) team structures.
+
+With Team Sync:
+• Each team links to one IdP group
+• Parent and child teams can have separate IdP groups
+• Nested teams inherit repo access from parent
+• Use for department → sub-team hierarchies</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-15">
+  <div class="slide-inner">
+    <h2>IdP Migration Considerations</h2>
+    <p class="body-text">When migrating from one IdP to another:
+1. Configure new IdP as SAML provider
+2. Map users using the same NameID or update via SCIM
+3. Test with a subset of users first
+4. Avoid changing NameID if possible
+5. Have a break-glass account ready
+6. Plan for PAT/SSH key re-authorization by users</p>
+  </div>
+</div>
+<div class="slide" id="slide-16">
+  <div class="slide-inner">
+    <h2>Exam Tip: Full Identity Flow</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">Complete identity management setup:
+
+1. Configure SAML SSO (authenticate)
+2. Configure SCIM (provision/deprovision)
+3. Enable Team Sync (manage team membership)
+4. Create break-glass account (emergency)
+
+= Enterprise-grade identity management</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-17">
+  <div class="slide-inner">
+    <h2>Final Quiz</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">A user's SAML identity is revoked in an org with SSO enforcement. What must happen for them to regain access?
+
+A) An admin must re-add them manually
+B) They must authenticate via SAML SSO
+C) They must regenerate their PAT
+D) They must contact GitHub Support
+
+Answer: B — Re-authenticating via SAML re-links their identity and restores org access.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-18">
+  <div class="slide-inner">
+    <h2>Day 7 Summary</h2>
+    <div class="summary-card">
+      <div class="summary-label">✅ Summary</div>
+      <p class="body-text">✅ Team Sync: Azure AD and Okta ONLY
+✅ 1 GitHub team = 1 IdP group
+✅ Other IdPs: use SCIM Groups
+✅ Break-glass account = NOT tied to SSO
+✅ Revoke SAML = removes from org if enforced
+✅ Re-auth via SAML restores access
+
+Next: EMUs & Auth Tokens →</p>
+    </div>
+  </div>
+</div>
+</div>
+<div class="bottom-bar">
+  <a class="home-btn" href="index.html">⌂</a>
+  <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+  <div class="progress-area">
+    <div class="slide-counter" id="counter">1 / 19</div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <button class="nav-btn" onclick="nextSlide()">Next →</button>
+  <button class="sound-btn" id="speak-btn" onclick="toggleSpeak()">🔈</button>
+  <button class="speed-btn active" id="speed-btn" onclick="cycleSpeed()">1×</button>
+  <button class="nav-btn" onclick="toggleAuto()" id="auto-btn">Auto <span class="auto-badge auto-off" id="auto-badge">Off</span></button>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const TOTAL = 19;
+let current = 0;
+let autoAdvance = false;
+let autoTimer = null;
+let speakEnabled = false;
+let speaking = false;
+let speeds = [0.8, 1.0, 1.2, 1.5];
+let speedIdx = 1;
+let synth = window.speechSynthesis;
+
+const narrations = ["Welcome to Team Sync & External Identity Providers. Domain 2: User Identities & Authentication \u00b7 Week 2. Let's begin.", "What is Team Synchronization?. Team Synchronization links GitHub teams to IdP security groups. When a user is added to the IdP group, they automatically join the GitHub team. When removed, they leave the team. No manual GitHub team management required.", "Key concept: Team Sync \u2014 How It Works. IdP Group \u2194 GitHub Team. . 1. Admin links a GitHub team to an IdP group. 2. IdP group membership changes (user added/removed). 3. GitHub syncs membership on its schedule (~every hour). 4. Or trigger manually from team settings. . One IdP group per GitHub team.", "Exam tip. Exam Tip: Team Sync IdP Support. Team Synchronization is supported with:. \u2022 Azure Active Directory (Azure AD / Entra ID). \u2022 Okta. . NOT supported with:. \u2022 ADFS, Ping Identity, Google Workspace, OneLogin. . For other IdPs \u2192 use SCIM Groups instead.", "Quick check. Quick Check. How many IdP groups can be linked to a single GitHub team via Team Sync?. . A) Unlimited. B) Up to 5. C) One. D) Two. . Answer: C \u2014 A GitHub team links to exactly ONE IdP group.", "Configuring Team Sync. Prerequisites:. 1. SAML SSO configured and enabled. 2. Team Sync enabled in Org Settings \u2192 Security. 3. User must have completed SAML auth. . Then: Team Settings \u2192 Sync with IdP group \u2192 Select group", "Key concept: Team Sync vs SCIM Groups. Team Sync (Azure AD/Okta):. \u2022 Native, built-in feature. \u2022 Configured per-team in GitHub. \u2022 Auto-syncs ~hourly. . SCIM Groups (other IdPs):. \u2022 Works via SCIM protocol. \u2022 Part of SCIM provisioning setup. \u2022 Configured in IdP SCIM connector", "External Identity Records. For each SAML-linked org member, GitHub stores an external identity record containing: GitHub username, IdP NameID, SCIM external ID, and linked IdP username.. . View at: Org Settings \u2192 Security \u2192 Authentication security", "Revoking SAML Identity. Admins can revoke a user's SAML identity link.. . Effect:. \u2192 Breaks the link between GitHub account and IdP. \u2192 If SSO enforced: user is removed from org. \u2192 User must re-authenticate via SAML to rejoin. . Use case: potential account compromise, name changes, IdP migration.", "Key concept: Break-Glass Accounts. An emergency admin account NOT linked to SSO.. . Why needed: If the IdP goes down or SSO breaks, enterprise owners locked into SSO cannot log in.. . Best practices:. \u2022 Keep credentials in a secure vault. \u2022 Use strong unique password + hardware MFA. \u2022 Monitor ALL access to break-glass accounts. \u2022 Test annually", "Exam tip. Exam Tip: Break-Glass Account. Break-glass = enterprise owner NOT tied to SSO.. . Critical for: IdP outages, SSO misconfiguration, cert expiry, emergency access.. . Without it: If SAML breaks and enforcement is on \u2192 NO ONE can log in to fix it!. . This is the #1 SAML implementation risk.", "SAML Session Duration. SAML sessions have configurable validity periods. Short sessions = better security but more frequent re-authentication. GitHub honors the IdP's session duration settings. After session expires, users are prompted to re-authenticate with the IdP.", "IdP Group Best Practices. Design IdP groups to mirror your GitHub team structure:. \u2022 Create groups in IdP before linking teams. \u2022 Use clear naming: github-team-{teamname}. \u2022 Assign users to IdP groups (not directly to GitHub teams). \u2022 Review group membership via IdP, not GitHub. \u2022 Document the IdP group \u2192 GitHub team mapping", "Multiple Organizations with SSO. In a standard GHEC enterprise, each organization can have its own SAML configuration with different IdPs. Enterprise-level SAML enforces a single IdP for all orgs. Choose enterprise SSO for uniformity or per-org SSO for flexibility.", "Key concept: Nested Teams and Team Sync. GitHub supports nested (parent/child) team structures.. . With Team Sync:. \u2022 Each team links to one IdP group. \u2022 Parent and child teams can have separate IdP groups. \u2022 Nested teams inherit repo access from parent. \u2022 Use for department \u2192 sub-team hierarchies", "IdP Migration Considerations. When migrating from one IdP to another:. 1. Configure new IdP as SAML provider. 2. Map users using the same NameID or update via SCIM. 3. Test with a subset of users first. 4. Avoid changing NameID if possible. 5. Have a break-glass account ready. 6. Plan for PAT/SSH key re-authorization by users", "Exam tip. Exam Tip: Full Identity Flow. Complete identity management setup:. . 1. Configure SAML SSO (authenticate). 2. Configure SCIM (provision/deprovision). 3. Enable Team Sync (manage team membership). 4. Create break-glass account (emergency). . = Enterprise-grade identity management", "Quick check. Final Quiz. A user's SAML identity is revoked in an org with SSO enforcement. What must happen for them to regain access?. . A) An admin must re-add them manually. B) They must authenticate via SAML SSO. C) They must regenerate their PAT. D) They must contact GitHub Support. . Answer: B \u2014 Re-authenticating via SAML re-links their identity and restores org access.", "Summary. Day 7 Summary. \u2705 Team Sync: Azure AD and Okta ONLY. \u2705 1 GitHub team = 1 IdP group. \u2705 Other IdPs: use SCIM Groups. \u2705 Break-glass account = NOT tied to SSO. \u2705 Revoke SAML = removes from org if enforced. \u2705 Re-auth via SAML restores access. . Next: EMUs & Auth Tokens \u2192"];
+
+function startPresentation(){
+  document.getElementById('start-overlay').style.display='none';
+  speakEnabled = true;
+  document.getElementById('speak-btn').textContent = '🔊';
+  document.getElementById('speak-btn').classList.add('speaking');
+  showSlide(0);
+  speakSlide(0);
+}
+
+function showSlide(n){
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  current = n;
+  document.getElementById('counter').textContent = (n+1)+' / '+TOTAL;
+  document.getElementById('prog').style.width = ((n+1)/TOTAL*100)+'%';
+  if(autoTimer) clearTimeout(autoTimer);
+  if(autoAdvance && n < TOTAL-1){
+    const duration = Math.max(8000, (narrations[n]||'').split(' ').length * 60000 / (speeds[speedIdx] * 150) + 2000);
+    autoTimer = setTimeout(()=>nextSlide(), duration);
+  }
+}
+
+function speakSlide(n){
+  if(!speakEnabled) return;
+  synth.cancel();
+  const text = narrations[n] || '';
+  if(!text) return;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = speeds[speedIdx];
+  utt.pitch = 1;
+  utt.lang = 'en-US';
+  utt.onstart = ()=>{ speaking=true; document.getElementById('speak-btn').textContent='🔊'; };
+  utt.onend = ()=>{ speaking=false; };
+  synth.speak(utt);
+}
+
+function nextSlide(){
+  if(current < TOTAL-1){
+    showSlide(current+1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function prevSlide(){
+  synth.cancel();
+  if(current > 0){
+    showSlide(current-1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function toggleSpeak(){
+  speakEnabled = !speakEnabled;
+  const btn = document.getElementById('speak-btn');
+  if(speakEnabled){
+    btn.textContent='🔊'; btn.classList.add('speaking');
+    speakSlide(current);
+  } else {
+    btn.textContent='🔈'; btn.classList.remove('speaking');
+    synth.cancel();
+  }
+}
+function cycleSpeed(){
+  speedIdx = (speedIdx+1) % speeds.length;
+  const labels = ['0.8×','1×','1.2×','1.5×'];
+  document.getElementById('speed-btn').textContent = labels[speedIdx];
+  if(speaking && speakEnabled) speakSlide(current);
+}
+function toggleAuto(){
+  autoAdvance = !autoAdvance;
+  const badge = document.getElementById('auto-badge');
+  badge.textContent = autoAdvance ? 'On' : 'Off';
+  badge.className = 'auto-badge ' + (autoAdvance ? 'auto-on' : 'auto-off');
+  if(autoAdvance) showSlide(current);
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+  if(e.key===' ') toggleSpeak();
+});
+let ts = null;
+document.addEventListener('touchstart', e=>{ ts = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(ts===null) return;
+  const diff = ts - e.changedTouches[0].clientX;
+  if(Math.abs(diff)>50){ diff>0?nextSlide():prevSlide(); }
+  ts=null;
+});
+</script>
+</body>
+</html>

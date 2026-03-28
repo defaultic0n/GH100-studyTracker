@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 20: Complete Review & Exam Readiness — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 20: Complete Review & Exam Readiness</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">All Domains</div>
+  <h1>Complete Review & Exam Readiness</h1>
+  <p class="hero-meta">Day 20 · Week Week 5 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s20-1">1. Domain 1: Supporting GitHub Enterprise</a>
+<a href="#s20-2">2. Domain 2: Identities & Authentication</a>
+<a href="#s20-3">3. Domain 3: Access & Permissions</a>
+<a href="#s20-4">4. Domain 4: Security & Compliance</a>
+<a href="#s20-5">5. Domain 5: GitHub Actions & Packages</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s20-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">Domain 1: Supporting GitHub Enterprise</div></div><div class="section-body"><p class="section-text">GHEC vs GHES: GHEC is GitHub-hosted SaaS; GHES is a self-hosted virtual appliance that can be air-gapped. Enterprise Account is a container for multiple organizations. GitHub Connect links GHES to GitHub.com. GHES ports: 8443 (Management Console), 122 (admin SSH), 443 (web/git), 22 (SSH git). LDAP is GHES-only. backup-utils version must be ≥ GHES version. Restore requires maintenance mode. Support bundles: ghe-support-bundle -u uploads directly. License: 1 user = 1 seat regardless of org count; dormant (90 days) still consumes seats; suspended users do not.</p><div class="defs"><div class="def"><div class="def-term">ghe-support-bundle -u</div><div class="def-desc">Generates AND uploads support bundle to GitHub Support in one command</div></div><div class="def"><div class="def-term">Dormant user</div><div class="def-desc">User inactive 90+ days — still consumes a license seat until suspended</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Most tested Domain 1 items: (1) Air-gapped = GHES. (2) Port 8443 = Management Console. (3) LDAP = GHES only. (4) 90-day dormancy still = 1 seat. (5) backup-utils version ≥ GHES version.</div></div></div></div><div class="section" id="s20-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">Domain 2: Identities & Authentication</div></div><div class="section-body"><p class="section-text">SAML SSO: 3 required fields (Sign-on URL, Issuer, Public certificate). SCIM requires SAML first. Team Sync: Azure AD and Okta only; 1 team = 1 IdP group. EMUs: no public repos, no outside orgs, no personal GitHub identity. GitHub App vs OAuth App: GitHub Apps are fine-grained, act on their own identity, can be installed on orgs/repos. OAuth Apps act as the user. Fine-grained PATs can be restricted to specific repos with specific permissions. Deploy keys are per-repo SSH keys.</p><div class="defs"><div class="def"><div class="def-term">EMU</div><div class="def-desc">Enterprise Managed Users — fully enterprise-controlled accounts with no outside GitHub activity</div></div><div class="def"><div class="def-term">SCIM</div><div class="def-desc">System for Cross-domain Identity Management — automates user provisioning/deprovisioning</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Most tested Domain 2 items: (1) SCIM needs SAML first. (2) Team Sync = Azure AD or Okta only. (3) EMU cannot create public repos. (4) GitHub App = own identity, fine-grained. (5) Deploy key = single-repo SSH.</div></div></div></div><div class="section" id="s20-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Domain 3: Access & Permissions</div></div><div class="section-body"><p class="section-text">Security Manager: team-based role granting security visibility without general admin. Base permissions: floor for all members on private repos. 5 permission levels: Read, Triage, Write, Maintain, Admin. Nested teams: children inherit from parents (not reverse). Secret teams: cannot have children, limited @mention. CODEOWNERS: last rule wins. Team Sync: 1:1 mapping, membership becomes IdP-managed. Effective permission = highest across all teams. Internal repos = enterprise-only visibility. 90-day deleted repo recovery. Rulesets can be org/enterprise wide; classic branch rules are repo-only.</p><div class="defs"><div class="def"><div class="def-term">Security Manager</div><div class="def-desc">New role granting security alert management without general org admin</div></div><div class="def"><div class="def-term">Rulesets</div><div class="def-desc">Modern branch/tag protection supporting org and enterprise level enforcement</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Most tested Domain 3 items: (1) 5 permission levels — know Triage and Maintain especially. (2) Rulesets = org/enterprise level; classic rules = repo only. (3) Admin bypass removed with 'Include administrators'. (4) Internal repos = enterprise only. (5) 90-day recovery window.</div></div></div></div><div class="section" id="s20-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Domain 4: Security & Compliance</div></div><div class="section-body"><p class="section-text">Secret scanning: entire history, partner auto-revocation by provider, custom patterns at enterprise = all repos. Push protection: proactive block, bypass with audit trail. Dependabot: 3 features (alerts, security updates, version updates); only version updates needs dependabot.yml; dependency graph required for private repos. Code scanning: CodeQL default suite for CI; SARIF for third-party tools; block PRs via branch protection rules; 90-day retention. Audit logs: 180 days, stream for more; git events not default. Environment required reviewers = deployment gate/two-person rule.</p><div class="defs"><div class="def"><div class="def-term">SARIF</div><div class="def-desc">Standard format for third-party code scanning tools to integrate with GitHub</div></div><div class="def"><div class="def-term">Push Protection</div><div class="def-desc">Proactive block of secrets before they enter the repository</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Most tested Domain 4 items: (1) Dependabot alerts/security updates ≠ GHAS. Version updates need .yml file. (2) CodeQL default suite for CI. (3) SARIF for third-party tools. (4) Audit logs 180 days → stream for more. (5) Git events NOT captured by default.</div></div></div></div><div class="section" id="s20-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Domain 5: GitHub Actions & Packages</div></div><div class="section-body"><p class="section-text">Self-hosted runners: NEVER use with public repos (security risk). Ephemeral runners provide clean-state isolation. Runner groups control access. Jobs: parallel by default, use needs: for sequential. Reusable workflows: on: workflow_call; called with uses: org/repo/.github/workflows/file.yml@ref. GITHUB_TOKEN: auto-created, restrict with permissions: key. Pin actions to commit SHAs for security. pull_request_target is dangerous with fork code. GitHub Packages: ghcr.io for containers; write:packages to publish; read:packages to consume. Cache: 10 GB limit, 7-day eviction.</p><div class="defs"><div class="def"><div class="def-term">needs:</div><div class="def-desc">GitHub Actions key that creates job dependency — makes jobs run sequentially</div></div><div class="def"><div class="def-term">workflow_call</div><div class="def-desc">Trigger that makes a workflow reusable by other workflows</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Most tested Domain 5 items: (1) Self-hosted + public repo = security risk. (2) Ephemeral runners = one job then deregister. (3) pin actions to SHA. (4) pull_request_target = dangerous. (5) Reusable workflows use uses: in job definition. (6) ghcr.io for containers.</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. An enterprise needs to ensure all employees' GitHub accounts are deactivated immediately when they leave the company. Which feature should they implement?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp20-0')"><span class="option-letter">A.</span> SAML SSO only</div><div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp20-0')"><span class="option-letter">B.</span> Require 2FA enforcement</div><div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp20-0')"><span class="option-letter">C.</span> EMU with SCIM provisioning</div><div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp20-0')"><span class="option-letter">D.</span> LDAP with auto-sync</div></div><div class="explanation" id="exp20-0">💡 EMU (Enterprise Managed Users) with SCIM ensures accounts are fully managed by the enterprise. When an employee is deprovisioned in the IdP, SCIM immediately suspends their GitHub account — complete lifecycle management.</div></div><div class="question-card"><div class="question-text">Q2. A developer's self-hosted runner is experiencing job contamination — environment from one job is affecting subsequent jobs. What is the recommended fix?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,1,'exp20-1')"><span class="option-letter">A.</span> Configure a new runner group</div><div class="option" data-q="1" onclick="answerQuestion(1,1,1,'exp20-1')"><span class="option-letter">B.</span> Enable ephemeral runners with --ephemeral flag</div><div class="option" data-q="1" onclick="answerQuestion(1,2,1,'exp20-1')"><span class="option-letter">C.</span> Increase runner memory and CPU</div><div class="option" data-q="1" onclick="answerQuestion(1,3,1,'exp20-1')"><span class="option-letter">D.</span> Enable audit log streaming</div></div><div class="explanation" id="exp20-1">💡 Ephemeral runners deregister after each job, ensuring a fresh environment for every run. This prevents job-to-job contamination, stale environment variables, and cache poisoning attacks.</div></div><div class="question-card"><div class="question-text">Q3. Dependabot alerts are not appearing for vulnerabilities in a private repository. What should be checked first?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,1,'exp20-2')"><span class="option-letter">A.</span> Whether a .github/dependabot.yml file exists</div><div class="option" data-q="2" onclick="answerQuestion(2,1,1,'exp20-2')"><span class="option-letter">B.</span> Whether the dependency graph is enabled</div><div class="option" data-q="2" onclick="answerQuestion(2,2,1,'exp20-2')"><span class="option-letter">C.</span> Whether GHAS is licensed for the repository</div><div class="option" data-q="2" onclick="answerQuestion(2,3,1,'exp20-2')"><span class="option-letter">D.</span> Whether branch protection rules are configured</div></div><div class="explanation" id="exp20-2">💡 Dependabot alerts require the dependency graph to be enabled for private repos. The dependency graph analyzes manifests to identify dependencies — without it, Dependabot cannot know which packages are in use. Dependabot alerts do not require GHAS.</div></div><div class="question-card"><div class="question-text">Q4. An organization wants to enforce branch protection rules across ALL 500 repositories centrally. What is the correct approach?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,2,'exp20-3')"><span class="option-letter">A.</span> Create branch protection rules in each repository</div><div class="option" data-q="3" onclick="answerQuestion(3,1,2,'exp20-3')"><span class="option-letter">B.</span> Use a GitHub Action to sync rules across repos</div><div class="option" data-q="3" onclick="answerQuestion(3,2,2,'exp20-3')"><span class="option-letter">C.</span> Create organization or enterprise level rulesets</div><div class="option" data-q="3" onclick="answerQuestion(3,3,2,'exp20-3')"><span class="option-letter">D.</span> Configure LDAP groups with branch access settings</div></div><div class="explanation" id="exp20-3">💡 Rulesets can be created at organization or enterprise level and automatically apply to all repositories (or filtered repos). Classic branch protection rules are per-repository only — not scalable for 500 repos.</div></div><div class="question-card"><div class="question-text">Q5. A security audit requires proof that a specific developer made specific commits. Which GitHub feature provides this cryptographic evidence?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,2,'exp20-4')"><span class="option-letter">A.</span> Audit log with git event logging enabled</div><div class="option" data-q="4" onclick="answerQuestion(4,1,2,'exp20-4')"><span class="option-letter">B.</span> SAML SSO authentication records</div><div class="option" data-q="4" onclick="answerQuestion(4,2,2,'exp20-4')"><span class="option-letter">C.</span> Signed commits with GPG or SSH keys</div><div class="option" data-q="4" onclick="answerQuestion(4,3,2,'exp20-4')"><span class="option-letter">D.</span> Two-factor authentication logs</div></div><div class="explanation" id="exp20-4">💡 Signed commits (GPG or SSH) provide non-repudiation — cryptographic proof that ties a specific commit to a verified identity. Audit logs record actions but aren't cryptographically signed to the individual committer. 2FA and SAML prove login, not commit authorship.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day20-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 20;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

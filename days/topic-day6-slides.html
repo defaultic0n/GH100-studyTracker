@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 6 Slides: SCIM Provisioning & Deprovisioning — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 6 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">SCIM Provisioning & Deprovisioning</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day6.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 6: SCIM Provisioning & Deprovisioning</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-purple", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 6 · Domain 2</div><h1 class="slide-heading" style="color:var(--accent)">SCIM Provisioning</h1><p style="color:var(--text2);max-width:400px">Automated user lifecycle management</p></div>`, narration: `SCIM Provisioning. Automated user lifecycle management` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SAML vs SCIM: The Core Distinction</h2><ul class="slide-body slide-list"><li>SAML SSO → Authentication (who can log in)</li><li>SCIM → User lifecycle (provision & deprovision)</li><li>Both are needed for complete identity management</li><li>They work together, not instead of each other</li><li>SCIM requires SAML to be enabled first</li></ul>`, narration: `SAML vs SCIM: The Core Distinction. SAML SSO → Authentication (who can log in). SCIM → User lifecycle (provision & deprovision). Both are needed for complete identity management. They work together, not instead of each other. SCIM requires SAML to be enabled first` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Exam Favorite</h2><p class="slide-body">SAML authenticates. SCIM provisions. This distinction appears in nearly every Domain 2 question set.</p></div></div>`, narration: `Exam Favorite. SAML authenticates. SCIM provisions. This distinction appears in nearly every Domain 2 question set.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">What SCIM Solves</h2><ul class="slide-body slide-list"><li>Eliminates "ghost users" (former employees with access)</li><li>Automates user addition when onboarded in IdP</li><li>Immediately removes access when user leaves</li><li>Reduces manual GitHub org management</li><li>Provides audit trail for all provisioning events</li></ul>`, narration: `What SCIM Solves. Eliminates "ghost users" (former employees with access). Automates user addition when onboarded in IdP. Immediately removes access when user leaves. Reduces manual GitHub org management. Provides audit trail for all provisioning events` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM Provisioning Flow</h2><ul class="slide-body slide-list"><li>1. Admin adds user to GitHub group in IdP</li><li>2. IdP sends SCIM CREATE to GitHub API</li><li>3. GitHub adds user to organization</li><li>4. User receives invitation (or auto-added)</li><li>5. User can now authenticate via SAML</li></ul>`, narration: `SCIM Provisioning Flow. 1. Admin adds user to GitHub group in IdP. 2. IdP sends SCIM CREATE to GitHub API. 3. GitHub adds user to organization. 4. User receives invitation (or auto-added). 5. User can now authenticate via SAML` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM Deprovisioning Flow</h2><ul class="slide-body slide-list"><li>1. User removed from IdP (offboarding)</li><li>2. IdP sends SCIM DELETE/PATCH to GitHub</li><li>3. GitHub removes user from organization</li><li>4. Access revoked immediately</li><li>5. Appears in org audit log</li></ul>`, narration: `SCIM Deprovisioning Flow. 1. User removed from IdP (offboarding). 2. IdP sends SCIM DELETE/PATCH to GitHub. 3. GitHub removes user from organization. 4. Access revoked immediately. 5. Appears in org audit log` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM Configuration: GitHub Side</h2><ul class="slide-body slide-list"><li>SAML SSO must be enabled first</li><li>Generate SCIM token (org owner PAT)</li><li>Scopes needed: admin:org</li><li>SCIM endpoint: api.github.com/scim/v2/organizations/<org></li><li>Token used as bearer auth by IdP</li></ul>`, narration: `SCIM Configuration: GitHub Side. SAML SSO must be enabled first. Generate SCIM token (org owner PAT). Scopes needed: admin:org. SCIM endpoint: api.github.com/scim/v2/organizations/<org>. Token used as bearer auth by IdP` },
+  { theme: "theme-coral", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Token Ownership Risk</h2><p class="slide-body">SCIM token must belong to a current org owner with valid SAML auth. If they leave or lose ownership, SCIM stops working. Use a service account.</p></div></div>`, narration: `Token Ownership Risk. SCIM token must belong to a current org owner with valid SAML auth. If they leave or lose ownership, SCIM stops working. Use a service account.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM Configuration: IdP Side</h2><ul class="slide-body slide-list"><li>Configure SCIM provisioning in GitHub app</li><li>Enter GitHub SCIM endpoint URL</li><li>Add SCIM API token as bearer token</li><li>Map user attributes (email, username)</li><li>Define scope: which users/groups to sync</li></ul>`, narration: `SCIM Configuration: IdP Side. Configure SCIM provisioning in GitHub app. Enter GitHub SCIM endpoint URL. Add SCIM API token as bearer token. Map user attributes (email, username). Define scope: which users/groups to sync` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM User Attributes</h2><ul class="slide-body slide-list"><li>userName → GitHub username</li><li>emails → used to match existing GitHub accounts</li><li>externalId → IdP's unique ID, tracks the mapping</li><li>displayName → GitHub display name</li><li>active → true/false for enable/disable</li></ul>`, narration: `SCIM User Attributes. userName → GitHub username. emails → used to match existing GitHub accounts. externalId → IdP's unique ID, tracks the mapping. displayName → GitHub display name. active → true/false for enable/disable` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">externalId is Critical</h2><p class="slide-body">The externalId is how SCIM tracks the IdP-to-GitHub account link. Changing it breaks the link and may cause duplicate users.</p></div></div>`, narration: `externalId is Critical. The externalId is how SCIM tracks the IdP-to-GitHub account link. Changing it breaks the link and may cause duplicate users.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Just-in-Time (JIT) Provisioning</h2><ul class="slide-body slide-list"><li>Alternative to SCIM</li><li>User auto-added to org on first SAML login</li><li>No IdP configuration required for provisioning</li><li>Simpler than SCIM</li><li>Does NOT handle deprovisioning — key limitation</li></ul>`, narration: `Just-in-Time (JIT) Provisioning. Alternative to SCIM. User auto-added to org on first SAML login. No IdP configuration required for provisioning. Simpler than SCIM. Does NOT handle deprovisioning — key limitation` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">JIT vs SCIM</h2><p class="slide-body">JIT: easy provisioning, no deprovisioning. SCIM: both provision and deprovision. For security-conscious orgs, SCIM is better.</p></div></div>`, narration: `JIT vs SCIM. JIT: easy provisioning, no deprovisioning. SCIM: both provision and deprovision. For security-conscious orgs, SCIM is better.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM Events in Audit Log</h2><ul class="slide-body slide-list"><li>All SCIM events logged in org audit log</li><li>Events: user.add, user.remove, user.update</li><li>Shows timestamp, IdP source, affected user</li><li>Useful for compliance and troubleshooting</li><li>Searchable in enterprise audit log too</li></ul>`, narration: `SCIM Events in Audit Log. All SCIM events logged in org audit log. Events: user.add, user.remove, user.update. Shows timestamp, IdP source, affected user. Useful for compliance and troubleshooting. Searchable in enterprise audit log too` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM with Enterprise Managed Users</h2><ul class="slide-body slide-list"><li>EMUs require SCIM — it's mandatory</li><li>SCIM creates GitHub accounts (not just org membership)</li><li>No user self-registration in EMU</li><li>All user data comes from IdP via SCIM</li><li>(EMU details: Day 8)</li></ul>`, narration: `SCIM with Enterprise Managed Users. EMUs require SCIM — it's mandatory. SCIM creates GitHub accounts (not just org membership). No user self-registration in EMU. All user data comes from IdP via SCIM. (EMU details: Day 8)` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Common SCIM Issues</h2><ul class="slide-body slide-list"><li>Token expired/invalid → provisioning stops</li><li>Attribute mapping mismatch → users not created correctly</li><li>externalId changed → duplicate user creation</li><li>Rate limiting → slow provisioning for large orgs</li><li>Check org audit log to diagnose SCIM errors</li></ul>`, narration: `Common SCIM Issues. Token expired/invalid → provisioning stops. Attribute mapping mismatch → users not created correctly. externalId changed → duplicate user creation. Rate limiting → slow provisioning for large orgs. Check org audit log to diagnose SCIM errors` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM Supported IdPs (GHEC)</h2><ul class="slide-body slide-list"><li>Okta (most feature-complete)</li><li>Azure Active Directory / Entra ID</li><li>OneLogin</li><li>Others via SCIM 2.0 standard</li><li>GitHub provides setup guides for major IdPs</li></ul>`, narration: `SCIM Supported IdPs (GHEC). Okta (most feature-complete). Azure Active Directory / Entra ID. OneLogin. Others via SCIM 2.0 standard. GitHub provides setup guides for major IdPs` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Team Sync via SCIM</h2><ul class="slide-body slide-list"><li>SCIM can also manage team membership</li><li>IdP groups map to GitHub teams</li><li>Adding user to IdP group → adds to GitHub team</li><li>Removing from IdP group → removes from team</li><li>(More on Team Sync: Day 7)</li></ul>`, narration: `Team Sync via SCIM. SCIM can also manage team membership. IdP groups map to GitHub teams. Adding user to IdP group → adds to GitHub team. Removing from IdP group → removes from team. (More on Team Sync: Day 7)` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 6 Key Points</h2><ul class="slide-body slide-list"><li>SAML = auth, SCIM = user lifecycle</li><li>SCIM requires SAML to be enabled</li><li>SCIM deprovisioning is immediate and automatic</li><li>JIT provisions but does NOT deprovision</li><li>externalId tracks IdP-to-GitHub account mapping</li></ul>`, narration: `Summary: Day 6 Key Points. SAML = auth, SCIM = user lifecycle. SCIM requires SAML to be enabled. SCIM deprovisioning is immediate and automatic. JIT provisions but does NOT deprovision. externalId tracks IdP-to-GitHub account mapping` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Day 6 Complete</h1><p class="slide-body" style="max-width:400px;text-align:center">Next: Day 7 — Team synchronization, mapping IdP groups to GitHub teams, and managing external identities.</p><a href="../days/topic-day7.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Day 6 Complete. Next: Day 7 — Team synchronization, mapping IdP groups to GitHub teams, and managing external identities.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

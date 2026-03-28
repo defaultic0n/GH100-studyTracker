@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 6: SCIM Provisioning & User Lifecycle — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 6: SCIM Provisioning & User Lifecycle</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 2: Manage User Identities and Authentication</div>
+  <h1>SCIM Provisioning & User Lifecycle</h1>
+  <p class="hero-meta">Day 6 · Week 2 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s6-1">1. SCIM Overview & Purpose</a>
+<a href="#s6-2">2. Configuring SCIM in GitHub</a>
+<a href="#s6-3">3. SCIM User Attributes</a>
+<a href="#s6-4">4. Deprovisioning & Suspended Users</a>
+<a href="#s6-5">5. SCIM vs. Manual Provisioning</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s6-1">
+  <div class="section-header purple">
+    <div class="section-num purple">Section 1</div>
+    <div class="section-heading">SCIM Overview & Purpose</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text"><mark>System for Cross-domain Identity Management (SCIM)</mark> is an open standard (RFC 7644) that automates user provisioning and deprovisioning. While SAML handles authentication, SCIM handles the <mark>user lifecycle</mark>: creating, updating, and deactivating accounts. SCIM eliminates manual user management — when a user is added in the IdP, they're automatically provisioned in GitHub. When offboarded, their GitHub access is automatically revoked.</p>
+    <div class="defs"><div class="def"><div class="def-term">SCIM</div><div class="def-desc">System for Cross-domain Identity Management. A protocol that automates user provisioning/deprovisioning between an IdP and a service provider like GitHub.</div></div>
+<div class="def"><div class="def-term">Provisioning</div><div class="def-desc">The automated process of creating a user account in a system (GitHub) based on identity data from the IdP. The opposite is deprovisioning (account removal).</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">SAML = authentication (who are you?). SCIM = provisioning (manage accounts). They are complementary but separate. SAML is required before SCIM can be configured in GitHub.</div></div>
+  </div>
+</div>
+<div class="section" id="s6-2">
+  <div class="section-header blue">
+    <div class="section-num blue">Section 2</div>
+    <div class="section-heading">Configuring SCIM in GitHub</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text">SCIM in GHEC requires SAML SSO to be configured first. SCIM is configured via the IdP, which calls GitHub's <mark>SCIM API</mark> using a <mark>PAT with admin:org scope</mark> as the bearer token. GitHub supports SCIM for organizations and for enterprise accounts (with EMUs). Supported IdPs with built-in SCIM connectors: <mark>Okta, Azure AD, OneLogin, Ping Identity</mark>. Other IdPs can use the generic SCIM API.</p>
+    <div class="defs"><div class="def"><div class="def-term">SCIM API</div><div class="def-desc">GitHub's REST API endpoint for SCIM operations (create/read/update/delete users and groups). IdPs call this API to manage user accounts.</div></div>
+<div class="def"><div class="def-term">SCIM Token</div><div class="def-desc">A PAT with admin:org scope used as the bearer token in SCIM API calls. It authenticates the IdP's requests to GitHub's SCIM API.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">SCIM requires: 1) SAML SSO configured, 2) A PAT with admin:org scope as bearer token, 3) SCIM connector configured in the IdP. Remove users from IdP = automatic GitHub deprovisioning.</div></div>
+  </div>
+</div>
+<div class="section" id="s6-3">
+  <div class="section-header teal">
+    <div class="section-num teal">Section 3</div>
+    <div class="section-heading">SCIM User Attributes</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text">SCIM synchronizes user attributes between the IdP and GitHub. Key attributes: <mark>userName</mark> (maps to GitHub username for EMUs, or email for linked accounts), <mark>emails</mark> (primary email), <mark>name.givenName and name.familyName</mark> (display name), <mark>active</mark> (boolean — false deactivates the user). The <mark>id</mark> (SCIM external identity UID) uniquely identifies the provisioned user. Group membership is synced via SCIM Groups.</p>
+    <div class="defs"><div class="def"><div class="def-term">SCIM userName</div><div class="def-desc">The primary identifier attribute in SCIM. For EMUs, this becomes the GitHub username. For standard GHEC, it maps to the user's email for linking.</div></div>
+<div class="def"><div class="def-term">SCIM active attribute</div><div class="def-desc">A boolean attribute. When set to false, the user is deprovisioned (suspended) in GitHub. Setting back to true re-enables access.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">The 'active' attribute is how SCIM handles offboarding — setting it to false suspends the GitHub user. Deletion in IdP may deprovision the GitHub account depending on IdP configuration.</div></div>
+  </div>
+</div>
+<div class="section" id="s6-4">
+  <div class="section-header amber">
+    <div class="section-num amber">Section 4</div>
+    <div class="section-heading">Deprovisioning & Suspended Users</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text">When a user is deprovisioned via SCIM (active=false), their GitHub account is <mark>suspended</mark> — not deleted. Suspended users: cannot log in, do not consume a license seat (after suspension), retain their data and contributions. In an EMU setup, deprovisioned users are suspended and their data remains in the enterprise. In standard GHEC, the user's personal account is unaffected; they're just removed from the organization.</p>
+    <div class="defs"><div class="def"><div class="def-term">Suspended User</div><div class="def-desc">A GitHub user who has been deprovisioned via SCIM or manually suspended. They cannot log in but their data is preserved.</div></div>
+<div class="def"><div class="def-term">Deprovisioning</div><div class="def-desc">The process of removing a user's access in GitHub, triggered either manually or via SCIM when a user leaves the organization in the IdP.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Suspended ≠ deleted. Suspended users keep their data, don't consume a license, can't log in. Reactivating (active=true via SCIM) restores access. Deletion removes the account entirely.</div></div>
+  </div>
+</div>
+<div class="section" id="s6-5">
+  <div class="section-header green">
+    <div class="section-num green">Section 5</div>
+    <div class="section-heading">SCIM vs. Manual Provisioning</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text">Without SCIM, admin must manually invite/remove users and manage org membership. With SCIM, the IdP is the source of truth. <mark>Just-in-time (JIT) provisioning</mark> (via SAML alone) creates accounts on first login but doesn't manage group membership or deprovisioning. SCIM provides full lifecycle management. Best practice: use <mark>SAML + SCIM + Team Sync</mark> together for complete identity lifecycle management.</p>
+    <div class="defs"><div class="def"><div class="def-term">Just-in-Time (JIT) Provisioning</div><div class="def-desc">A SAML-only approach where user accounts are created automatically on first SSO login, without SCIM. Does not handle deprovisioning or group sync.</div></div>
+<div class="def"><div class="def-term">Identity Lifecycle</div><div class="def-desc">The complete process of managing a user's access from onboarding (provisioning) through offboarding (deprovisioning), including attribute updates.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">JIT (SAML only) = creates accounts on login, no deprovisioning. SCIM = full lifecycle (create, update, deprovision). Use SCIM for regulated environments where offboarding automation is critical.</div></div>
+  </div>
+</div>
+
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card">
+  <div class="question-text">Q1. What must be configured BEFORE SCIM provisioning can be enabled for a GitHub organization?</div>
+  <div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp6-0')"><span class="option-letter">A.</span> GitHub Actions</div>
+<div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp6-0')"><span class="option-letter">B.</span> LDAP Sync</div>
+<div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp6-0')"><span class="option-letter">C.</span> SAML SSO</div>
+<div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp6-0')"><span class="option-letter">D.</span> Two-factor authentication policy</div>
+</div>
+  <div class="explanation" id="exp6-0">💡 SAML SSO must be configured and enabled before SCIM can be set up for an organization or enterprise. SCIM works alongside SAML — SAML handles authentication, SCIM handles the user lifecycle.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q2. When a user is deprovisioned via SCIM in GitHub Enterprise Cloud, what happens to their account?</div>
+  <div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,1,'exp6-1')"><span class="option-letter">A.</span> The account is permanently deleted</div>
+<div class="option" data-q="1" onclick="answerQuestion(1,1,1,'exp6-1')"><span class="option-letter">B.</span> The account is suspended; data is preserved</div>
+<div class="option" data-q="1" onclick="answerQuestion(1,2,1,'exp6-1')"><span class="option-letter">C.</span> The user is demoted to Read access</div>
+<div class="option" data-q="1" onclick="answerQuestion(1,3,1,'exp6-1')"><span class="option-letter">D.</span> The account remains active for 30 days then is deleted</div>
+</div>
+  <div class="explanation" id="exp6-1">💡 SCIM deprovisioning suspends the GitHub account — it is NOT deleted. The user cannot log in, but their data, commits, and contributions are preserved. The suspended user no longer consumes a license seat.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q3. Which scope is required for the PAT used as the SCIM bearer token?</div>
+  <div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,2,'exp6-2')"><span class="option-letter">A.</span> repo</div>
+<div class="option" data-q="2" onclick="answerQuestion(2,1,2,'exp6-2')"><span class="option-letter">B.</span> read:org</div>
+<div class="option" data-q="2" onclick="answerQuestion(2,2,2,'exp6-2')"><span class="option-letter">C.</span> admin:org</div>
+<div class="option" data-q="2" onclick="answerQuestion(2,3,2,'exp6-2')"><span class="option-letter">D.</span> write:packages</div>
+</div>
+  <div class="explanation" id="exp6-2">💡 The PAT used as the SCIM API bearer token requires admin:org scope, which grants full control over the organization including managing members. This is the authorization mechanism for the IdP to make SCIM API calls.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q4. What is the key limitation of Just-in-Time (JIT) provisioning compared to SCIM?</div>
+  <div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,1,'exp6-3')"><span class="option-letter">A.</span> JIT requires a special GitHub license</div>
+<div class="option" data-q="3" onclick="answerQuestion(3,1,1,'exp6-3')"><span class="option-letter">B.</span> JIT creates accounts on first login but does NOT handle deprovisioning</div>
+<div class="option" data-q="3" onclick="answerQuestion(3,2,1,'exp6-3')"><span class="option-letter">C.</span> JIT is slower than SCIM</div>
+<div class="option" data-q="3" onclick="answerQuestion(3,3,1,'exp6-3')"><span class="option-letter">D.</span> JIT requires Azure AD specifically</div>
+</div>
+  <div class="explanation" id="exp6-3">💡 JIT provisioning (SAML only) creates user accounts automatically on first SSO login, but it does NOT handle deprovisioning. If a user leaves the company and is removed from the IdP, JIT won't remove them from GitHub — only SCIM handles that.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q5. Which SCIM attribute, when set to false, suspends a user's GitHub account?</div>
+  <div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,1,'exp6-4')"><span class="option-letter">A.</span> enabled</div>
+<div class="option" data-q="4" onclick="answerQuestion(4,1,1,'exp6-4')"><span class="option-letter">B.</span> active</div>
+<div class="option" data-q="4" onclick="answerQuestion(4,2,1,'exp6-4')"><span class="option-letter">C.</span> status</div>
+<div class="option" data-q="4" onclick="answerQuestion(4,3,1,'exp6-4')"><span class="option-letter">D.</span> accountStatus</div>
+</div>
+  <div class="explanation" id="exp6-4">💡 The SCIM 'active' attribute controls account status. When the IdP sets active=false (e.g., when an employee is offboarded), GitHub suspends the account, removing access while preserving data.</div>
+</div>
+
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day6-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 6;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

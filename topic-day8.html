@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 8: Enterprise Managed Users (EMUs) & Auth Tokens — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 8: Enterprise Managed Users (EMUs) & Auth Tokens</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 2: Manage User Identities and Authentication</div>
+  <h1>Enterprise Managed Users (EMUs) & Auth Tokens</h1>
+  <p class="hero-meta">Day 8 · Week 2 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s8-1">1. Enterprise Managed Users Deep Dive</a>
+<a href="#s8-2">2. EMU Setup & Provisioning</a>
+<a href="#s8-3">3. Personal Access Tokens (PATs)</a>
+<a href="#s8-4">4. OAuth Apps & GitHub Apps</a>
+<a href="#s8-5">5. SSH Keys & Deploy Keys</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s8-1">
+  <div class="section-header purple">
+    <div class="section-num purple">Section 1</div>
+    <div class="section-heading">Enterprise Managed Users Deep Dive</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text"><mark>Enterprise Managed Users (EMUs)</mark> is a GHEC configuration where all user accounts are <mark>created and owned by the enterprise</mark> via SCIM. EMU accounts have a unique username format: <mark>username_enterpriseshortcode</mark>. Key restrictions: EMU users cannot create public repositories, cannot interact with content outside the enterprise, cannot contribute to non-enterprise repositories, and cannot be org owners in non-enterprise orgs. All authentication goes through the enterprise's IdP.</p>
+    <div class="defs"><div class="def"><div class="def-term">EMU Username Format</div><div class="def-desc">EMU usernames follow the pattern: shortname_enterpriseshortcode (e.g., jsmith_acmecorp). This distinguishes them from personal GitHub accounts.</div></div>
+<div class="def"><div class="def-term">Enterprise Short Code</div><div class="def-desc">A unique identifier for the EMU enterprise, appended to all managed user usernames. Set during enterprise creation and cannot be changed.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">EMU restrictions: no public repos, no outside collaboration, fully enterprise-controlled. Use when data isolation and compliance are critical. Can't mix EMU and non-EMU users in the same enterprise.</div></div>
+  </div>
+</div>
+<div class="section" id="s8-2">
+  <div class="section-header blue">
+    <div class="section-num blue">Section 2</div>
+    <div class="section-heading">EMU Setup & Provisioning</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text">Setting up an EMU enterprise requires: 1) A new GHEC enterprise (cannot convert existing enterprise to EMU). 2) Configure SAML SSO for the enterprise. 3) Configure SCIM using a <mark>Setup User</mark> — a special admin account used only for SCIM provisioning configuration. All subsequent users are provisioned via SCIM from the IdP. The <mark>setup user</mark> cannot be used for regular GitHub operations. Supported IdPs for EMU: <mark>Azure AD, Okta, PingFederate</mark>.</p>
+    <div class="defs"><div class="def"><div class="def-term">Setup User</div><div class="def-desc">A special admin account in an EMU enterprise used exclusively to configure SCIM provisioning. It has a specific username format and limited use.</div></div>
+<div class="def"><div class="def-term">EMU Enterprise</div><div class="def-desc">A GitHub Enterprise Cloud account configured for Enterprise Managed Users. Created as a new enterprise — existing enterprises cannot be converted to EMU.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">EMU enterprise = new enterprise only (can't convert). Setup user = only for SCIM config, not for daily admin work. After SCIM is configured, use regular enterprise owner accounts provisioned via IdP.</div></div>
+  </div>
+</div>
+<div class="section" id="s8-3">
+  <div class="section-header teal">
+    <div class="section-num teal">Section 3</div>
+    <div class="section-heading">Personal Access Tokens (PATs)</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text">PATs are credentials used for API access and git operations instead of passwords. <mark>Classic PATs</mark> have broad scopes and never expire by default. <mark>Fine-grained PATs</mark> are scoped to specific repositories with more granular permissions and have a mandatory expiry date. Enterprise admins can <mark>restrict PAT access</mark> — setting a maximum expiry, requiring approval, or blocking classic PATs entirely. Fine-grained PATs support resource owner (org-level) approval.</p>
+    <div class="defs"><div class="def"><div class="def-term">Classic PAT</div><div class="def-desc">A personal access token with broad scope-based permissions (e.g., repo, admin:org). No expiry by default. Being phased out in favor of fine-grained PATs.</div></div>
+<div class="def"><div class="def-term">Fine-grained PAT</div><div class="def-desc">A personal access token with repository-specific, granular permissions and mandatory expiry. Supports organization approval workflows.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Fine-grained PATs: more secure (specific repos, expiry required, org approval). Classic PATs: broader, no expiry. Enterprise policy can mandate fine-grained PATs or set maximum expiry durations.</div></div>
+  </div>
+</div>
+<div class="section" id="s8-4">
+  <div class="section-header amber">
+    <div class="section-num amber">Section 4</div>
+    <div class="section-heading">OAuth Apps & GitHub Apps</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text"><mark>OAuth Apps</mark> authenticate as a user and inherit the user's permissions — they can do anything the user can do. <mark>GitHub Apps</mark> are installed at repo/org level and have their own <mark>identity and permissions</mark> — more granular, more secure. GitHub Apps can be installed by org owners and operate even when no user is logged in. <mark>Enterprise admins can restrict OAuth App access</mark> — blocking all OAuth Apps, requiring approval, or allowing specific apps. This is a critical security control.</p>
+    <div class="defs"><div class="def"><div class="def-term">OAuth App</div><div class="def-desc">An application that authenticates using OAuth 2.0 and acts on behalf of a user, inheriting their permissions. Less granular than GitHub Apps.</div></div>
+<div class="def"><div class="def-term">GitHub App</div><div class="def-desc">An application with its own identity, installed at org/repo level with specific permission grants. More secure than OAuth Apps; operates independently of user sessions.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">OAuth App = acts as user (user's permissions). GitHub App = its own identity, specific permissions, installable at org level. Prefer GitHub Apps for integrations — more secure, auditable, and granular.</div></div>
+  </div>
+</div>
+<div class="section" id="s8-5">
+  <div class="section-header green">
+    <div class="section-num green">Section 5</div>
+    <div class="section-heading">SSH Keys & Deploy Keys</div>
+  </div>
+  <div class="section-body">
+    <p class="section-text"><mark>SSH keys</mark> are user-level credentials allowing git operations without passwords. In SAML SSO organizations, SSH keys must be <mark>authorized for SAML SSO</mark>. <mark>Deploy keys</mark> are SSH keys attached to a specific repository (not a user), granting read-only or read/write access to just that repo. Useful for CI/CD systems. Enterprise policies can control SSH key management: <mark>expiry, rotation requirements</mark>. GitHub also supports <mark>SSH certificates</mark> for more scalable key management.</p>
+    <div class="defs"><div class="def"><div class="def-term">Deploy Key</div><div class="def-desc">An SSH public key attached to a specific GitHub repository, granting read-only or read/write access to just that repository. Not tied to a user account.</div></div>
+<div class="def"><div class="def-term">SSH Certificate</div><div class="def-desc">An SSH certificate signed by a Certificate Authority (CA) registered with GitHub, enabling centralized SSH access management without individual key management.</div></div>
+</div>
+    <div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Deploy key = repo-specific SSH access (CI/CD). User SSH key = user-level git access. SSH key in SAML org = must be SAML-authorized. Deploy keys don't need SAML authorization.</div></div>
+  </div>
+</div>
+
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card">
+  <div class="question-text">Q1. What is a key restriction of Enterprise Managed User (EMU) accounts?</div>
+  <div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,1,'exp8-0')"><span class="option-letter">A.</span> They cannot use two-factor authentication</div>
+<div class="option" data-q="0" onclick="answerQuestion(0,1,1,'exp8-0')"><span class="option-letter">B.</span> They cannot create public repositories or interact with content outside the enterprise</div>
+<div class="option" data-q="0" onclick="answerQuestion(0,2,1,'exp8-0')"><span class="option-letter">C.</span> They cannot access GitHub Actions</div>
+<div class="option" data-q="0" onclick="answerQuestion(0,3,1,'exp8-0')"><span class="option-letter">D.</span> They can only be org members, not owners</div>
+</div>
+  <div class="explanation" id="exp8-0">💡 EMU users are fully restricted to the enterprise. They cannot create public repositories, cannot contribute to repos outside the enterprise, cannot join external organizations, and cannot interact with non-enterprise GitHub content.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q2. A developer wants to use a PAT with repository-specific permissions and an expiry date. Which type of PAT should they use?</div>
+  <div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,1,'exp8-1')"><span class="option-letter">A.</span> Classic PAT with repo scope</div>
+<div class="option" data-q="1" onclick="answerQuestion(1,1,1,'exp8-1')"><span class="option-letter">B.</span> Fine-grained PAT</div>
+<div class="option" data-q="1" onclick="answerQuestion(1,2,1,'exp8-1')"><span class="option-letter">C.</span> OAuth access token</div>
+<div class="option" data-q="1" onclick="answerQuestion(1,3,1,'exp8-1')"><span class="option-letter">D.</span> Deploy key</div>
+</div>
+  <div class="explanation" id="exp8-1">💡 Fine-grained PATs support repository-specific permissions (specific repos, not all repos) and have a mandatory expiry date. They also support organization approval workflows. Classic PATs have broader scopes and no mandatory expiry.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q3. How does a GitHub App differ from an OAuth App in terms of authentication?</div>
+  <div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,1,'exp8-2')"><span class="option-letter">A.</span> GitHub Apps use passwords; OAuth Apps use tokens</div>
+<div class="option" data-q="2" onclick="answerQuestion(2,1,1,'exp8-2')"><span class="option-letter">B.</span> GitHub Apps have their own identity and permissions; OAuth Apps act on behalf of a user</div>
+<div class="option" data-q="2" onclick="answerQuestion(2,2,1,'exp8-2')"><span class="option-letter">C.</span> OAuth Apps are more secure than GitHub Apps</div>
+<div class="option" data-q="2" onclick="answerQuestion(2,3,1,'exp8-2')"><span class="option-letter">D.</span> There is no difference</div>
+</div>
+  <div class="explanation" id="exp8-2">💡 GitHub Apps have their own identity and operate with specific, granular permissions granted at install time. OAuth Apps act on behalf of a user and inherit the user's access level, making them less granular and potentially over-privileged.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q4. A CI/CD pipeline needs read-only access to a single private repository without tying it to a user account. What is the best credential type?</div>
+  <div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,2,'exp8-3')"><span class="option-letter">A.</span> Classic PAT with repo scope</div>
+<div class="option" data-q="3" onclick="answerQuestion(3,1,2,'exp8-3')"><span class="option-letter">B.</span> SSH key in the user's account</div>
+<div class="option" data-q="3" onclick="answerQuestion(3,2,2,'exp8-3')"><span class="option-letter">C.</span> Deploy key on the repository</div>
+<div class="option" data-q="3" onclick="answerQuestion(3,3,2,'exp8-3')"><span class="option-letter">D.</span> GitHub App installation token</div>
+</div>
+  <div class="explanation" id="exp8-3">💡 Deploy keys are SSH keys attached to a specific repository (not a user) and can be configured as read-only. They're ideal for CI/CD systems that need access to a single repository without tying credentials to a specific user account.</div>
+</div>
+<div class="question-card">
+  <div class="question-text">Q5. In a SAML SSO-enforced organization, a developer's SSH key stops working for git operations. What must the developer do?</div>
+  <div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,2,'exp8-4')"><span class="option-letter">A.</span> Generate a new SSH key</div>
+<div class="option" data-q="4" onclick="answerQuestion(4,1,2,'exp8-4')"><span class="option-letter">B.</span> Add the public key to their IdP profile</div>
+<div class="option" data-q="4" onclick="answerQuestion(4,2,2,'exp8-4')"><span class="option-letter">C.</span> Authorize the SSH key for SAML SSO in GitHub settings</div>
+<div class="option" data-q="4" onclick="answerQuestion(4,3,2,'exp8-4')"><span class="option-letter">D.</span> Re-install their git client</div>
+</div>
+  <div class="explanation" id="exp8-4">💡 When SAML SSO is enforced, SSH keys used with the organization must be explicitly authorized for SAML SSO. The developer must go to GitHub Settings > SSH and GPG keys and authorize the key for the SAML SSO organization.</div>
+</div>
+
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day8-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 8;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1: GitHub Enterprise Overview & Deployment Models — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 1: GitHub Enterprise Overview & Deploy...</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day1-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 1: Support GitHub Enterprise</div>
+    <h1>GitHub Enterprise Overview & Deployment Models</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 1 · Session 1 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>What is GitHub Enterprise?</h2>
+      <p>GitHub Enterprise is GitHub's product tier designed for organizations that need advanced security, compliance, and administrative controls. It comes in two primary deployment models: <strong>GitHub Enterprise Cloud (GHEC)</strong> and <strong>GitHub Enterprise Server (GHES)</strong>.</p>
+<div class="def-box"><div class="def-term">GitHub Enterprise Cloud (GHEC)</div>GitHub's SaaS enterprise offering hosted on github.com. Organizations get advanced security features, SAML SSO, audit log streaming, and enterprise-wide policy management — all without managing infrastructure.</div>
+<div class="def-box"><div class="def-term">GitHub Enterprise Server (GHES)</div>A self-hosted deployment of GitHub that runs on your own infrastructure (on-premises or private cloud). You manage upgrades, backups, and network configuration.</div>
+<p>A third option, <strong>GitHub AE</strong> (GitHub.com hosted in a dedicated Azure environment), exists but is less commonly tested. The GH-100 exam focuses primarily on GHEC and GHES.</p>
+    </section>
+    <section class="section" id="sec2">
+      <h2>GHEC vs GHES: Key Differences</h2>
+      <p>Understanding the tradeoffs between GHEC and GHES is essential for the exam.</p>
+<div class="highlight"><strong>GHEC</strong>: GitHub manages infrastructure, updates happen automatically, connects to github.com, requires internet access, scales instantly. Best for most organizations that don't have strict data residency requirements.</div>
+<div class="highlight"><strong>GHES</strong>: You manage infrastructure and upgrades, can be air-gapped, data stays in your environment, supports GitHub Connect for optional cloud features. Best for regulated industries or orgs with strict network policies.</div>
+<div class="exam-tip">The exam frequently asks: "Which deployment model supports air-gapped environments?" The answer is always GHES. GHEC requires internet connectivity by definition.</div>
+<p>With <strong>GitHub Connect</strong>, GHES installations can optionally connect to GitHub.com for features like GitHub Actions workflow runs using cloud runners, license sync, and Dependabot updates from the public advisory database.</p>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Enterprise Account Structure</h2>
+      <p>An <strong>enterprise account</strong> is the top-level entity in GitHub Enterprise. It contains one or more organizations, and applies policies across all of them.</p>
+<div class="def-box"><div class="def-term">Enterprise Account</div>The top-level administrative unit. Contains organizations, sets enterprise-wide policies, manages billing (on GHEC), and controls what organization admins can configure.</div>
+<div class="def-box"><div class="def-term">Organization</div>A shared account for collaboration. Contains repositories, teams, and members. Organizations belong to an enterprise account.</div>
+<div class="def-box"><div class="def-term">Enterprise Owner</div>Has full administrative access to the enterprise — can manage organizations, billing, policies, and security settings.</div>
+<p>The hierarchy is: <code>Enterprise → Organizations → Teams → Repositories</code>. Policies set at the enterprise level override organization-level settings.</p>
+<div class="exam-tip">Enterprise owners can restrict what organization admins are allowed to change. For example, an enterprise owner can prevent org admins from making repos public, or from changing the base permissions.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>Licensing and Seats</h2>
+      <p>GitHub Enterprise licensing is <strong>per-seat</strong>. Each user who is a member of at least one organization in the enterprise consumes one license seat, regardless of how many organizations they belong to.</p>
+<div class="def-box"><div class="def-term">User License</div>A consumed seat. Each unique user across all orgs in the enterprise counts once. Outside collaborators and pending invitations may also consume seats depending on configuration.</div>
+<p><strong>License sync</strong> (via GitHub Connect for GHES) allows GHES to automatically report license usage to GitHub.com, preventing overuse.</p>
+<div class="warning-box">Outside collaborators with access to private repositories consume a license seat in GHEC. However, outside collaborators with access only to public repositories do NOT consume a seat.</div>
+<p>Dormant users — those who have not signed into GitHub in 90+ days — still consume license seats unless removed.</p>
+<div class="exam-tip">Know that enterprise owners can audit license usage via the enterprise admin panel under "License" and can download a CSV of all licensed users.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>Choosing the Right Deployment</h2>
+      <p>For the exam, you need to match business requirements to the correct deployment model:</p>
+<ul>
+<li><strong>Need air-gapped/no-internet?</strong> → GHES</li>
+<li><strong>Need data residency in your datacenter?</strong> → GHES</li>
+<li><strong>Need GDPR/compliance with data in specific country?</strong> → GHES or GHEC with data residency options</li>
+<li><strong>Want GitHub to manage infrastructure?</strong> → GHEC</li>
+<li><strong>Need fastest feature access?</strong> → GHEC (features land there first)</li>
+<li><strong>Want enterprise policies across multiple orgs?</strong> → Both support this</li>
+</ul>
+<div class="highlight">GHEC now offers <strong>data residency</strong> options (Enterprise Managed Users with specific regions), but the default GHEC stores data on GitHub's US infrastructure.</div>
+<div class="exam-tip">When a question describes an organization in a regulated industry (banking, healthcare, government) with strict data sovereignty requirements, GHES is usually the answer. When a question describes a company that "doesn't want to manage servers," GHEC is the answer.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="index.html" class="nav-btn" style="text-decoration:none">← Home</a>
+    <a href="topic-day1-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day2.html" class="nav-btn" style="text-decoration:none">Day 2 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `A company requires all source code to remain within their private datacenter with no internet connectivity. Which GitHub Enterprise deployment should they choose?`, options: ["GitHub Enterprise Cloud", "GitHub Enterprise Server", "GitHub AE", "GitHub Team"], answer: 1, explanation: `GHES is the only deployment option that supports fully air-gapped environments with no internet connectivity.` },
+    { question: `In a GitHub Enterprise account, an enterprise owner wants to prevent all organization admins from making repositories public. Where do they configure this?`, options: ["In each organization's settings", "In the enterprise account policies", "In each repository's settings", "In the GitHub support portal"], answer: 1, explanation: `Enterprise-level policies are configured in the enterprise account settings and override organization-level settings.` },
+    { question: `A user is a member of 3 organizations within the same GitHub Enterprise account. How many license seats do they consume?`, options: ["3", "2", "1", "0"], answer: 2, explanation: `Each unique user consumes exactly 1 license seat regardless of how many organizations they belong to within the enterprise.` },
+    { question: `Which feature allows a GHES installation to sync license usage data with GitHub.com?`, options: ["SAML SSO", "GitHub Connect", "SCIM provisioning", "Audit log streaming"], answer: 1, explanation: `GitHub Connect is the bridge between GHES and GitHub.com, enabling features including license sync, Dependabot updates, and Actions integration.` },
+    { question: `Which statement about outside collaborators and license seats in GHEC is correct?`, options: ["All outside collaborators consume a seat", "Outside collaborators never consume seats", "Outside collaborators with access to private repos consume a seat", "Outside collaborators with access to public repos consume a seat"], answer: 2, explanation: `In GHEC, outside collaborators consume a license seat only when they have access to private repositories.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_1', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_1')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4 Slides: Support Bundles & Troubleshooting — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 4 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">Support Bundles & Troubleshooting</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day4.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 4: Support Bundles & Troubleshooting</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-amber", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 4 · Domain 1</div><h1 class="slide-heading" style="color:var(--accent)">Support Bundles & Troubleshooting</h1><p style="color:var(--text2);max-width:400px">Diagnostics, logs, and working with GitHub Support</p></div>`, narration: `Support Bundles & Troubleshooting. Diagnostics, logs, and working with GitHub Support` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">What is a Support Bundle?</h2><ul class="slide-body slide-list"><li>Compressed .tar.gz archive of GHES diagnostics</li><li>Contains: logs, config (sanitized), metrics</li><li>Does NOT contain: repos, user data, credentials</li><li>Safe to share with GitHub Support</li><li>Two ways to generate: Management Console or SSH</li></ul>`, narration: `What is a Support Bundle?. Compressed .tar.gz archive of GHES diagnostics. Contains: logs, config (sanitized), metrics. Does NOT contain: repos, user data, credentials. Safe to share with GitHub Support. Two ways to generate: Management Console or SSH` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Bundle Types</h2><ul class="slide-body slide-list"><li>Standard bundle: past 2 days of logs</li><li>Extended bundle: past 8 days (use -e flag)</li><li>Standard for recent/current issues</li><li>Extended for intermittent or older issues</li><li>Both generated via ghe-support-bundle command</li></ul>`, narration: `Bundle Types. Standard bundle: past 2 days of logs. Extended bundle: past 8 days (use -e flag). Standard for recent/current issues. Extended for intermittent or older issues. Both generated via ghe-support-bundle command` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Bundle Generation</h2><p class="slide-body">SSH: ghe-support-bundle -o /tmp/bundle.tar.gz
+Extended: ghe-support-bundle -e -o /tmp/bundle.tar.gz
+Management Console: Support → Generate Bundle</p></div></div>`, narration: `Bundle Generation. SSH: ghe-support-bundle -o /tmp/bundle.tar.gz
+Extended: ghe-support-bundle -e -o /tmp/bundle.tar.gz
+Management Console: Support → Generate Bundle` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Troubleshooting: Step 1 — Gather Info</h2><ul class="slide-body slide-list"><li>What exactly is failing? Error messages?</li><li>Which users are affected? All or specific?</li><li>When did it start? After any changes?</li><li>Is it consistent or intermittent?</li><li>Can you reproduce it?</li></ul>`, narration: `Troubleshooting: Step 1 — Gather Info. What exactly is failing? Error messages?. Which users are affected? All or specific?. When did it start? After any changes?. Is it consistent or intermittent?. Can you reproduce it?` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Troubleshooting: Step 2 — System Health</h2><ul class="slide-body slide-list"><li>Check Management Console dashboard</li><li>Run ghe-diagnostics for health check</li><li>Verify all services are running</li><li>Check disk, CPU, memory utilization</li><li>Look for recently failed jobs or alerts</li></ul>`, narration: `Troubleshooting: Step 2 — System Health. Check Management Console dashboard. Run ghe-diagnostics for health check. Verify all services are running. Check disk, CPU, memory utilization. Look for recently failed jobs or alerts` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Key Log Locations</h2><ul class="slide-body slide-list"><li>Application logs: /var/log/github/</li><li>Production app errors: production.log</li><li>Git operations: gitaly.log</li><li>Authentication: auth.log</li><li>System: /var/log/syslog</li></ul>`, narration: `Key Log Locations. Application logs: /var/log/github/. Production app errors: production.log. Git operations: gitaly.log. Authentication: auth.log. System: /var/log/syslog` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Most Common Issue Categories</h2><p class="slide-body">Auth failures → SAML/LDAP config. Git failures → Gitaly/storage. Slow performance → resource exhaustion. Actions issues → runner connectivity.</p></div></div>`, narration: `Most Common Issue Categories. Auth failures → SAML/LDAP config. Git failures → Gitaly/storage. Slow performance → resource exhaustion. Actions issues → runner connectivity.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Resource Exhaustion Signs</h2><ul class="slide-body slide-list"><li>Disk full: git operations fail, backup fails</li><li>CPU high: slow page loads, timeouts</li><li>Memory low: services restart unexpectedly</li><li>Elasticsearch index bloat: slow code search</li><li>Monitor proactively — set up alerting</li></ul>`, narration: `Resource Exhaustion Signs. Disk full: git operations fail, backup fails. CPU high: slow page loads, timeouts. Memory low: services restart unexpectedly. Elasticsearch index bloat: slow code search. Monitor proactively — set up alerting` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">ghe-diagnostics</h2><ul class="slide-body slide-list"><li>Runs a series of health checks</li><li>Tests: database connectivity, service status</li><li>Checks: disk space, memory, network</li><li>Outputs pass/fail for each check</li><li>First thing to run when investigating an issue</li></ul>`, narration: `ghe-diagnostics. Runs a series of health checks. Tests: database connectivity, service status. Checks: disk space, memory, network. Outputs pass/fail for each check. First thing to run when investigating an issue` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Authentication Troubleshooting</h2><ul class="slide-body slide-list"><li>Test SAML/LDAP in Management Console first</li><li>Enable test mode before enforcing</li><li>Check IdP-side logs for assertion failures</li><li>Verify certificate/metadata is current</li><li>Keep local fallback auth available during testing</li></ul>`, narration: `Authentication Troubleshooting. Test SAML/LDAP in Management Console first. Enable test mode before enforcing. Check IdP-side logs for assertion failures. Verify certificate/metadata is current. Keep local fallback auth available during testing` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GitHub Support Tiers</h2><ul class="slide-body slide-list"><li>GitHub Support: standard, included with Enterprise</li><li>Premium Support: faster SLAs, dedicated portal</li><li>Premium Plus: highest tier, named engineers</li><li>Engineering Direct: direct GitHub engineer access</li></ul>`, narration: `GitHub Support Tiers. GitHub Support: standard, included with Enterprise. Premium Support: faster SLAs, dedicated portal. Premium Plus: highest tier, named engineers. Engineering Direct: direct GitHub engineer access` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Perfect Support Ticket</h2><ul class="slide-body slide-list"><li>Attach support bundle</li><li>Describe problem in detail</li><li>Include steps to reproduce</li><li>Note when issue started</li><li>List any recent system changes</li></ul>`, narration: `Perfect Support Ticket. Attach support bundle. Describe problem in detail. Include steps to reproduce. Note when issue started. List any recent system changes` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Filing Tickets</h2><p class="slide-body">Enterprise owners can file tickets directly from enterprise settings UI — faster than the support portal and auto-attaches some diagnostics.</p></div></div>`, narration: `Filing Tickets. Enterprise owners can file tickets directly from enterprise settings UI — faster than the support portal and auto-attaches some diagnostics.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">GHEC Diagnostics (No SSH)</h2><ul class="slide-body slide-list"><li>No admin SSH access on GHEC</li><li>Use GitHub Status page for system incidents</li><li>Enterprise audit log for admin activity issues</li><li>Contact GitHub Support with detailed description</li><li>GitHub Support can access GHEC diagnostics internally</li></ul>`, narration: `GHEC Diagnostics (No SSH). No admin SSH access on GHEC. Use GitHub Status page for system incidents. Enterprise audit log for admin activity issues. Contact GitHub Support with detailed description. GitHub Support can access GHEC diagnostics internally` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Proactive Monitoring</h2><ul class="slide-body slide-list"><li>Configure external monitoring (Nagios, Datadog)</li><li>GHES exposes metrics via collectd/StatsD</li><li>Alert on disk >80%, memory >90%</li><li>Monitor replication lag for HA setups</li><li>Set up backup job success/failure alerting</li></ul>`, narration: `Proactive Monitoring. Configure external monitoring (Nagios, Datadog). GHES exposes metrics via collectd/StatsD. Alert on disk >80%, memory >90%. Monitor replication lag for HA setups. Set up backup job success/failure alerting` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Incident Response Process</h2><ul class="slide-body slide-list"><li>Identify scope and severity</li><li>Enable maintenance mode if needed</li><li>Gather diagnostics (ghe-diagnostics, logs)</li><li>Apply fix or workaround</li><li>Disable maintenance mode</li><li>Document in post-mortem</li></ul>`, narration: `Incident Response Process. Identify scope and severity. Enable maintenance mode if needed. Gather diagnostics (ghe-diagnostics, logs). Apply fix or workaround. Disable maintenance mode. Document in post-mortem` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Domain 1 Review: Key Commands</h2><ul class="slide-body slide-list"><li>ghe-support-bundle: generate support bundle</li><li>ghe-diagnostics: run health checks</li><li>ghe-maintenance: toggle maintenance mode</li><li>ghe-repl-status: check HA replication</li><li>ghe-backup / ghe-restore: backup operations</li></ul>`, narration: `Domain 1 Review: Key Commands. ghe-support-bundle: generate support bundle. ghe-diagnostics: run health checks. ghe-maintenance: toggle maintenance mode. ghe-repl-status: check HA replication. ghe-backup / ghe-restore: backup operations` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 4 Key Points</h2><ul class="slide-body slide-list"><li>Standard bundle = 2 days, Extended = 8 days</li><li>Bundles: no user content, safe to share</li><li>Troubleshoot: gather → health check → logs → resources</li><li>ghe-diagnostics is your first diagnostic tool</li><li>Support tickets from enterprise UI are fastest</li></ul>`, narration: `Summary: Day 4 Key Points. Standard bundle = 2 days, Extended = 8 days. Bundles: no user content, safe to share. Troubleshoot: gather → health check → logs → resources. ghe-diagnostics is your first diagnostic tool. Support tickets from enterprise UI are fastest` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Week 1 Complete! 🎉</h1><p class="slide-body" style="max-width:400px;text-align:center">Domain 1 covered. Next week: Domain 2 — Identity & Authentication (SAML SSO, SCIM, EMUs). High-value exam territory.</p><a href="../days/topic-day5.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Week 1 Complete! 🎉. Domain 1 covered. Next week: Domain 2 — Identity & Authentication (SAML SSO, SCIM, EMUs). High-value exam territory.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

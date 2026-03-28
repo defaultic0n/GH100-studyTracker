@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 16: Audit Logs, Compliance & Repository Security — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 16: Audit Logs, Compliance & Repository Security</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 4</div>
+  <h1>Audit Logs, Compliance & Repository Security</h1>
+  <p class="hero-meta">Day 16 · Week Week 4 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s16-1">1. Audit Log Overview</a>
+<a href="#s16-2">2. Audit Log Event Categories</a>
+<a href="#s16-3">3. Git Events in Audit Logs</a>
+<a href="#s16-4">4. Repository Security Best Practices</a>
+<a href="#s16-5">5. Compliance Features</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s16-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">Audit Log Overview</div></div><div class="section-body"><p class="section-text">The GitHub audit log records actions taken within an organization or enterprise. It captures: who performed the action, what action was taken, which resource was affected, and when it happened. Retention: org audit logs retain 180 days in the UI; enterprise audit logs also 180 days. For longer retention, use audit log streaming to an external SIEM. The audit log is accessible via UI, REST API, and GraphQL API.</p><div class="defs"><div class="def"><div class="def-term">Audit Log</div><div class="def-desc">A chronological record of security-relevant actions in an org or enterprise</div></div><div class="def"><div class="def-term">Actor</div><div class="def-desc">The user or GitHub App that performed the audited action</div></div><div class="def"><div class="def-term">Streaming</div><div class="def-desc">Real-time forwarding of audit events to an external SIEM or storage system</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Retention = 180 days for both org and enterprise audit logs in the UI. If longer retention is needed: audit log streaming to Splunk, Azure Event Hubs, Amazon S3, Google Cloud Storage, or Datadog. Streaming is configured at enterprise level.</div></div></div></div><div class="section" id="s16-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">Audit Log Event Categories</div></div><div class="section-body"><p class="section-text">Audit log events are categorized by action type. Key categories: repo (repository events), org (org membership/settings), team (team changes), protected_branch (branch protection changes), billing (billing changes), hook (webhook events), integration (GitHub App events), secret_scanning (alert actions), code_scanning, and dependabot. Event names follow the pattern category.action, e.g., repo.create, org.add_member, team.add_repository.</p><div class="defs"><div class="def"><div class="def-term">Event Category</div><div class="def-desc">The resource type affected by an audit event (repo, org, team, etc.)</div></div><div class="def"><div class="def-term">Event Action</div><div class="def-desc">The specific action within a category (create, delete, update, access, etc.)</div></div><div class="def"><div class="def-term">Audit Log API</div><div class="def-desc">REST/GraphQL endpoint for programmatic access to audit log data</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Event format: category.action — e.g., repo.create, org.add_member, secret_scanning.disable. You can filter audit logs by category, actor, time range, and action. The API allows automated audit log analysis.</div></div></div></div><div class="section" id="s16-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Git Events in Audit Logs</div></div><div class="section-body"><p class="section-text">By default, audit logs capture management actions but NOT individual git operations (push, pull, clone). Git events (push, clone, fetch) can optionally be enabled, but they generate significant volume and require audit log streaming to handle the data. Git event logging is available in GHEC enterprise audit logs and in GHES. Enabling git events is recommended for high-compliance environments that need to track data access.</p><div class="defs"><div class="def"><div class="def-term">Git Events</div><div class="def-desc">Individual git operations (push, pull, clone, fetch) tracked in the audit log — disabled by default due to volume</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Git events are NOT captured by default in audit logs — only management actions are. To capture git operations, enable git events in the enterprise audit log settings. Warning: this generates VERY high volume — have streaming configured first.</div></div></div></div><div class="section" id="s16-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Repository Security Best Practices</div></div><div class="section-body"><p class="section-text">Repository security settings in GitHub include: enabling Dependabot, enabling secret scanning, enabling code scanning, configuring branch protection, defining a security policy (SECURITY.md), enabling private vulnerability reporting, and applying the principle of least privilege to collaborator access. The Security tab in a repository provides a unified view of all security features and their status. The Security Overview at org/enterprise level shows the security posture across all repos.</p><div class="defs"><div class="def"><div class="def-term">Security Overview</div><div class="def-desc">Org/enterprise dashboard showing security alerts and feature enablement status across all repos</div></div><div class="def"><div class="def-term">Security Policy</div><div class="def-desc">SECURITY.md file defining how to report vulnerabilities — displays in repo Security tab</div></div><div class="def"><div class="def-term">Least Privilege</div><div class="def-desc">Access principle: grant the minimum permissions needed — no more</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">The Security Overview (org/enterprise level) lets admins see: which repos have features enabled, which have open alerts by type and severity, and filter by team/topic. This is how enterprise security teams manage at scale.</div></div></div></div><div class="section" id="s16-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Compliance Features</div></div><div class="section-body"><p class="section-text">GitHub provides several compliance-oriented features: SOC 2 Type II and ISO 27001 certifications for GHEC. HIPAA BAA available for enterprise customers. Audit log API for evidence collection. Required two-person reviews via branch protection and CODEOWNERS. Signed commits (GPG/SSH) for non-repudiation. Deployment environments with required reviewers for change management. GHES provides data residency control. EMUs provide complete account lifecycle management for compliance.</p><div class="defs"><div class="def"><div class="def-term">SOC 2</div><div class="def-desc">Security compliance standard auditing controls around security, availability, and confidentiality</div></div><div class="def"><div class="def-term">Non-repudiation</div><div class="def-desc">Cryptographic proof that a specific person made a commit via signed commits</div></div><div class="def"><div class="def-term">BAA</div><div class="def-desc">Business Associate Agreement — required for HIPAA-regulated data storage with a cloud provider</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">For compliance scenarios: required reviewers on deployment environments = change management / separation of duties. Signed commits = non-repudiation. Audit log streaming = long-term evidence retention. EMUs = complete identity lifecycle control.</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. By default, which type of action is NOT captured in GitHub audit logs?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp16-0')"><span class="option-letter">A.</span> Adding a member to an organization</div><div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp16-0')"><span class="option-letter">B.</span> Changing branch protection rules</div><div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp16-0')"><span class="option-letter">C.</span> Git push and clone operations</div><div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp16-0')"><span class="option-letter">D.</span> Creating a new repository</div></div><div class="explanation" id="exp16-0">💡 Git operations (push, clone, fetch) are NOT captured by default in audit logs — only management actions are. Git event logging must be explicitly enabled and generates very high volume.</div></div><div class="question-card"><div class="question-text">Q2. An enterprise needs audit logs retained for 2 years. What is the correct approach?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,1,'exp16-1')"><span class="option-letter">A.</span> GitHub stores audit logs forever — no action needed</div><div class="option" data-q="1" onclick="answerQuestion(1,1,1,'exp16-1')"><span class="option-letter">B.</span> Configure audit log streaming to an external SIEM</div><div class="option" data-q="1" onclick="answerQuestion(1,2,1,'exp16-1')"><span class="option-letter">C.</span> Download the audit log CSV weekly and store externally</div><div class="option" data-q="1" onclick="answerQuestion(1,3,1,'exp16-1')"><span class="option-letter">D.</span> Upgrade to GitHub Enterprise Server for extended retention</div></div><div class="explanation" id="exp16-1">💡 GitHub retains audit logs for only 180 days. For longer retention, configure audit log streaming to destinations like Splunk, Amazon S3, Azure Event Hubs, Google Cloud Storage, or Datadog.</div></div><div class="question-card"><div class="question-text">Q3. Which GitHub feature provides cryptographic proof (non-repudiation) that a specific user made a commit?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,1,'exp16-2')"><span class="option-letter">A.</span> Two-factor authentication</div><div class="option" data-q="2" onclick="answerQuestion(2,1,1,'exp16-2')"><span class="option-letter">B.</span> Signed commits (GPG/SSH)</div><div class="option" data-q="2" onclick="answerQuestion(2,2,1,'exp16-2')"><span class="option-letter">C.</span> Audit log</div><div class="option" data-q="2" onclick="answerQuestion(2,3,1,'exp16-2')"><span class="option-letter">D.</span> SAML SSO</div></div><div class="explanation" id="exp16-2">💡 Signed commits using GPG or SSH keys provide non-repudiation — cryptographic proof tied to a specific identity. The audit log records actions but doesn't cryptographically sign them.</div></div><div class="question-card"><div class="question-text">Q4. A company needs to ensure production deployments always have two-person review. Which GitHub feature implements this?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,1,'exp16-3')"><span class="option-letter">A.</span> Branch protection with required reviewers</div><div class="option" data-q="3" onclick="answerQuestion(3,1,1,'exp16-3')"><span class="option-letter">B.</span> Deployment environment with required reviewers</div><div class="option" data-q="3" onclick="answerQuestion(3,2,1,'exp16-3')"><span class="option-letter">C.</span> CODEOWNERS with minimum 2 reviewers</div><div class="option" data-q="3" onclick="answerQuestion(3,3,1,'exp16-3')"><span class="option-letter">D.</span> Both B and C together</div></div><div class="explanation" id="exp16-3">💡 Deployment environments with required reviewers is the correct control for enforcing two-person review on deployments specifically. Branch protection handles code review; environments handle deployment approval.</div></div><div class="question-card"><div class="question-text">Q5. The Security Overview dashboard is available at which levels?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,1,'exp16-4')"><span class="option-letter">A.</span> Repository level only</div><div class="option" data-q="4" onclick="answerQuestion(4,1,1,'exp16-4')"><span class="option-letter">B.</span> Organization and enterprise levels</div><div class="option" data-q="4" onclick="answerQuestion(4,2,1,'exp16-4')"><span class="option-letter">C.</span> Enterprise level only</div><div class="option" data-q="4" onclick="answerQuestion(4,3,1,'exp16-4')"><span class="option-letter">D.</span> Available at all levels including repository</div></div><div class="explanation" id="exp16-4">💡 Security Overview is available at organization and enterprise levels, providing a cross-repository view of security alerts and feature enablement. Individual repos have their own Security tab, not called Security Overview.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day16-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 16;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

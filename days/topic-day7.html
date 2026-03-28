@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 7: Team Synchronization & IdP Groups — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 7: Team Synchronization & IdP Groups</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day7-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 2: Manage User Identities and Authentication</div>
+    <h1>Team Synchronization & IdP Groups</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 2 · Session 7 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>What is Team Synchronization?</h2>
+      <p>Team synchronization (Team Sync) extends SCIM and SAML to automatically manage <em>team membership</em> in GitHub organizations based on IdP groups. Instead of manually adding users to GitHub teams, team membership mirrors IdP group assignments.</p>
+<div class="def-box"><div class="def-term">Team Synchronization</div>A GitHub feature that connects GitHub organization teams to Identity Provider groups. Changes to group membership in the IdP are automatically reflected in the corresponding GitHub team.</div>
+<p>Team sync is available for organizations using SAML SSO with supported IdPs (primarily Okta and Azure AD/Entra ID).</p>
+<div class="highlight">Without team sync, admins must manage GitHub team membership separately from IdP group management — two places to update when someone changes role. Team sync collapses this to one.</div>
+    </section>
+    <section class="section" id="sec2">
+      <h2>How Team Sync Works</h2>
+      <p>Team sync creates a bidirectional link between an IdP group and a GitHub team. When users are added to or removed from the IdP group, GitHub team membership updates automatically.</p>
+<p><strong>Synchronization trigger</strong>: Team sync updates happen when:</p>
+<ul>
+<li>A member authenticates via SAML SSO (triggers a sync check)</li>
+<li>You manually trigger a sync from the team settings</li>
+<li>SCIM provisioning events occur</li>
+</ul>
+<div class="def-box"><div class="def-term">IdP Group</div>A group defined in your Identity Provider (e.g., an Okta group or Azure AD security group). These are linked to GitHub teams via team synchronization.</div>
+<div class="warning-box">When team sync is enabled for a team, you CANNOT manually add or remove members via the GitHub UI or API. Team membership is exclusively managed by the IdP group. This is a common source of confusion.</div>
+<div class="exam-tip">If a user is in an IdP group linked to a GitHub team but hasn't authenticated via SAML yet, they will NOT appear in the team. They must authenticate first to trigger provisioning.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Configuring Team Sync</h2>
+      <p>Enabling team synchronization requires:</p>
+<p><strong>Prerequisites</strong>:</p>
+<ul>
+<li>SAML SSO enabled and enforced for the organization</li>
+<li>SCIM configured (recommended — team sync can work without SCIM but deprovisioning is incomplete)</li>
+<li>Supported IdP: Okta, Azure AD, or compatible SCIM 2.0 provider</li>
+</ul>
+<p><strong>Steps to link a team to an IdP group</strong>:</p>
+<ol>
+<li>Go to the GitHub team settings</li>
+<li>Click "Identity Provider Groups"</li>
+<li>Search for and select the IdP group to link</li>
+<li>Confirm — team membership now mirrors the IdP group</li>
+</ol>
+<div class="highlight">A single GitHub team can be linked to multiple IdP groups, and members are the union of all linked groups. You can link up to 5 IdP groups per team.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>Team Sync Behavior & Limitations</h2>
+      <p>Understanding the behavior and edge cases of team sync is important for the exam:</p>
+<div class="highlight"><strong>Read-only membership</strong>: Once a team is synced with an IdP group, GitHub team membership cannot be manually modified — it's controlled entirely by the IdP.</div>
+<div class="highlight"><strong>Nested teams</strong>: Team sync respects GitHub's nested team hierarchy. If a parent team has sync enabled, child teams are not automatically synced — each team must be configured independently.</div>
+<div class="highlight"><strong>Organization membership</strong>: Team sync does NOT manage organization membership directly. Users added to a synced team must already be members of the organization (via SCIM or manual invitation). Team sync manages team membership, not org membership.</div>
+<div class="warning-box">If a user is removed from all synced IdP groups but still has direct org membership, they remain an org member — just not in any synced team. SCIM handles org-level deprovisioning; team sync handles team-level membership.</div>
+<div class="exam-tip">Know the scope: SCIM manages org membership. Team sync manages team membership. They work together but operate at different levels.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>Managing External Identities</h2>
+      <p>Organization owners can view and manage the mapping between GitHub accounts and IdP identities from the organization's "Security" settings page.</p>
+<div class="def-box"><div class="def-term">External Identities Page</div>Found in Organization Settings → Security → SAML SSO. Shows all organization members, their linked IdP identity, and their SCIM external ID. Owners can remove linked identities, which forces re-authentication.</div>
+<p>Actions available on the external identities page:</p>
+<ul>
+<li>View which GitHub accounts are linked to which IdP identities</li>
+<li>Remove a user's linked identity (forces re-auth via SAML)</li>
+<li>See the SCIM external ID for each user</li>
+<li>Identify members who have NOT yet linked their GitHub account to the IdP</li>
+</ul>
+<div class="exam-tip">The external identities page is crucial for troubleshooting SSO issues. If a user can't access org resources after SAML enforcement, check if they have a linked identity here.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day6.html" class="nav-btn" style="text-decoration:none">← Day 6</a>
+    <a href="topic-day7-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day8.html" class="nav-btn" style="text-decoration:none">Day 8 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `When team synchronization is enabled for a GitHub team, how can team membership be modified?`, options: ["Only by org owners via the GitHub UI", "Only through the IdP group — GitHub UI and API cannot modify membership", "By either org owners or the IdP group", "Only through the GitHub API"], answer: 1, explanation: `When team sync is enabled, team membership is exclusively controlled by the IdP group. The GitHub UI and API cannot manually add or remove members from synced teams.` },
+    { question: `A user is a member of an IdP group that is linked to a GitHub team. They cannot see the team in GitHub. What is the most likely cause?`, options: ["They need to be invited to the organization first", "They have not yet authenticated via SAML SSO", "The team is private and they need special permissions", "Team sync has a 24-hour delay"], answer: 1, explanation: `Team sync requires users to authenticate via SAML SSO to trigger the sync. Until they authenticate, they won't appear in the linked GitHub team.` },
+    { question: `What is the maximum number of IdP groups that can be linked to a single GitHub team?`, options: ["1", "3", "5", "10"], answer: 2, explanation: `A single GitHub team can be linked to up to 5 IdP groups. Members of all linked groups are included in the team.` },
+    { question: `Team sync removes a user from all linked IdP groups. What happens to their organization membership?`, options: ["They are immediately removed from the organization", "They remain an organization member but are removed from the synced team", "They are converted to outside collaborators", "Nothing changes — sync doesn't affect access"], answer: 1, explanation: `Team sync manages team membership, not org membership. Being removed from a team does not remove org membership — SCIM handles org-level deprovisioning.` },
+    { question: `Where can an org owner view which GitHub accounts are linked to IdP identities and manage those links?`, options: ["Enterprise account settings → Members", "Organization Settings → Security → SAML SSO (External Identities)", "Repository Settings → Collaborators", "Organization Settings → Teams"], answer: 1, explanation: `The External Identities page under Organization Settings → Security → SAML SSO shows all member-to-IdP identity mappings and allows owners to manage them.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_7', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_7')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

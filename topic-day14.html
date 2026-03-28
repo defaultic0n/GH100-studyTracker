@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 14: Code Scanning with CodeQL & Third-Party Tools — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 14: Code Scanning with CodeQL & Third-Party Tools</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 4</div>
+  <h1>Code Scanning with CodeQL & Third-Party Tools</h1>
+  <p class="hero-meta">Day 14 · Week Week 4 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s14-1">1. What is Code Scanning?</a>
+<a href="#s14-2">2. CodeQL: How It Works</a>
+<a href="#s14-3">3. Setting Up Code Scanning</a>
+<a href="#s14-4">4. Third-Party Tools & SARIF</a>
+<a href="#s14-5">5. Managing Code Scanning Alerts</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s14-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">What is Code Scanning?</div></div><div class="section-body"><p class="section-text">Code scanning is a static application security testing (SAST) feature that analyzes source code for security vulnerabilities and coding errors. It is powered by CodeQL — GitHub's semantic code analysis engine — or by third-party SAST tools that integrate via the SARIF format. Code scanning alerts appear in the Security tab and in pull requests. It is part of GitHub Advanced Security (GHAS) for private repos and is free for public repositories.</p><div class="defs"><div class="def"><div class="def-term">Code Scanning</div><div class="def-desc">Automated analysis of source code to detect security vulnerabilities and bugs</div></div><div class="def"><div class="def-term">CodeQL</div><div class="def-desc">GitHub's semantic analysis engine — treats code as data and queries it for vulnerability patterns</div></div><div class="def"><div class="def-term">SARIF</div><div class="def-desc">Static Analysis Results Interchange Format — the standard format for third-party tool results to integrate with GitHub code scanning</div></div><div class="def"><div class="def-term">SAST</div><div class="def-desc">Static Application Security Testing — analysis performed without executing the code</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Code scanning runs on push and pull requests by default when configured. Results in PRs appear as annotations, blocking merge if required by branch protection. Always configure code scanning to run on PRs to catch vulnerabilities before they merge.</div></div></div></div><div class="section" id="s14-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">CodeQL: How It Works</div></div><div class="section-body"><p class="section-text">CodeQL compiles source code and converts it into a relational database. Security queries (written in QL query language) are then run against this database to find patterns that match known vulnerability classes. GitHub maintains hundreds of built-in queries covering OWASP Top 10, CWEs, and language-specific issues. CodeQL supports: C/C++, C#, Go, Java, JavaScript/TypeScript, Kotlin, Python, Ruby, Swift. CodeQL analysis runs as a GitHub Actions workflow.</p><div class="defs"><div class="def"><div class="def-term">CodeQL Database</div><div class="def-desc">The queryable representation of source code that CodeQL builds before running queries</div></div><div class="def"><div class="def-term">QL</div><div class="def-desc">The query language used to write CodeQL queries — based on Datalog/Prolog principles</div></div><div class="def"><div class="def-term">Query Suite</div><div class="def-desc">A collection of CodeQL queries: default (fast, fewer FPs) or extended (comprehensive, more FPs)</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">CodeQL query suites: 'default' suite = faster, fewer false positives, recommended for most. 'extended' suite = more queries, more false positives. For exam: default suite is recommended for CI due to speed and precision.</div></div></div></div><div class="section" id="s14-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Setting Up Code Scanning</div></div><div class="section-body"><p class="section-text">Code scanning can be set up via: (1) Default setup — GitHub automatically configures and runs CodeQL with minimal configuration; (2) Advanced setup — custom .github/workflows/codeql.yml file for full control. Default setup is recommended for most repos. Org/enterprise admins can enable code scanning at scale using bulk enablement. Code scanning results are retained for 90 days by default.</p><div class="defs"><div class="def"><div class="def-term">Default Setup</div><div class="def-desc">Automatic CodeQL configuration managed by GitHub — no workflow file required</div></div><div class="def"><div class="def-term">Advanced Setup</div><div class="def-desc">Custom CodeQL workflow file in .github/workflows giving full control over analysis</div></div><div class="def"><div class="def-term">Bulk Enablement</div><div class="def-desc">Org/enterprise admin feature to enable code scanning across many repos at once</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Code scanning results are retained for 90 days. This is also the window for dismissing old alerts. Alerts dismissed as 'False positive' or 'Won't fix' remain visible but are clearly marked — they do not disappear.</div></div></div></div><div class="section" id="s14-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Third-Party Tools & SARIF</div></div><div class="section-body"><p class="section-text">Any SAST tool that outputs SARIF 2.1 format can integrate with GitHub code scanning. Supported method: upload SARIF results using the upload-sarif action or API. Popular third-party tools: Snyk, SonarQube, Checkmarx, Veracode, ESLint (with SARIF output), and more. Third-party results appear alongside CodeQL results in the Security tab and in PR annotations. Multiple tools can run simultaneously.</p><div class="defs"><div class="def"><div class="def-term">upload-sarif</div><div class="def-desc">GitHub Action that uploads SARIF results from third-party tools to code scanning</div></div><div class="def"><div class="def-term">SARIF 2.1</div><div class="def-desc">The minimum required SARIF version for GitHub code scanning integration</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">SARIF format allows ANY static analysis tool to integrate with GitHub code scanning. The upload is done via the github/codeql-action/upload-sarif action in a workflow step. Results from multiple tools are aggregated in the Security tab.</div></div></div></div><div class="section" id="s14-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Managing Code Scanning Alerts</div></div><div class="section-body"><p class="section-text">Code scanning alerts have severity ratings: critical, high, medium, low, note, error, warning. Alert states: open, dismissed, or fixed. Dismissal reasons: false positive, won't fix, used in tests. Branch protection can be configured to block PRs that introduce code scanning alerts above a severity threshold. Org admins can view alerts across all repos in the Security Overview dashboard.</p><div class="defs"><div class="def"><div class="def-term">Severity</div><div class="def-desc">Risk rating of a code scanning alert: critical, high, medium, low</div></div><div class="def"><div class="def-term">Dismissed</div><div class="def-desc">An alert manually closed without fixing the code — requires a reason</div></div><div class="def"><div class="def-term">Fixed</div><div class="def-desc">An alert automatically closed because the vulnerable code was removed or modified</div></div><div class="def"><div class="def-term">Security Overview</div><div class="def-desc">Enterprise/org dashboard showing security alerts across all repositories</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Code scanning can block PRs via branch protection: set 'Require code scanning results' and choose the minimum severity threshold. This is a BRANCH PROTECTION setting, not a repository security setting — it's configured in branch rules.</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. What file format must third-party SAST tools output to integrate with GitHub code scanning?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp14-0')"><span class="option-letter">A.</span> JSON</div><div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp14-0')"><span class="option-letter">B.</span> XML</div><div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp14-0')"><span class="option-letter">C.</span> SARIF</div><div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp14-0')"><span class="option-letter">D.</span> JUNIT</div></div><div class="explanation" id="exp14-0">💡 GitHub code scanning requires SARIF (Static Analysis Results Interchange Format) version 2.1 for third-party tool integration. Results are uploaded using the upload-sarif action.</div></div><div class="question-card"><div class="question-text">Q2. CodeQL's 'default' query suite vs 'extended' suite — which is recommended for CI pipelines and why?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,1,'exp14-1')"><span class="option-letter">A.</span> Extended — it finds more vulnerabilities</div><div class="option" data-q="1" onclick="answerQuestion(1,1,1,'exp14-1')"><span class="option-letter">B.</span> Default — faster with fewer false positives</div><div class="option" data-q="1" onclick="answerQuestion(1,2,1,'exp14-1')"><span class="option-letter">C.</span> They are identical — just different names</div><div class="option" data-q="1" onclick="answerQuestion(1,3,1,'exp14-1')"><span class="option-letter">D.</span> Neither — CodeQL requires custom queries for CI</div></div><div class="explanation" id="exp14-1">💡 The default suite is recommended for CI because it's faster and has fewer false positives. The extended suite runs more queries and surfaces more potential issues but may slow down CI and create noise.</div></div><div class="question-card"><div class="question-text">Q3. How long are code scanning alerts retained by default?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,2,'exp14-2')"><span class="option-letter">A.</span> 30 days</div><div class="option" data-q="2" onclick="answerQuestion(2,1,2,'exp14-2')"><span class="option-letter">B.</span> 60 days</div><div class="option" data-q="2" onclick="answerQuestion(2,2,2,'exp14-2')"><span class="option-letter">C.</span> 90 days</div><div class="option" data-q="2" onclick="answerQuestion(2,3,2,'exp14-2')"><span class="option-letter">D.</span> 180 days</div></div><div class="explanation" id="exp14-2">💡 Code scanning alert results are retained for 90 days by default. This matches the 90-day window for many other GitHub retention policies (dormant users, deleted repos, etc.).</div></div><div class="question-card"><div class="question-text">Q4. A developer dismisses a code scanning alert as 'False positive'. What happens to the alert?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,1,'exp14-3')"><span class="option-letter">A.</span> It is permanently deleted</div><div class="option" data-q="3" onclick="answerQuestion(3,1,1,'exp14-3')"><span class="option-letter">B.</span> It remains visible but marked as dismissed</div><div class="option" data-q="3" onclick="answerQuestion(3,2,1,'exp14-3')"><span class="option-letter">C.</span> It is moved to a separate review queue</div><div class="option" data-q="3" onclick="answerQuestion(3,3,1,'exp14-3')"><span class="option-letter">D.</span> It automatically reopens after 7 days</div></div><div class="explanation" id="exp14-3">💡 Dismissed alerts remain visible in the Security tab but are clearly marked with the dismissal reason. They do not disappear — this maintains an audit trail of security decisions.</div></div><div class="question-card"><div class="question-text">Q5. Where is the setting to block PRs that introduce code scanning alerts above a severity threshold?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,1,'exp14-4')"><span class="option-letter">A.</span> Repository Settings → Code security and analysis</div><div class="option" data-q="4" onclick="answerQuestion(4,1,1,'exp14-4')"><span class="option-letter">B.</span> Branch protection rules</div><div class="option" data-q="4" onclick="answerQuestion(4,2,1,'exp14-4')"><span class="option-letter">C.</span> Organization security policies</div><div class="option" data-q="4" onclick="answerQuestion(4,3,1,'exp14-4')"><span class="option-letter">D.</span> Actions workflow configuration</div></div><div class="explanation" id="exp14-4">💡 Blocking PRs based on code scanning results is configured in branch protection rules — specifically 'Require code scanning results' with a severity threshold. It is a branch protection feature, not a repository security setting.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day14-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 14;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

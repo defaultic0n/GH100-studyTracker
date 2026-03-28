@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 15: Dependabot: Alerts, Updates & Security Policies — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 15: Dependabot: Alerts, Updates & Security Policies</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 4</div>
+  <h1>Dependabot: Alerts, Updates & Security Policies</h1>
+  <p class="hero-meta">Day 15 · Week Week 4 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s15-1">1. Dependabot Overview — Three Features</a>
+<a href="#s15-2">2. Dependabot Alerts</a>
+<a href="#s15-3">3. Dependabot Security Updates</a>
+<a href="#s15-4">4. Dependabot Version Updates</a>
+<a href="#s15-5">5. Grouped Updates & Org-Wide Enablement</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s15-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">Dependabot Overview — Three Features</div></div><div class="section-body"><p class="section-text">Dependabot is GitHub's automated dependency management tool. It has THREE distinct features that work independently: (1) Dependabot Alerts — notifications about known vulnerabilities in dependencies using the GitHub Advisory Database; (2) Dependabot Security Updates — automated PRs to fix vulnerable dependencies; (3) Dependabot Version Updates — automated PRs to keep dependencies up to date regardless of vulnerabilities. Each feature is enabled separately and serves a different purpose.</p><div class="defs"><div class="def"><div class="def-term">Dependabot Alerts</div><div class="def-desc">Notifications when a repo dependency has a known vulnerability in the GitHub Advisory Database</div></div><div class="def"><div class="def-term">Dependabot Security Updates</div><div class="def-desc">Automated PRs that update vulnerable dependencies to a patched version</div></div><div class="def"><div class="def-term">Dependabot Version Updates</div><div class="def-desc">Automated PRs to keep all dependencies current, vulnerability or not</div></div><div class="def"><div class="def-term">GitHub Advisory Database</div><div class="def-desc">GitHub's curated database of known security vulnerabilities in open-source packages</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Know all THREE Dependabot features and their differences: Alerts (notify), Security Updates (fix vulns automatically), Version Updates (keep current automatically). Alerts is automatic for all public repos. Security and Version Updates require enabling per repo or org.</div></div></div></div><div class="section" id="s15-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">Dependabot Alerts</div></div><div class="section-body"><p class="section-text">Dependabot alerts are automatic for all public repositories on GitHub.com and can be enabled for private repos. When a new vulnerability is added to the GitHub Advisory Database that affects a dependency in your repo's dependency graph, an alert is created. Alert severity levels follow CVSS: critical, high, medium, low. Alerts appear in the Security tab and can be sent as notifications. The dependency graph must be enabled for Dependabot alerts to work.</p><div class="defs"><div class="def"><div class="def-term">Dependency Graph</div><div class="def-desc">GitHub's analysis of a repo's dependencies based on manifest files (package.json, Gemfile, etc.)</div></div><div class="def"><div class="def-term">CVSS</div><div class="def-desc">Common Vulnerability Scoring System — the standard for rating vulnerability severity</div></div><div class="def"><div class="def-term">NVD</div><div class="def-desc">National Vulnerability Database — a source GitHub's advisory database draws from</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Dependabot alerts require the dependency graph to be enabled. For private repos, the dependency graph AND Dependabot alerts must be separately enabled in Settings → Code security. Dependency graph is free for private repos.</div></div></div></div><div class="section" id="s15-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Dependabot Security Updates</div></div><div class="section-body"><p class="section-text">When Dependabot alerts are enabled, security updates can be enabled to automatically open PRs that resolve vulnerable dependencies. Dependabot creates a PR targeting the minimum version bump that resolves the vulnerability. The PR includes: the vulnerability description, severity, and changelog. The PR passes through your normal CI pipeline. You review and merge — Dependabot does not auto-merge unless you configure auto-merge. Compatibility scores show the likelihood the update won't break things.</p><div class="defs"><div class="def"><div class="def-term">Compatibility Score</div><div class="def-desc">Dependabot's estimate (0–100%) that a dependency update won't break the project, based on CI data from other repos</div></div><div class="def"><div class="def-term">Minimum Version Bump</div><div class="def-desc">Dependabot proposes the smallest version change that resolves the vulnerability, not necessarily latest</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Dependabot security update PRs target the MINIMUM version that fixes the vulnerability — not the latest version. This minimizes breaking change risk. Compatibility scores are based on CI pass rates from other repos using the same package.</div></div></div></div><div class="section" id="s15-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Dependabot Version Updates</div></div><div class="section-body"><p class="section-text">Version updates require a .github/dependabot.yml configuration file. This file specifies: package ecosystem, directory, schedule (daily, weekly, monthly), target branch, reviewers, assignees, labels, and PR limits. Multiple ecosystems can be configured (npm, pip, bundler, docker, etc.). Version updates open PRs to upgrade dependencies to the latest version on the configured schedule, independent of any vulnerabilities.</p><div class="defs"><div class="def"><div class="def-term">dependabot.yml</div><div class="def-desc">Configuration file at .github/dependabot.yml that controls version update behavior</div></div><div class="def"><div class="def-term">Package Ecosystem</div><div class="def-desc">The dependency manager being monitored (npm, pip, maven, gradle, docker, etc.)</div></div><div class="def"><div class="def-term">Schedule</div><div class="def-desc">How often Dependabot checks for version updates: daily, weekly, or monthly</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Version updates REQUIRE .github/dependabot.yml. Security updates and alerts do NOT require this file — they work from existing manifest files. The dependabot.yml file configures: ecosystem, directory, schedule, and optional PR customizations.</div></div></div></div><div class="section" id="s15-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Grouped Updates & Org-Wide Enablement</div></div><div class="section-body"><p class="section-text">Grouped version updates consolidate multiple dependency updates into a single PR instead of one PR per dependency. This reduces PR noise significantly. Configured with the groups key in dependabot.yml. Org/enterprise admins can enable Dependabot alerts and security updates for all repositories at once via org/enterprise settings. Auto-dismissed rules let you automatically close low-severity alerts matching specific criteria.</p><div class="defs"><div class="def"><div class="def-term">Grouped Updates</div><div class="def-desc">Dependabot feature that combines multiple version updates into a single PR</div></div><div class="def"><div class="def-term">Auto-dismissed Rules</div><div class="def-desc">Org-level rules that automatically close Dependabot alerts matching criteria like low severity or dev-only dependencies</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Grouped updates reduce PR noise by batching related dependency updates. Configure with groups in dependabot.yml. Auto-dismiss rules are useful for reducing alert fatigue from low-risk dev-only dependencies (like jest, eslint updates).</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. Which Dependabot feature requires a .github/dependabot.yml configuration file?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp15-0')"><span class="option-letter">A.</span> Dependabot Alerts</div><div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp15-0')"><span class="option-letter">B.</span> Dependabot Security Updates</div><div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp15-0')"><span class="option-letter">C.</span> Dependabot Version Updates</div><div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp15-0')"><span class="option-letter">D.</span> All three require it</div></div><div class="explanation" id="exp15-0">💡 Only Dependabot Version Updates require .github/dependabot.yml. Alerts and Security Updates work from the existing dependency manifests (package.json, Gemfile, etc.) without any additional configuration file.</div></div><div class="question-card"><div class="question-text">Q2. Dependabot security update PRs target which version of a dependency?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,2,'exp15-1')"><span class="option-letter">A.</span> The absolute latest version available</div><div class="option" data-q="1" onclick="answerQuestion(1,1,2,'exp15-1')"><span class="option-letter">B.</span> The version used by the majority of other repos</div><div class="option" data-q="1" onclick="answerQuestion(1,2,2,'exp15-1')"><span class="option-letter">C.</span> The minimum version that resolves the vulnerability</div><div class="option" data-q="1" onclick="answerQuestion(1,3,2,'exp15-1')"><span class="option-letter">D.</span> The version pinned in the dependabot.yml file</div></div><div class="explanation" id="exp15-1">💡 Dependabot proposes the minimum version bump that resolves the vulnerability to minimize breaking change risk. Compatibility scores help assess the likelihood the update will pass CI.</div></div><div class="question-card"><div class="question-text">Q3. What must be enabled before Dependabot alerts will work on a private repository?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,1,'exp15-2')"><span class="option-letter">A.</span> GitHub Advanced Security license</div><div class="option" data-q="2" onclick="answerQuestion(2,1,1,'exp15-2')"><span class="option-letter">B.</span> The dependency graph</div><div class="option" data-q="2" onclick="answerQuestion(2,2,1,'exp15-2')"><span class="option-letter">C.</span> Secret scanning</div><div class="option" data-q="2" onclick="answerQuestion(2,3,1,'exp15-2')"><span class="option-letter">D.</span> A .github/dependabot.yml file</div></div><div class="explanation" id="exp15-2">💡 Dependabot alerts require the dependency graph to be enabled. For private repos, both the dependency graph AND Dependabot alerts must be separately enabled in Settings → Code security.</div></div><div class="question-card"><div class="question-text">Q4. An org has 200 repos and wants to enable Dependabot security updates on all of them. What is the most efficient approach?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,2,'exp15-3')"><span class="option-letter">A.</span> Enable it in each repo's settings individually</div><div class="option" data-q="3" onclick="answerQuestion(3,1,2,'exp15-3')"><span class="option-letter">B.</span> Use GitHub Actions to script the enablement</div><div class="option" data-q="3" onclick="answerQuestion(3,2,2,'exp15-3')"><span class="option-letter">C.</span> Enable it at the organization security settings level</div><div class="option" data-q="3" onclick="answerQuestion(3,3,2,'exp15-3')"><span class="option-letter">D.</span> Submit a request to GitHub Support</div></div><div class="explanation" id="exp15-3">💡 Org admins can enable Dependabot alerts and security updates for all repositories at once from organization Settings → Code security and analysis. This is far more efficient than enabling per repo.</div></div><div class="question-card"><div class="question-text">Q5. What does a Dependabot compatibility score represent?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,2,'exp15-4')"><span class="option-letter">A.</span> The number of repos using the dependency</div><div class="option" data-q="4" onclick="answerQuestion(4,1,2,'exp15-4')"><span class="option-letter">B.</span> The CVSS severity rating of the vulnerability</div><div class="option" data-q="4" onclick="answerQuestion(4,2,2,'exp15-4')"><span class="option-letter">C.</span> The estimated probability that the update won't break the project</div><div class="option" data-q="4" onclick="answerQuestion(4,3,2,'exp15-4')"><span class="option-letter">D.</span> The age of the dependency version in days</div></div><div class="explanation" id="exp15-4">💡 Compatibility scores (0–100%) represent the estimated likelihood that a dependency update won't break the project, calculated based on CI pass rates from other repos that have made the same update.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day15-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 15;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

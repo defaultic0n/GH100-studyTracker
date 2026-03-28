@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 8 Slides: Enterprise Managed Users (EMUs) — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 8 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">Enterprise Managed Users (EMUs)</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day8.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 8: Enterprise Managed Users (EMUs)</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-purple", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 8 · Domain 2</div><h1 class="slide-heading" style="color:var(--accent)">Enterprise Managed Users</h1><p style="color:var(--text2);max-width:400px">Enterprise-owned GitHub identities</p></div>`, narration: `Enterprise Managed Users. Enterprise-owned GitHub identities` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">EMUs: The Core Concept</h2><ul class="slide-body slide-list"><li>GitHub accounts owned and controlled by enterprise</li><li>NOT personal accounts — enterprise accounts</li><li>Created and deprovisioned via SCIM (mandatory)</li><li>Username format: username_shortcode</li><li>Cannot exist outside the enterprise</li></ul>`, narration: `EMUs: The Core Concept. GitHub accounts owned and controlled by enterprise. NOT personal accounts — enterprise accounts. Created and deprovisioned via SCIM (mandatory). Username format: username_shortcode. Cannot exist outside the enterprise` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Username Spotting</h2><p class="slide-body">EMU accounts always end with _enterpriseshortcode. Example: msmith_acmecorp. Spot this in exam questions to identify EMU scenarios.</p></div></div>`, narration: `Username Spotting. EMU accounts always end with _enterpriseshortcode. Example: msmith_acmecorp. Spot this in exam questions to identify EMU scenarios.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">EMU vs Regular SAML SSO</h2><ul class="slide-body slide-list"><li>SAML: users have personal GitHub accounts + IdP auth</li><li>EMU: enterprise owns and controls all accounts</li><li>SAML: users can contribute to external repos</li><li>EMU: users isolated to enterprise only</li><li>SAML: reversible. EMU: one-way migration</li></ul>`, narration: `EMU vs Regular SAML SSO. SAML: users have personal GitHub accounts + IdP auth. EMU: enterprise owns and controls all accounts. SAML: users can contribute to external repos. EMU: users isolated to enterprise only. SAML: reversible. EMU: one-way migration` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Why Choose EMUs?</h2><ul class="slide-body slide-list"><li>Maximum enterprise identity control</li><li>Activity contained within enterprise only</li><li>Strict compliance requirements met</li><li>No risk of corporate code in personal repos</li><li>Centralized offboarding — deactivate in IdP, gone</li></ul>`, narration: `Why Choose EMUs?. Maximum enterprise identity control. Activity contained within enterprise only. Strict compliance requirements met. No risk of corporate code in personal repos. Centralized offboarding — deactivate in IdP, gone` },
+  { theme: "theme-coral", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">When NOT to Choose EMUs</h2><p class="slide-body">Developers need to contribute to open source? Need a public GitHub presence? Want to use personal repos? Use regular SAML SSO instead.</p></div></div>`, narration: `When NOT to Choose EMUs. Developers need to contribute to open source? Need a public GitHub presence? Want to use personal repos? Use regular SAML SSO instead.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">EMU Account Restrictions</h2><ul class="slide-body slide-list"><li>Cannot fork external repos</li><li>Cannot star external repos</li><li>Cannot create external organizations</li><li>Cannot follow external users</li><li>No public profile on GitHub.com</li></ul>`, narration: `EMU Account Restrictions. Cannot fork external repos. Cannot star external repos. Cannot create external organizations. Cannot follow external users. No public profile on GitHub.com` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">What EMU Users CAN Do</h2><ul class="slide-body slide-list"><li>Full participation within enterprise repos</li><li>GitHub Actions, Packages, Projects</li><li>Code review, issues, PRs within enterprise</li><li>Create private/internal/public repos in enterprise</li><li>Use all GitHub enterprise features</li></ul>`, narration: `What EMU Users CAN Do. Full participation within enterprise repos. GitHub Actions, Packages, Projects. Code review, issues, PRs within enterprise. Create private/internal/public repos in enterprise. Use all GitHub enterprise features` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Provisioning EMU Accounts</h2><ul class="slide-body slide-list"><li>SCIM is mandatory (no manual account creation)</li><li>Configure IdP with GitHub EMU SCIM app</li><li>Set up enterprise-level SAML SSO</li><li>Assign users in IdP → SCIM creates accounts</li><li>Setup User (admin_shortcode) for initial config</li></ul>`, narration: `Provisioning EMU Accounts. SCIM is mandatory (no manual account creation). Configure IdP with GitHub EMU SCIM app. Set up enterprise-level SAML SSO. Assign users in IdP → SCIM creates accounts. Setup User (admin_shortcode) for initial config` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Setup User</h2><p class="slide-body">The "Setup User" (admin_shortcode) is a built-in admin for initial EMU config. Use it to configure SCIM before provisioning real users.</p></div></div>`, narration: `Setup User. The "Setup User" (admin_shortcode) is a built-in admin for initial EMU config. Use it to configure SCIM before provisioning real users.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">SCIM in EMU Context</h2><ul class="slide-body slide-list"><li>Not just org membership — creates GitHub accounts</li><li>Deactivating in IdP suspends GitHub account</li><li>Account deletion requires manual action</li><li>All user attributes come from IdP</li><li>No self-service account management for users</li></ul>`, narration: `SCIM in EMU Context. Not just org membership — creates GitHub accounts. Deactivating in IdP suspends GitHub account. Account deletion requires manual action. All user attributes come from IdP. No self-service account management for users` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">EMU Migration Warning</h2><ul class="slide-body slide-list"><li>Converting enterprise to EMU is IRREVERSIBLE</li><li>Cannot revert to regular SAML SSO</li><li>All existing non-EMU accounts become incompatible</li><li>Test thoroughly in staging first</li><li>GitHub recommends enterprise consultation before migrating</li></ul>`, narration: `EMU Migration Warning. Converting enterprise to EMU is IRREVERSIBLE. Cannot revert to regular SAML SSO. All existing non-EMU accounts become incompatible. Test thoroughly in staging first. GitHub recommends enterprise consultation before migrating` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">OIDC for EMUs</h2><ul class="slide-body slide-list"><li>Alternative to SAML for EMU authentication</li><li>Uses OpenID Connect protocol</li><li>Enables Conditional Access Policies (CAP)</li><li>Azure AD Conditional Access integrates natively</li><li>Better session lifecycle control</li></ul>`, narration: `OIDC for EMUs. Alternative to SAML for EMU authentication. Uses OpenID Connect protocol. Enables Conditional Access Policies (CAP). Azure AD Conditional Access integrates natively. Better session lifecycle control` },
+  { theme: "theme-purple", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">OIDC + CAP</h2><p class="slide-body">OIDC for EMUs enables Conditional Access Policies — enforce device compliance, location-based access, MFA requirements at the IdP layer before GitHub access.</p></div></div>`, narration: `OIDC + CAP. OIDC for EMUs enables Conditional Access Policies — enforce device compliance, location-based access, MFA requirements at the IdP layer before GitHub access.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Conditional Access Policies (CAP)</h2><ul class="slide-body slide-list"><li>Enforced by IdP (e.g., Azure AD), not GitHub</li><li>Example: "require managed device"</li><li>Example: "block access from non-approved locations"</li><li>Example: "require MFA for admin operations"</li><li>GitHub honors the CAP decision from IdP</li></ul>`, narration: `Conditional Access Policies (CAP). Enforced by IdP (e.g., Azure AD), not GitHub. Example: "require managed device". Example: "block access from non-approved locations". Example: "require MFA for admin operations". GitHub honors the CAP decision from IdP` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">EMU: Data Residency</h2><ul class="slide-body slide-list"><li>EMU enterprises can configure data residency</li><li>Choose geographic region for data storage</li><li>Complies with GDPR, CCPA, and similar regulations</li><li>Users and repos stored in designated region</li><li>Enterprise slug reflects the region choice</li></ul>`, narration: `EMU: Data Residency. EMU enterprises can configure data residency. Choose geographic region for data storage. Complies with GDPR, CCPA, and similar regulations. Users and repos stored in designated region. Enterprise slug reflects the region choice` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Domain 2 Summary: Auth Layers</h2><ul class="slide-body slide-list"><li>SAML SSO → authentication (logging in)</li><li>SCIM → user lifecycle (provision/deprovision)</li><li>Team Sync → team membership management</li><li>EMU → enterprise-owned accounts, max control</li><li>OIDC + CAP → conditional access enforcement</li></ul>`, narration: `Domain 2 Summary: Auth Layers. SAML SSO → authentication (logging in). SCIM → user lifecycle (provision/deprovision). Team Sync → team membership management. EMU → enterprise-owned accounts, max control. OIDC + CAP → conditional access enforcement` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Domain 2: Exam Strategy</h2><ul class="slide-body slide-list"><li>Any question about "automatic deprovisioning" → SCIM</li><li>Any question about "air-gapped accounts" or "no external activity" → EMU</li><li>PAT auth failing after SAML → PAT not authorized for SSO</li><li>Team membership not updating → user hasn't done SAML auth</li><li>JIT vs SCIM → SCIM is better for offboarding</li></ul>`, narration: `Domain 2: Exam Strategy. Any question about "automatic deprovisioning" → SCIM. Any question about "air-gapped accounts" or "no external activity" → EMU. PAT auth failing after SAML → PAT not authorized for SSO. Team membership not updating → user hasn't done SAML auth. JIT vs SCIM → SCIM is better for offboarding` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 8 Key Points</h2><ul class="slide-body slide-list"><li>EMU = enterprise-owned accounts, username_shortcode format</li><li>EMUs cannot interact outside enterprise</li><li>SCIM mandatory for EMU provisioning</li><li>EMU migration is irreversible</li><li>OIDC enables Conditional Access Policies</li></ul>`, narration: `Summary: Day 8 Key Points. EMU = enterprise-owned accounts, username_shortcode format. EMUs cannot interact outside enterprise. SCIM mandatory for EMU provisioning. EMU migration is irreversible. OIDC enables Conditional Access Policies` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Week 2 Complete! 🎉</h1><p class="slide-body" style="max-width:400px;text-align:center">Domains 1 & 2 covered! Next week: Domain 3 — Access & Permissions (organizations, teams, repositories). Another high-value 20-25% domain.</p><a href="../days/topic-day9.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Week 2 Complete! 🎉. Domains 1 & 2 covered! Next week: Domain 3 — Access & Permissions (organizations, teams, repositories). Another high-value 20-25% domain.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

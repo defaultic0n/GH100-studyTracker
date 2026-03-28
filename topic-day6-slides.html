@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 6 Slides: SCIM Provisioning & User Lifecycle — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+  --accent:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100vh;overflow:hidden;user-select:none;}
+.overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;gap:20px;padding:20px;}
+.overlay-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;text-align:center;}
+.overlay-sub{color:var(--text2);text-align:center;font-size:14px;max-width:400px;line-height:1.6;}
+.overlay-btn{background:var(--accent);color:#000;font-weight:700;font-size:16px;padding:14px 36px;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.slides-container{position:relative;width:100%;height:100%;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:0;}
+.slide.active{display:flex;}
+.slide-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 24px;max-width:700px;margin:0 auto;width:100%;}
+.slide-type-title .slide-inner{align-items:center;text-align:center;}
+.slide-type-title .slide-day{font-size:80px;font-family:'Playfair Display',serif;font-weight:700;color:var(--accent);opacity:0.15;line-height:1;margin-bottom:-20px;}
+.slide-type-title h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,42px);font-weight:700;margin-bottom:10px;}
+.slide-type-title .sub{font-size:14px;color:var(--text2);}
+h2{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,28px);font-weight:700;margin-bottom:18px;line-height:1.2;}
+h2 .accent{color:var(--accent);}
+.body-text{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:var(--text2);white-space:pre-line;}
+.key-card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:18px;}
+.key-card .body-text{color:var(--text);}
+.tip-card{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.3);border-radius:8px;padding:18px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.quiz-label{font-size:11px;font-weight:700;color:var(--amber);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.summary-label{font-size:11px;font-weight:700;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:100;}
+.nav-btn{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.progress-area{flex:1;display:flex;flex-direction:column;gap:4px;}
+.slide-counter{font-size:11px;color:var(--text2);text-align:center;}
+.progress-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);transition:width 0.3s;border-radius:2px;}
+.speed-btn{padding:6px 10px;border-radius:6px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.speed-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(45,212,191,0.1);}
+.sound-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;}
+.sound-btn.speaking{border-color:var(--accent);color:var(--accent);}
+.home-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;text-decoration:none;display:flex;align-items:center;}
+.auto-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-left:4px;}
+.auto-on{background:rgba(45,212,191,0.2);color:var(--teal);}
+.auto-off{background:var(--bg3);color:var(--text2);}
+</style>
+</head>
+<body>
+<div class="overlay" id="start-overlay">
+  <div style="font-size:48px">🎓</div>
+  <div class="overlay-title">Day 6 Slides<br><span style="color:var(--accent)">SCIM Provisioning & User Lifecycle</span></div>
+  <div class="overlay-sub">20 slides with voice narration. Tap Start to begin. Audio will be enabled.</div>
+  <button class="overlay-btn" onclick="startPresentation()">▶ Start Slides</button>
+  <a href="topic-day6.html" style="color:var(--text2);font-size:13px;text-decoration:underline;">← Back to Reading</a>
+</div>
+<div class="slides-container" id="slides-container">
+<div class="slide slide-type-title" id="slide-0">
+  <div class="slide-inner">
+    <div class="slide-day">6</div>
+    <h1>SCIM Provisioning & User Lifecycle</h1>
+    <p class="sub">Domain 2: User Identities & Authentication · Week 2</p>
+  </div>
+</div>
+<div class="slide" id="slide-1">
+  <div class="slide-inner">
+    <h2>What is SCIM?</h2>
+    <p class="body-text">System for Cross-domain Identity Management (SCIM) is an open standard that automates user account management. While SAML handles authentication, SCIM handles the complete user lifecycle: create, update, deactivate accounts — automatically, based on IdP data.</p>
+  </div>
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-inner">
+    <h2>SAML vs SCIM — Key Difference</h2>
+    <div class="key-card"><p class="body-text">SAML answers: 'Who are you?' (authentication)
+→ Verifies identity at login time
+
+SCIM answers: 'Manage this account' (provisioning)
+→ Creates/updates/removes accounts automatically
+
+They are complementary. SAML is required first.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-inner">
+    <h2>Exam Tip: SAML Before SCIM</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">SCIM CANNOT be configured without SAML SSO.
+
+Order of setup:
+1. Configure SAML SSO (required first)
+2. Configure SCIM in the IdP
+3. Test provisioning
+
+This sequential dependency is tested frequently.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-inner">
+    <h2>SCIM Configuration</h2>
+    <p class="body-text">SCIM is configured in the IdP (not in GitHub's UI). The IdP calls GitHub's SCIM API using a PAT with admin:org scope as a bearer token. Supported IdPs with native connectors: Okta, Azure AD, OneLogin, Ping Identity.</p>
+  </div>
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-inner">
+    <h2>SCIM Setup Requirements</h2>
+    <div class="key-card"><p class="body-text">1. SAML SSO configured ✓
+2. PAT with admin:org scope → used as bearer token
+3. SCIM connector configured in IdP
+4. Map IdP attributes to SCIM attributes
+
+The PAT is the authentication credential for the IdP to call GitHub's SCIM API.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-inner">
+    <h2>Quick Check</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">What PAT scope is required for the SCIM bearer token?
+
+A) repo
+B) read:org
+C) admin:org
+D) write:packages
+
+Answer: C — admin:org scope is required for SCIM API operations.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-inner">
+    <h2>SCIM User Attributes</h2>
+    <p class="body-text">Key SCIM attributes GitHub uses:
+• userName → linked to GitHub account (or EMU username)
+• emails → primary email address
+• name.givenName / name.familyName → display name
+• active → true (active) or false (suspended)
+• externalId → IdP's unique identifier for the user</p>
+  </div>
+</div>
+<div class="slide" id="slide-8">
+  <div class="slide-inner">
+    <h2>The 'active' Attribute</h2>
+    <div class="key-card"><p class="body-text">active: true → user is active, can log in
+active: false → user is SUSPENDED
+
+When IdP offboards a user:
+→ Sets active=false via SCIM
+→ GitHub suspends the account immediately
+→ User cannot log in
+→ License seat is freed
+→ Data is preserved</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-9">
+  <div class="slide-inner">
+    <h2>Exam Tip: Deprovisioning Result</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">SCIM deprovisioning = SUSPENSION, not deletion.
+
+Suspended users:
+✓ Data preserved
+✓ License freed
+✗ Cannot log in
+✗ Cannot contribute
+
+Reactivate: set active=true via SCIM or manually.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-10">
+  <div class="slide-inner">
+    <h2>SCIM Groups for Team Management</h2>
+    <p class="body-text">SCIM Groups map to GitHub teams. When a user is added to a SCIM group in the IdP, they're added to the linked GitHub team. This is the mechanism for non-Azure AD/Okta IdPs to manage team membership (since Team Sync only supports Azure AD and Okta).</p>
+  </div>
+</div>
+<div class="slide" id="slide-11">
+  <div class="slide-inner">
+    <h2>JIT vs SCIM Comparison</h2>
+    <p class="body-text">Just-in-Time (JIT) Provisioning:
++ Creates accounts automatically on first SSO login
+- No deprovisioning when user leaves
+- No group/team sync
+
+SCIM Provisioning:
++ Full lifecycle: create, update, deprovision
++ Team membership sync
++ Automated offboarding (critical for compliance)</p>
+  </div>
+</div>
+<div class="slide" id="slide-12">
+  <div class="slide-inner">
+    <h2>Why SCIM Matters for Security</h2>
+    <div class="key-card"><p class="body-text">Without SCIM: When an employee leaves:
+→ Admin must manually remove from GitHub
+→ Often forgotten → security risk
+
+With SCIM: When HR marks employee as inactive in IdP:
+→ GitHub access automatically revoked
+→ Zero manual steps required
+→ Compliance and security guaranteed</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-13">
+  <div class="slide-inner">
+    <h2>SCIM in EMU Enterprises</h2>
+    <p class="body-text">In EMU, SCIM is mandatory — all users are provisioned via SCIM. The IdP is the authoritative source. SCIM creates the EMU username (format: shortname_enterpriseshortcode). EMU users cannot exist without SCIM provisioning.</p>
+  </div>
+</div>
+<div class="slide" id="slide-14">
+  <div class="slide-inner">
+    <h2>Troubleshooting SCIM</h2>
+    <p class="body-text">Common SCIM issues:
+1. SAML not configured → Configure SAML first
+2. Wrong PAT scope → Needs admin:org
+3. Attribute mapping errors → Check IdP attribute names
+4. User not provisioned → Check IdP assignment/group
+5. Deprovisioning not working → Verify active attribute maps correctly</p>
+  </div>
+</div>
+<div class="slide" id="slide-15">
+  <div class="slide-inner">
+    <h2>Exam Tip: Full Identity Stack</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">Best practice identity management stack:
+
+SAML SSO (authentication)
++ SCIM (user lifecycle)
++ Team Sync or SCIM Groups (team membership)
+
+= Complete automated identity lifecycle management</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-16">
+  <div class="slide-inner">
+    <h2>SCIM API Endpoint</h2>
+    <div class="key-card"><p class="body-text">GitHub's SCIM API:
+https://api.github.com/scim/v2/organizations/{org}
+
+The IdP calls this endpoint with:
+• Authorization: Bearer {PAT with admin:org scope}
+• SCIM operations: POST (create), PUT/PATCH (update), DELETE or PATCH active=false (deprovision)</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-17">
+  <div class="slide-inner">
+    <h2>Final Quiz</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">An employee leaves the company. Their IdP account is disabled. SCIM is configured. What happens to their GitHub account?
+
+A) Account is permanently deleted
+B) Account remains active for 7 days
+C) Account is suspended; data preserved
+D) Nothing until admin manually removes them
+
+Answer: C — SCIM sets active=false, suspending the account and preserving data.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-18">
+  <div class="slide-inner">
+    <h2>Day 6 Summary</h2>
+    <div class="summary-card">
+      <div class="summary-label">✅ Summary</div>
+      <p class="body-text">✅ SAML = authentication. SCIM = provisioning.
+✅ SAML must be configured before SCIM
+✅ SCIM uses PAT with admin:org scope as bearer token
+✅ active=false = suspended (not deleted)
+✅ JIT = no deprovisioning (SCIM required for that)
+✅ EMU = SCIM mandatory
+
+Next: Team Sync & External Identity Providers →</p>
+    </div>
+  </div>
+</div>
+</div>
+<div class="bottom-bar">
+  <a class="home-btn" href="index.html">⌂</a>
+  <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+  <div class="progress-area">
+    <div class="slide-counter" id="counter">1 / 19</div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <button class="nav-btn" onclick="nextSlide()">Next →</button>
+  <button class="sound-btn" id="speak-btn" onclick="toggleSpeak()">🔈</button>
+  <button class="speed-btn active" id="speed-btn" onclick="cycleSpeed()">1×</button>
+  <button class="nav-btn" onclick="toggleAuto()" id="auto-btn">Auto <span class="auto-badge auto-off" id="auto-badge">Off</span></button>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const TOTAL = 19;
+let current = 0;
+let autoAdvance = false;
+let autoTimer = null;
+let speakEnabled = false;
+let speaking = false;
+let speeds = [0.8, 1.0, 1.2, 1.5];
+let speedIdx = 1;
+let synth = window.speechSynthesis;
+
+const narrations = ["Welcome to SCIM Provisioning & User Lifecycle. Domain 2: User Identities & Authentication \u00b7 Week 2. Let's begin.", "What is SCIM?. System for Cross-domain Identity Management (SCIM) is an open standard that automates user account management. While SAML handles authentication, SCIM handles the complete user lifecycle: create, update, deactivate accounts \u2014 automatically, based on IdP data.", "Key concept: SAML vs SCIM \u2014 Key Difference. SAML answers: 'Who are you?' (authentication). \u2192 Verifies identity at login time. . SCIM answers: 'Manage this account' (provisioning). \u2192 Creates/updates/removes accounts automatically. . They are complementary. SAML is required first.", "Exam tip. Exam Tip: SAML Before SCIM. SCIM CANNOT be configured without SAML SSO.. . Order of setup:. 1. Configure SAML SSO (required first). 2. Configure SCIM in the IdP. 3. Test provisioning. . This sequential dependency is tested frequently.", "SCIM Configuration. SCIM is configured in the IdP (not in GitHub's UI). The IdP calls GitHub's SCIM API using a PAT with admin:org scope as a bearer token. Supported IdPs with native connectors: Okta, Azure AD, OneLogin, Ping Identity.", "Key concept: SCIM Setup Requirements. 1. SAML SSO configured \u2713. 2. PAT with admin:org scope \u2192 used as bearer token. 3. SCIM connector configured in IdP. 4. Map IdP attributes to SCIM attributes. . The PAT is the authentication credential for the IdP to call GitHub's SCIM API.", "Quick check. Quick Check. What PAT scope is required for the SCIM bearer token?. . A) repo. B) read:org. C) admin:org. D) write:packages. . Answer: C \u2014 admin:org scope is required for SCIM API operations.", "SCIM User Attributes. Key SCIM attributes GitHub uses:. \u2022 userName \u2192 linked to GitHub account (or EMU username). \u2022 emails \u2192 primary email address. \u2022 name.givenName / name.familyName \u2192 display name. \u2022 active \u2192 true (active) or false (suspended). \u2022 externalId \u2192 IdP's unique identifier for the user", "Key concept: The 'active' Attribute. active: true \u2192 user is active, can log in. active: false \u2192 user is SUSPENDED. . When IdP offboards a user:. \u2192 Sets active=false via SCIM. \u2192 GitHub suspends the account immediately. \u2192 User cannot log in. \u2192 License seat is freed. \u2192 Data is preserved", "Exam tip. Exam Tip: Deprovisioning Result. SCIM deprovisioning = SUSPENSION, not deletion.. . Suspended users:. \u2713 Data preserved. \u2713 License freed. \u2717 Cannot log in. \u2717 Cannot contribute. . Reactivate: set active=true via SCIM or manually.", "SCIM Groups for Team Management. SCIM Groups map to GitHub teams. When a user is added to a SCIM group in the IdP, they're added to the linked GitHub team. This is the mechanism for non-Azure AD/Okta IdPs to manage team membership (since Team Sync only supports Azure AD and Okta).", "JIT vs SCIM Comparison. Just-in-Time (JIT) Provisioning:. + Creates accounts automatically on first SSO login. - No deprovisioning when user leaves. - No group/team sync. . SCIM Provisioning:. + Full lifecycle: create, update, deprovision. + Team membership sync. + Automated offboarding (critical for compliance)", "Key concept: Why SCIM Matters for Security. Without SCIM: When an employee leaves:. \u2192 Admin must manually remove from GitHub. \u2192 Often forgotten \u2192 security risk. . With SCIM: When HR marks employee as inactive in IdP:. \u2192 GitHub access automatically revoked. \u2192 Zero manual steps required. \u2192 Compliance and security guaranteed", "SCIM in EMU Enterprises. In EMU, SCIM is mandatory \u2014 all users are provisioned via SCIM. The IdP is the authoritative source. SCIM creates the EMU username (format: shortname_enterpriseshortcode). EMU users cannot exist without SCIM provisioning.", "Troubleshooting SCIM. Common SCIM issues:. 1. SAML not configured \u2192 Configure SAML first. 2. Wrong PAT scope \u2192 Needs admin:org. 3. Attribute mapping errors \u2192 Check IdP attribute names. 4. User not provisioned \u2192 Check IdP assignment/group. 5. Deprovisioning not working \u2192 Verify active attribute maps correctly", "Exam tip. Exam Tip: Full Identity Stack. Best practice identity management stack:. . SAML SSO (authentication). + SCIM (user lifecycle). + Team Sync or SCIM Groups (team membership). . = Complete automated identity lifecycle management", "Key concept: SCIM API Endpoint. GitHub's SCIM API:. https://api.github.com/scim/v2/organizations/{org}. . The IdP calls this endpoint with:. \u2022 Authorization: Bearer {PAT with admin:org scope}. \u2022 SCIM operations: POST (create), PUT/PATCH (update), DELETE or PATCH active=false (deprovision)", "Quick check. Final Quiz. An employee leaves the company. Their IdP account is disabled. SCIM is configured. What happens to their GitHub account?. . A) Account is permanently deleted. B) Account remains active for 7 days. C) Account is suspended; data preserved. D) Nothing until admin manually removes them. . Answer: C \u2014 SCIM sets active=false, suspending the account and preserving data.", "Summary. Day 6 Summary. \u2705 SAML = authentication. SCIM = provisioning.. \u2705 SAML must be configured before SCIM. \u2705 SCIM uses PAT with admin:org scope as bearer token. \u2705 active=false = suspended (not deleted). \u2705 JIT = no deprovisioning (SCIM required for that). \u2705 EMU = SCIM mandatory. . Next: Team Sync & External Identity Providers \u2192"];
+
+function startPresentation(){
+  document.getElementById('start-overlay').style.display='none';
+  speakEnabled = true;
+  document.getElementById('speak-btn').textContent = '🔊';
+  document.getElementById('speak-btn').classList.add('speaking');
+  showSlide(0);
+  speakSlide(0);
+}
+
+function showSlide(n){
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  current = n;
+  document.getElementById('counter').textContent = (n+1)+' / '+TOTAL;
+  document.getElementById('prog').style.width = ((n+1)/TOTAL*100)+'%';
+  if(autoTimer) clearTimeout(autoTimer);
+  if(autoAdvance && n < TOTAL-1){
+    const duration = Math.max(8000, (narrations[n]||'').split(' ').length * 60000 / (speeds[speedIdx] * 150) + 2000);
+    autoTimer = setTimeout(()=>nextSlide(), duration);
+  }
+}
+
+function speakSlide(n){
+  if(!speakEnabled) return;
+  synth.cancel();
+  const text = narrations[n] || '';
+  if(!text) return;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = speeds[speedIdx];
+  utt.pitch = 1;
+  utt.lang = 'en-US';
+  utt.onstart = ()=>{ speaking=true; document.getElementById('speak-btn').textContent='🔊'; };
+  utt.onend = ()=>{ speaking=false; };
+  synth.speak(utt);
+}
+
+function nextSlide(){
+  if(current < TOTAL-1){
+    showSlide(current+1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function prevSlide(){
+  synth.cancel();
+  if(current > 0){
+    showSlide(current-1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function toggleSpeak(){
+  speakEnabled = !speakEnabled;
+  const btn = document.getElementById('speak-btn');
+  if(speakEnabled){
+    btn.textContent='🔊'; btn.classList.add('speaking');
+    speakSlide(current);
+  } else {
+    btn.textContent='🔈'; btn.classList.remove('speaking');
+    synth.cancel();
+  }
+}
+function cycleSpeed(){
+  speedIdx = (speedIdx+1) % speeds.length;
+  const labels = ['0.8×','1×','1.2×','1.5×'];
+  document.getElementById('speed-btn').textContent = labels[speedIdx];
+  if(speaking && speakEnabled) speakSlide(current);
+}
+function toggleAuto(){
+  autoAdvance = !autoAdvance;
+  const badge = document.getElementById('auto-badge');
+  badge.textContent = autoAdvance ? 'On' : 'Off';
+  badge.className = 'auto-badge ' + (autoAdvance ? 'auto-on' : 'auto-off');
+  if(autoAdvance) showSlide(current);
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+  if(e.key===' ') toggleSpeak();
+});
+let ts = null;
+document.addEventListener('touchstart', e=>{ ts = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(ts===null) return;
+  const diff = ts - e.changedTouches[0].clientX;
+  if(Math.abs(diff)>50){ diff>0?nextSlide():prevSlide(); }
+  ts=null;
+});
+</script>
+</body>
+</html>

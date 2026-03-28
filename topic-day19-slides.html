@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 19 Slides – GitHub Packages & Reusable Workflows Deep Dive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#2dd4bf;--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#progress-bar{height:3px;background:var(--border);flex-shrink:0}
+#progress-fill{height:100%;background:var(--accent);transition:width .3s ease;width:0%}
+#slide-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:1.5rem;position:relative;overflow:hidden}
+.slide{width:100%;max-width:640px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.slide-type{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.5rem}
+.slide-heading{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,5vw,2rem);line-height:1.2;margin-bottom:1rem;color:var(--text)}
+.slide-body{font-size:clamp(.85rem,3vw,1rem);line-height:1.75;color:#cdd5dd;white-space:pre-line}
+.slide-title .slide-heading{font-size:clamp(1.6rem,6vw,2.4rem);color:var(--accent)}
+.slide-title .slide-subheading{font-size:clamp(1rem,3.5vw,1.3rem);color:var(--text);margin-bottom:.75rem}
+.slide-title .slide-domain{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.slide-key{border-left:3px solid var(--accent);padding-left:1rem}
+.slide-tip{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.slide-tip .slide-type{color:#fbbf24}
+.slide-quiz{background:rgba(255,255,255,.03);border-radius:12px;padding:1.25rem;border:1px solid var(--border)}
+#controls{flex-shrink:0;padding:.75rem 1.25rem 1rem;display:flex;align-items:center;gap:.75rem;background:var(--surface);border-top:1px solid var(--border)}
+#btn-prev,#btn-next{background:var(--border);color:var(--text);border:none;border-radius:8px;padding:.55rem 1.1rem;font-size:.9rem;cursor:pointer;flex-shrink:0;transition:background .15s}
+#btn-next{background:var(--accent);color:#000;font-weight:600}
+#btn-prev:hover{background:#3d444d}#btn-next:hover{filter:brightness(1.1)}
+#slide-counter{flex:1;text-align:center;font-size:.8rem;color:var(--muted)}
+#btn-audio{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.45rem .9rem;font-size:.8rem;cursor:pointer;transition:all .15s;flex-shrink:0}
+#btn-audio.speaking{color:var(--accent);border-color:var(--accent)}
+#btn-audio:hover{border-color:var(--accent);color:var(--accent)}
+#speed-select{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:.3rem .5rem;font-size:.75rem;cursor:pointer}
+#ios-overlay{display:none;position:fixed;inset:0;background:rgba(13,17,23,.92);z-index:100;justify-content:center;align-items:center;flex-direction:column;gap:1rem;padding:2rem;text-align:center}
+#ios-overlay.show{display:flex}
+#ios-start-btn{background:var(--accent);color:#000;border:none;border-radius:10px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer}
+#home-btn{position:absolute;top:.75rem;left:.75rem;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .8rem;font-size:.75rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+#home-btn:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-area">
+  <a href="index.html" id="home-btn">← Home</a>
+  <div id="slide-content" class="slide"></div>
+</div>
+<div id="controls">
+  <button id="btn-prev">←</button>
+  <span id="slide-counter">1 / 19</span>
+  <button id="btn-audio" title="Read aloud">🔊</button>
+  <select id="speed-select" title="Speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+  <button id="btn-next">→</button>
+</div>
+<div id="ios-overlay">
+  <div style="font-size:2rem">🔊</div>
+  <div style="color:var(--text);font-size:1.1rem;font-weight:600">Enable Audio Narration?</div>
+  <div style="color:var(--muted);font-size:.9rem">Tap to unlock audio on iOS</div>
+  <button id="ios-start-btn">Start with Audio</button>
+  <button onclick="document.getElementById('ios-overlay').classList.remove('show');startApp(false)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem">Skip audio</button>
+</div>
+<script>
+const SLIDES = [{type:"title",heading:'Day 19',body:`Domain 5: GitHub Actions & Packages · Week 5`},
+{type:"topic",heading:'GitHub Packages Overview',body:`GitHub Packages is GitHub's built-in package registry supporting multiple ecosystems:
+
+• npm (JavaScript)
+• Maven/Gradle (Java)
+• NuGet (.NET)
+• RubyGems (Ruby)
+• Docker/OCI (ghcr.io)
+• PyPI-compatible Python`},
+{type:"key",heading:'Key Scopes for Packages',body:`Token scopes required:
+
+read:packages — download/pull packages
+write:packages — publish/push packages
+delete:packages — delete package versions
+
+GITHUB_TOKEN has read:packages and write:packages automatically when working with packages in the same repository.`},
+{type:"tip",heading:'Exam Tip: ghcr.io vs packages.github.com',body:`GitHub Container Registry (Docker/OCI images):
+• Hostname: ghcr.io
+• Pull: docker pull ghcr.io/OWNER/IMAGE:TAG
+• Login: docker login ghcr.io
+
+Older Docker registry was at packages.github.com — ghcr.io is the current recommended location for container images.`},
+{type:"topic",heading:'Package Visibility',body:`Package visibility options:
+• Public — anyone can pull without authentication
+• Private — requires token with read:packages
+• Internal — enterprise members only
+
+Packages inherit visibility from linked repository by default. Container images at ghcr.io can be made public independently of the linked repo.`},
+{type:"key",heading:'Publishing Packages in Actions',body:`Docker image workflow example:
+
+- uses: docker/login-action@v3
+  with:
+    registry: ghcr.io
+    username: \${{ github.actor }}
+    password: \${{ secrets.GITHUB_TOKEN }}
+
+- uses: docker/build-push-action@v5
+  with:
+    push: true
+    tags: ghcr.io/ORG/IMAGE:latest`},
+{type:"tip",heading:'Exam Tip: Cross-Repo Package Access',body:`Within same repo:
+GITHUB_TOKEN works automatically for packages.
+
+Cross-repository package access:
+• Use a PAT with read:packages scope
+• OR configure org-level package access settings
+
+GITHUB_TOKEN cannot access packages in OTHER repositories — this is a common exam trap.`},
+{type:"topic",heading:'Reusable Workflow Inputs',body:`Reusable workflows can declare typed inputs:
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      debug:
+        type: boolean
+        default: false
+
+Access: \${{ inputs.environment }}`},
+{type:"key",heading:'Input Types',body:`Reusable workflow input types:
+
+string — text value
+boolean — true/false
+number — numeric value
+choice — dropdown of allowed values (options: list)
+environment — GitHub environment name
+
+Use required: true for mandatory inputs. Provide default: for optional ones.`},
+{type:"tip",heading:'Exam Tip: secrets: inherit',body:`Two ways to pass secrets to reusable workflows:
+
+1. secrets: inherit
+   Passes ALL calling workflow's secrets automatically
+   Simple, but less explicit
+
+2. Explicit declaration:
+   on: workflow_call: secrets: MY_SECRET:
+   Caller passes: secrets: MY_SECRET: \${{ secrets.MY_SECRET }}
+
+Without either, reusable workflow has NO secrets.`},
+{type:"quiz",heading:'Quick Check',body:`A reusable workflow needs access to 20 organization secrets. What is the simplest approach?
+
+A) Explicitly list all 20 secrets in workflow_call:
+B) Store secrets in environment variables instead
+C) Use secrets: inherit in the caller job
+D) Reusable workflows cannot access org secrets
+
+Answer: C — secrets: inherit passes all calling workflow secrets without explicit listing.`},
+{type:"topic",heading:'Workflow Concurrency',body:`Prevent simultaneous conflicting runs:
+
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+Group key: any expression. cancel-in-progress: true = new run cancels the previous one for the same group. Without cancel-in-progress, new runs QUEUE.`},
+{type:"key",heading:'Caching in Actions',body:`Cache dependencies between runs with actions/cache:
+
+- uses: actions/cache@v3
+  with:
+    path: ~/.npm
+    key: \${{ runner.os }}-node-\${{ hashFiles('**/package-lock.json') }}
+    restore-keys: |
+      \${{ runner.os }}-node-
+
+Cache is IMMUTABLE — existing keys are not overwritten.`},
+{type:"tip",heading:'Exam Tip: Cache Limits',body:`Cache limits to remember:
+
+• 10 GB per repository
+• 7 days without use → automatic eviction
+• Cache keys are IMMUTABLE (can't overwrite existing key)
+• restore-keys provides fallback for partial cache hits
+• Caches on default branch accessible to all branches
+• Caches on feature branches not accessible to default branch`},
+{type:"quiz",heading:'Final Quiz',body:`Which package format is NOT natively supported by GitHub Packages?
+
+A) npm (JavaScript)
+B) NuGet (.NET)
+C) Helm charts (Kubernetes)
+D) RubyGems
+
+Answer: C — GitHub Packages supports npm, Maven, NuGet, RubyGems, Docker/OCI (ghcr.io), and PyPI. Helm charts are NOT natively supported.`},
+{type:"key",heading:'Day 19 Key Facts',body:`ghcr.io: container registry hostname
+write:packages: scope to publish
+read:packages: scope to consume
+GITHUB_TOKEN: works for same-repo packages only
+secrets: inherit: passes all secrets to reusable workflows
+Cache: 10 GB limit, 7-day eviction, immutable keys`},
+{type:"tip",heading:'Exam Tip: Deleting Packages',body:`Deleting package versions:
+
+• Requires delete:packages scope
+• OR org admin permissions
+• Deleted versions may be UNRECOVERABLE
+• Must be done carefully — no trash/recovery for most package types
+
+Contrast with repos: deleted repos can be recovered within 90 days. Packages cannot always be recovered.`},
+{type:"topic",heading:'Environment Protection Rules',body:`Deployment environments provide approval gates:
+
+• Required reviewers: 1–6 approvers must approve
+• Wait timer: delay before deployment proceeds
+• Allowed branches: only specific branches can deploy
+• Environment secrets: only available when job targets this environment
+
+This is GitHub's implementation of a two-person integrity rule.`},
+{type:"summary",heading:'Day 19 Summary',body:`✅ GitHub Packages: npm, Maven, NuGet, RubyGems, Docker (ghcr.io)
+✅ ghcr.io for container images
+✅ GITHUB_TOKEN: same-repo packages only
+✅ Reusable workflows: typed inputs, secrets: inherit
+✅ Cache: 10 GB, 7-day eviction, immutable keys
+✅ Environments: approval gates for deployment
+
+Final Day Tomorrow: Complete Review & Exam Readiness →`}];
+let cur = 0, audioEnabled = false, synth = window.speechSynthesis;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+function getTypeLabel(t){
+  const m={title:'Introduction',topic:'Concept',key:'Key Points',tip:'Exam Tip',quiz:'Quick Check',summary:'Summary'};
+  return m[t]||t;
+}
+
+function render(){
+  const s = SLIDES[cur];
+  const el = document.getElementById('slide-content');
+  el.className = 'slide slide-'+s.type;
+  if(s.type==='title'){
+    el.innerHTML = `<div class="slide-type">Day 19 · ${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-subheading">${s.subheading||''}</div><div class="slide-body">${s.body}</div>`;
+  } else {
+    el.innerHTML = `<div class="slide-type">${getTypeLabel(s.type)}</div><div class="slide-heading">${s.heading}</div><div class="slide-body">${s.body}</div>`;
+  }
+  document.getElementById('progress-fill').style.width = ((cur+1)/SLIDES.length*100)+'%';
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+  if(audioEnabled) speak(s.heading+'. '+s.body);
+}
+
+function speak(text){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = parseFloat(document.getElementById('speed-select').value);
+  const btn = document.getElementById('btn-audio');
+  btn.classList.add('speaking');
+  u.onend = ()=>btn.classList.remove('speaking');
+  synth.speak(u);
+}
+
+function next(){ if(cur<SLIDES.length-1){ cur++; render(); } }
+function prev(){ if(cur>0){ cur--; render(); } }
+
+document.getElementById('btn-next').addEventListener('click', next);
+document.getElementById('btn-prev').addEventListener('click', prev);
+document.getElementById('btn-audio').addEventListener('click', ()=>{
+  if(synth.speaking){ synth.cancel(); document.getElementById('btn-audio').classList.remove('speaking'); }
+  else { const s=SLIDES[cur]; speak(s.heading+'. '+s.body); audioEnabled=true; }
+});
+document.getElementById('speed-select').addEventListener('change', ()=>{
+  if(synth.speaking){ const s=SLIDES[cur]; synth.cancel(); speak(s.heading+'. '+s.body); }
+});
+
+let tx=0;
+document.getElementById('slide-area').addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.getElementById('slide-area').addEventListener('touchend', e=>{
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx)>50){ dx<0?next():prev(); }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') next();
+  if(e.key==='ArrowLeft') prev();
+});
+
+function startApp(withAudio){
+  audioEnabled = withAudio;
+  document.getElementById('ios-overlay').classList.remove('show');
+  if(withAudio){ const u=new SpeechSynthesisUtterance(''); synth.speak(u); }
+  render();
+}
+
+if(isIOS){ document.getElementById('ios-overlay').classList.add('show'); }
+else { startApp(false); }
+</script>
+</body>
+</html>

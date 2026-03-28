@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GH-100 GitHub Administration — Study Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --teal: #2dd4bf;
+  --teal-dim: #1a9485;
+  --purple: #a78bfa;
+  --blue: #60a5fa;
+  --amber: #fbbf24;
+  --green: #34d399;
+  --coral: #f87171;
+  --gold: #f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+.hero {
+  background: linear-gradient(135deg, #0d1117 0%, #1a2332 50%, #0d1117 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 40px 20px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%; transform: translateX(-50%);
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(45,212,191,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.badge {
+  display: inline-block;
+  background: rgba(45,212,191,0.15);
+  border: 1px solid rgba(45,212,191,0.3);
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+h1 span { color: var(--teal); }
+.hero-sub {
+  color: var(--text2);
+  font-size: 15px;
+  max-width: 500px;
+  margin: 0 auto 24px;
+}
+.stats-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.stat {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 20px;
+  text-align: center;
+}
+.stat-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--teal);
+}
+.stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+.progress-bar-wrap {
+  max-width: 600px;
+  margin: 20px auto 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.progress-track {
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal-dim), var(--teal));
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.container { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+
+.week-section { margin-top: 36px; }
+.week-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.week-label span {
+  background: var(--bg3);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.day-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+  transition: border-color 0.2s, transform 0.2s;
+  overflow: hidden;
+}
+.day-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.day-card.done { border-color: rgba(45,212,191,0.4); }
+.day-card.done::after {
+  content: '✓';
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 22px; height: 22px;
+  background: var(--teal);
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 22px;
+  text-align: center;
+}
+.card-accent {
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  border-radius: 12px 0 0 12px;
+}
+.card-day {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+.card-domain {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 14px;
+}
+.card-actions {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+  border: none;
+}
+.btn-read {
+  background: rgba(45,212,191,0.15);
+  color: var(--teal);
+  border: 1px solid rgba(45,212,191,0.25);
+}
+.btn-read:hover { background: rgba(45,212,191,0.25); }
+.btn-slides {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-slides:hover { background: var(--border); color: var(--text); }
+
+.domain-legend {
+  margin-top: 36px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.domain-legend h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  margin-bottom: 14px;
+  color: var(--text);
+}
+.domain-list { display: flex; flex-direction: column; gap: 8px; }
+.domain-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.domain-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.domain-pct { margin-left: auto; color: var(--text2); font-size: 12px; }
+
+footer {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text2);
+  font-size: 12px;
+}
+footer a { color: var(--teal); text-decoration: none; }
+
+@media (max-width: 480px) {
+  .cards-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">Certification Prep</div>
+  <h1>GitHub<br><span>Administration</span></h1>
+  <p class="hero-sub">GH-100 · 20 sessions · 5 weeks · 30 min each</p>
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-val">20</div>
+      <div class="stat-label">Sessions</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">5</div>
+      <div class="stat-label">Domains</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="done-count">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="pct-done">0%</div>
+      <div class="stat-label">Progress</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Overall Progress</span><span id="progress-text">0 of 20 sessions done</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="week-section">
+    <div class="week-label">Week 1 — Domain 1: GitHub Enterprise Support <span>Days 1–4</span></div>
+    <div class="cards-grid">
+      <div class="day-card" id="card-1">
+        <div class="card-accent" style="background:#a78bfa"></div>
+        <div class="card-day">Day 1 · Monday</div>
+        <div class="card-title">GitHub Enterprise Architecture & Deployment Models</div>
+        <div class="card-domain">Domain 1 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day1.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day1-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-2">
+        <div class="card-accent" style="background:#60a5fa"></div>
+        <div class="card-day">Day 2 · Tuesday</div>
+        <div class="card-title">Managing GitHub Enterprise Cloud</div>
+        <div class="card-domain">Domain 1 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day2.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day2-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-3">
+        <div class="card-accent" style="background:#2dd4bf"></div>
+        <div class="card-day">Day 3 · Wednesday</div>
+        <div class="card-title">GitHub Enterprise Server Administration</div>
+        <div class="card-domain">Domain 1 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day3.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day3-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-4">
+        <div class="card-accent" style="background:#fbbf24"></div>
+        <div class="card-day">Day 4 · Thursday</div>
+        <div class="card-title">Support Bundles, Troubleshooting & Licensing</div>
+        <div class="card-domain">Domain 1 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day4.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day4-slides.html">▶ Slides</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-section">
+    <div class="week-label">Week 2 — Domain 2: Identities & Authentication <span>Days 5–8</span></div>
+    <div class="cards-grid">
+      <div class="day-card" id="card-5">
+        <div class="card-accent" style="background:#a78bfa"></div>
+        <div class="card-day">Day 5 · Monday</div>
+        <div class="card-title">SAML SSO: Concepts & Configuration</div>
+        <div class="card-domain">Domain 2 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day5.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day5-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-6">
+        <div class="card-accent" style="background:#60a5fa"></div>
+        <div class="card-day">Day 6 · Tuesday</div>
+        <div class="card-title">SCIM Provisioning & User Lifecycle</div>
+        <div class="card-domain">Domain 2 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day6.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day6-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-7">
+        <div class="card-accent" style="background:#2dd4bf"></div>
+        <div class="card-day">Day 7 · Wednesday</div>
+        <div class="card-title">Team Sync & External Identity Providers</div>
+        <div class="card-domain">Domain 2 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day7.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day7-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-8">
+        <div class="card-accent" style="background:#fbbf24"></div>
+        <div class="card-day">Day 8 · Thursday</div>
+        <div class="card-title">Enterprise Managed Users (EMUs) & Auth Tokens</div>
+        <div class="card-domain">Domain 2 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day8.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day8-slides.html">▶ Slides</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-section">
+    <div class="week-label">Week 3 — Domain 3: Access & Permissions <span>Days 9–12</span></div>
+    <div class="cards-grid">
+      <div class="day-card" id="card-9">
+        <div class="card-accent" style="background:#34d399"></div>
+        <div class="card-day">Day 9 · Monday</div>
+        <div class="card-title">Organizations: Structure, Roles & Billing</div>
+        <div class="card-domain">Domain 3 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day9.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day9-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-10">
+        <div class="card-accent" style="background:#f87171"></div>
+        <div class="card-day">Day 10 · Tuesday</div>
+        <div class="card-title">Teams: Hierarchy, Permissions & Mentions</div>
+        <div class="card-domain">Domain 3 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day10.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day10-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-11">
+        <div class="card-accent" style="background:#a78bfa"></div>
+        <div class="card-day">Day 11 · Wednesday</div>
+        <div class="card-title">Repository Permissions & Collaborator Management</div>
+        <div class="card-domain">Domain 3 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day11.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day11-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-12">
+        <div class="card-accent" style="background:#60a5fa"></div>
+        <div class="card-day">Day 12 · Thursday</div>
+        <div class="card-title">Branch Protection, Policies & Security Settings</div>
+        <div class="card-domain">Domain 3 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day12.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day12-slides.html">▶ Slides</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-section">
+    <div class="week-label">Week 4 — Domain 4: Secure Development & Compliance <span>Days 13–16</span></div>
+    <div class="cards-grid">
+      <div class="day-card" id="card-13">
+        <div class="card-accent" style="background:#2dd4bf"></div>
+        <div class="card-day">Day 13 · Monday</div>
+        <div class="card-title">Secret Scanning: Setup, Partners & Push Protection</div>
+        <div class="card-domain">Domain 4 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day13.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day13-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-14">
+        <div class="card-accent" style="background:#fbbf24"></div>
+        <div class="card-day">Day 14 · Tuesday</div>
+        <div class="card-title">Code Scanning with CodeQL & Third-Party Tools</div>
+        <div class="card-domain">Domain 4 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day14.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day14-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-15">
+        <div class="card-accent" style="background:#34d399"></div>
+        <div class="card-day">Day 15 · Wednesday</div>
+        <div class="card-title">Dependabot: Alerts, Updates & Security Policies</div>
+        <div class="card-domain">Domain 4 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day15.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day15-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-16">
+        <div class="card-accent" style="background:#f87171"></div>
+        <div class="card-day">Day 16 · Thursday</div>
+        <div class="card-title">Audit Logs, Compliance & Repository Security</div>
+        <div class="card-domain">Domain 4 · 20–25%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day16.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day16-slides.html">▶ Slides</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="week-section">
+    <div class="week-label">Week 5 — Domain 5: GitHub Actions & Final Review <span>Days 17–20</span></div>
+    <div class="cards-grid">
+      <div class="day-card" id="card-17">
+        <div class="card-accent" style="background:#a78bfa"></div>
+        <div class="card-day">Day 17 · Monday</div>
+        <div class="card-title">Self-Hosted Runners: Setup & Security</div>
+        <div class="card-domain">Domain 5 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day17.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day17-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-18">
+        <div class="card-accent" style="background:#60a5fa"></div>
+        <div class="card-day">Day 18 · Tuesday</div>
+        <div class="card-title">GitHub Actions: Workflows, Security & Best Practices</div>
+        <div class="card-domain">Domain 5 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day18.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day18-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-19">
+        <div class="card-accent" style="background:#2dd4bf"></div>
+        <div class="card-day">Day 19 · Wednesday</div>
+        <div class="card-title">GitHub Packages & Reusable Workflows</div>
+        <div class="card-domain">Domain 5 · 15–20%</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day19.html">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day19-slides.html">▶ Slides</a>
+        </div>
+      </div>
+      <div class="day-card" id="card-20" style="border-color: rgba(245,158,11,0.3); background: linear-gradient(135deg, #1a1500, #161b22);">
+        <div class="card-accent" style="background: linear-gradient(180deg, #f59e0b, #fbbf24)"></div>
+        <div class="card-day" style="color:#f59e0b;">Day 20 · Thursday · 🏆 Final</div>
+        <div class="card-title" style="color:#fbbf24;">Complete Review & Exam Readiness</div>
+        <div class="card-domain" style="color:#92680a;">All 5 Domains · Full Mock Exam</div>
+        <div class="card-actions">
+          <a class="btn btn-read" href="topic-day20.html" style="background:rgba(245,158,11,0.2);color:#fbbf24;border-color:rgba(245,158,11,0.3);">📖 Read</a>
+          <a class="btn btn-slides" href="topic-day20-slides.html" style="background:rgba(245,158,11,0.1);color:#f59e0b;border-color:rgba(245,158,11,0.2);">▶ Slides</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="domain-legend">
+    <h3>Exam Domain Weights</h3>
+    <div class="domain-list">
+      <div class="domain-item"><div class="domain-dot" style="background:#a78bfa"></div> Domain 1: Support GitHub Enterprise<div class="domain-pct">15–20%</div></div>
+      <div class="domain-item"><div class="domain-dot" style="background:#60a5fa"></div> Domain 2: User Identities & Authentication<div class="domain-pct">20–25%</div></div>
+      <div class="domain-item"><div class="domain-dot" style="background:#2dd4bf"></div> Domain 3: Access & Permissions<div class="domain-pct">20–25%</div></div>
+      <div class="domain-item"><div class="domain-dot" style="background:#34d399"></div> Domain 4: Secure Development & Compliance<div class="domain-pct">20–25%</div></div>
+      <div class="domain-item"><div class="domain-dot" style="background:#f87171"></div> Domain 5: Manage GitHub Actions<div class="domain-pct">15–20%</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>GH-100 Study App · Built for exam success · <a href="https://examregistration.github.com" target="_blank">Register for exam</a></p>
+</footer>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+function updateProgress() {
+  let done = 0;
+  for (let i = 1; i <= 20; i++) {
+    const key = `day${i}_done`;
+    if (localStorage.getItem(key) === 'true') {
+      done++;
+      const card = document.getElementById(`card-${i}`);
+      if (card) card.classList.add('done');
+    }
+  }
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('pct-done').textContent = Math.round(done/20*100) + '%';
+  document.getElementById('progress-fill').style.width = (done/20*100) + '%';
+  document.getElementById('progress-text').textContent = `${done} of 20 sessions done`;
+}
+
+updateProgress();
+window.addEventListener('storage', updateProgress);
+</script>
+</body>
+</html>

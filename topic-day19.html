@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 19: GitHub Packages & Reusable Workflows — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding-bottom:80px;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;}
+.nav-back{color:var(--teal);text-decoration:none;font-size:13px;font-weight:500;}
+.nav-title{font-family:'Playfair Display',serif;font-size:14px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.timer{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--teal);font-weight:600;cursor:pointer;white-space:nowrap;}
+.hero{padding:28px 16px 20px;background:linear-gradient(135deg,#0d1117,#1a2332,#0d1117);border-bottom:1px solid var(--border);}
+.hero-badge{display:inline-block;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.3);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:12px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(20px,4vw,32px);font-weight:700;line-height:1.2;margin-bottom:8px;}
+.hero-meta{font-size:12px;color:var(--text2);}
+.toc{max-width:680px;margin:20px auto;padding:0 16px;}
+.toc-inner{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.toc-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;}
+.toc a{display:block;padding:5px 0;font-size:13px;color:var(--text2);text-decoration:none;border-left:2px solid var(--border);padding-left:10px;margin-bottom:4px;transition:color 0.2s,border-color 0.2s;}
+.toc a:hover{color:var(--teal);border-color:var(--teal);}
+.content{max-width:680px;margin:0 auto;padding:0 16px;}
+.section{margin-bottom:32px;}
+.section-header{padding:20px;border-radius:12px 12px 0 0;margin-bottom:0;}
+.section-header.purple{background:linear-gradient(135deg,rgba(167,139,250,0.2),rgba(167,139,250,0.05));border:1px solid rgba(167,139,250,0.3);}
+.section-header.blue{background:linear-gradient(135deg,rgba(96,165,250,0.2),rgba(96,165,250,0.05));border:1px solid rgba(96,165,250,0.3);}
+.section-header.teal{background:linear-gradient(135deg,rgba(45,212,191,0.2),rgba(45,212,191,0.05));border:1px solid rgba(45,212,191,0.3);}
+.section-header.amber{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(251,191,36,0.05));border:1px solid rgba(251,191,36,0.3);}
+.section-header.green{background:linear-gradient(135deg,rgba(52,211,153,0.2),rgba(52,211,153,0.05));border:1px solid rgba(52,211,153,0.3);}
+.section-header.coral{background:linear-gradient(135deg,rgba(248,113,113,0.2),rgba(248,113,113,0.05));border:1px solid rgba(248,113,113,0.3);}
+.section-num{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;opacity:0.7;}
+.section-num.purple{color:var(--purple);}
+.section-num.blue{color:var(--blue);}
+.section-num.teal{color:var(--teal);}
+.section-num.amber{color:var(--amber);}
+.section-num.green{color:var(--green);}
+.section-num.coral{color:var(--coral);}
+.section-heading{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.section-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:20px;}
+.section-text{font-size:14px;line-height:1.75;margin-bottom:16px;}
+.section-text mark{background:rgba(45,212,191,0.2);color:var(--teal);border-radius:3px;padding:0 3px;font-style:normal;}
+.defs{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.def{background:var(--bg3);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;}
+.def-term{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:3px;}
+.def-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+.tip-box{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.25);border-radius:8px;padding:12px 14px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.tip-text{font-size:13px;line-height:1.6;color:var(--text2);}
+.quiz-section{max-width:680px;margin:0 auto 32px;padding:0 16px;}
+.quiz-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:16px;padding-top:8px;}
+.question-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.question-text{font-size:14px;font-weight:500;line-height:1.5;margin-bottom:14px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.option{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:flex-start;gap:8px;}
+.option:hover{border-color:var(--teal);}
+.option.correct{background:rgba(52,211,153,0.15);border-color:var(--green);color:var(--green);}
+.option.incorrect{background:rgba(248,113,113,0.15);border-color:var(--coral);color:var(--coral);}
+.option.revealed{pointer-events:none;}
+.option-letter{font-weight:700;opacity:0.5;flex-shrink:0;}
+.explanation{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2);border-radius:8px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2);display:none;}
+.explanation.show{display:block;}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:12px 16px;display:flex;gap:10px;z-index:100;}
+.btn-done{flex:1;padding:12px;background:var(--teal);color:#000;font-weight:700;font-size:14px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s;}
+.btn-done:hover{opacity:0.85;}
+.btn-done.done{background:var(--bg3);color:var(--text2);border:1px solid var(--border);}
+.btn-slides{flex:1;padding:12px;background:var(--bg3);color:var(--text2);font-weight:600;font-size:14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.2s;}
+.btn-slides:hover{border-color:var(--teal);color:var(--teal);}
+.progress-mini{height:3px;background:var(--bg3);position:fixed;top:0;left:0;right:0;z-index:200;}
+.progress-mini-fill{height:100%;background:var(--teal);transition:width 0.3s;}
+@media(max-width:480px){.hero h1{font-size:20px;}}
+</style>
+</head>
+<body>
+<div class="progress-mini"><div class="progress-mini-fill" id="scroll-progress"></div></div>
+<nav class="nav">
+  <a class="nav-back" href="index.html">← Home</a>
+  <span class="nav-title">Day 19: GitHub Packages & Reusable Workflows</span>
+  <div class="timer" id="timer-btn" onclick="toggleTimer()">⏱ 30:00</div>
+</nav>
+<div class="hero">
+  <div class="hero-badge">Domain 5</div>
+  <h1>GitHub Packages & Reusable Workflows</h1>
+  <p class="hero-meta">Day 19 · Week Week 5 · ~30 minutes</p>
+</div>
+<div class="toc">
+  <div class="toc-inner">
+    <div class="toc-title">Contents</div>
+    <a href="#s19-1">1. GitHub Packages Overview</a>
+<a href="#s19-2">2. Package Visibility & Access</a>
+<a href="#s19-3">3. Using Packages in Actions Workflows</a>
+<a href="#s19-4">4. Reusable Workflow Deep Dive</a>
+<a href="#s19-5">5. Workflow Concurrency & Caching</a>
+
+  </div>
+</div>
+<div class="content">
+  <div class="section" id="s19-1"><div class="section-header purple"><div class="section-num purple">Section 1</div><div class="section-heading">GitHub Packages Overview</div></div><div class="section-body"><p class="section-text">GitHub Packages is GitHub's package registry that supports multiple package formats. Supported formats: npm (JavaScript), Maven/Gradle (Java), NuGet (.NET), RubyGems (Ruby), Docker/OCI containers (Container Registry), and Python (PyPI-compatible). Packages are hosted at the organization or user level and linked to repositories. Authentication for GitHub Packages requires a token with the read:packages or write:packages scope.</p><div class="defs"><div class="def"><div class="def-term">GitHub Packages</div><div class="def-desc">GitHub's built-in package registry supporting multiple package format ecosystems</div></div><div class="def"><div class="def-term">Container Registry</div><div class="def-desc">GitHub's Docker/OCI image registry hosted at ghcr.io</div></div><div class="def"><div class="def-term">ghcr.io</div><div class="def-desc">The hostname for GitHub Container Registry (docker pull ghcr.io/org/image:tag)</div></div><div class="def"><div class="def-term">read:packages</div><div class="def-desc">Token scope required to download/pull packages from GitHub Packages</div></div><div class="def"><div class="def-term">write:packages</div><div class="def-desc">Token scope required to publish/push packages to GitHub Packages</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">GitHub Container Registry (ghcr.io) is separate from the older Docker package registry on GitHub Packages. For Docker/container images, ghcr.io is the current recommended registry. Authenticate with: docker login ghcr.io -u USERNAME -p TOKEN</div></div></div></div><div class="section" id="s19-2"><div class="section-header blue"><div class="section-num blue">Section 2</div><div class="section-heading">Package Visibility & Access</div></div><div class="section-body"><p class="section-text">Package visibility can be: public (anyone can pull), private (requires authentication), or internal (enterprise members only). Packages inherit permissions from their linked repository by default, but can be configured separately. Organization admins can manage package access policies. Deleting a package version requires the delete:packages scope or org admin permissions. Package retention: deleted package versions may be unrecoverable — handle with care.</p><div class="defs"><div class="def"><div class="def-term">Package Visibility</div><div class="def-desc">Public, private, or internal — controls who can access the package</div></div><div class="def"><div class="def-term">Linked Repository</div><div class="def-desc">The repository associated with a package — used for permission inheritance</div></div><div class="def"><div class="def-term">delete:packages</div><div class="def-desc">Token scope required to delete package versions</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Packages linked to a PRIVATE repository are automatically private. Packages linked to a PUBLIC repository can be public or private. Container images at ghcr.io can be made public independently of the linked repository — useful for distributing public Docker images.</div></div></div></div><div class="section" id="s19-3"><div class="section-header teal"><div class="section-num teal">Section 3</div><div class="section-heading">Using Packages in Actions Workflows</div></div><div class="section-body"><p class="section-text">GitHub Actions workflows can publish and consume GitHub Packages. Publishing Docker images to ghcr.io in a workflow: (1) Log in with docker/login-action using GITHUB_TOKEN; (2) Build and push with docker/build-push-action. For npm packages: authenticate with .npmrc using NODE_AUTH_TOKEN. GITHUB_TOKEN has read:packages and write:packages permissions by default when packages are in the same repository.</p><div class="defs"><div class="def"><div class="def-term">docker/login-action</div><div class="def-desc">GitHub Action that authenticates to a container registry</div></div><div class="def"><div class="def-term">docker/build-push-action</div><div class="def-desc">GitHub Action that builds and pushes Docker images</div></div><div class="def"><div class="def-term">NODE_AUTH_TOKEN</div><div class="def-desc">Environment variable used to authenticate npm operations to GitHub Packages</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">GITHUB_TOKEN automatically has the necessary packages permissions when workflows are in the same repo as the package. For cross-repository package access, use a PAT with read:packages scope or configure org-level package access settings.</div></div></div></div><div class="section" id="s19-4"><div class="section-header amber"><div class="section-num amber">Section 4</div><div class="section-heading">Reusable Workflow Deep Dive</div></div><div class="section-body"><p class="section-text">Reusable workflows are defined with on: workflow_call. They can declare inputs (with type, required, default) and outputs. Inputs are accessed via ${{ inputs.input_name }}. Secrets in reusable workflows: use secrets: inherit to pass all calling workflow's secrets, or explicitly define expected secrets with on: workflow_call: secrets: section. Reusable workflows count against the same concurrency limits as regular workflows.</p><div class="defs"><div class="def"><div class="def-term">inputs:</div><div class="def-desc">Declared parameters a reusable workflow accepts from callers</div></div><div class="def"><div class="def-term">outputs:</div><div class="def-desc">Values a reusable workflow returns to the caller workflow</div></div><div class="def"><div class="def-term">secrets: inherit</div><div class="def-desc">Passes all secrets from the calling workflow to the reusable workflow automatically</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Reusable workflow inputs are strongly typed: string, boolean, number, choice, environment. The choice type provides a dropdown of allowed values. Use required: true for mandatory inputs. Default values are used when optional inputs are not provided by the caller.</div></div></div></div><div class="section" id="s19-5"><div class="section-header green"><div class="section-num green">Section 5</div><div class="section-heading">Workflow Concurrency & Caching</div></div><div class="section-body"><p class="section-text">Concurrency groups prevent multiple workflow runs from interfering. Setting concurrency: group: ${{ github.ref }} means only one run per branch at a time. With cancel-in-progress: true, new runs cancel the previous run for the same group. Caching with actions/cache speeds up workflows by caching dependencies (node_modules, pip packages, Maven artifacts) between runs. Cache keys should include a hash of the dependency file for cache invalidation.</p><div class="defs"><div class="def"><div class="def-term">Concurrency Group</div><div class="def-desc">Named group that limits simultaneous workflow runs — new runs queue or cancel previous ones</div></div><div class="def"><div class="def-term">cancel-in-progress</div><div class="def-desc">Concurrency option that cancels the previous run in the same group when a new run starts</div></div><div class="def"><div class="def-term">Cache Key</div><div class="def-desc">Unique identifier for a cached artifact — changing dependencies changes the key and invalidates the cache</div></div></div><div class="tip-box"><div class="tip-label">🎯 Exam Tip</div><div class="tip-text">Cache size limits: 10 GB per repository. Caches unused for 7 days are automatically evicted. Cache keys are immutable — if the key already exists, the cache is not overwritten. Use a restore-keys fallback for partial cache hits.</div></div></div></div>
+</div>
+<div class="quiz-section">
+  <div class="quiz-title">✍️ Knowledge Check</div>
+  <div class="question-card"><div class="question-text">Q1. What is the hostname for GitHub Container Registry (for Docker images)?</div><div class="options"><div class="option" data-q="0" onclick="answerQuestion(0,0,2,'exp19-0')"><span class="option-letter">A.</span> packages.github.com</div><div class="option" data-q="0" onclick="answerQuestion(0,1,2,'exp19-0')"><span class="option-letter">B.</span> docker.github.com</div><div class="option" data-q="0" onclick="answerQuestion(0,2,2,'exp19-0')"><span class="option-letter">C.</span> ghcr.io</div><div class="option" data-q="0" onclick="answerQuestion(0,3,2,'exp19-0')"><span class="option-letter">D.</span> registry.github.com</div></div><div class="explanation" id="exp19-0">💡 GitHub Container Registry uses the hostname ghcr.io. Docker images are pulled/pushed as: docker pull ghcr.io/OWNER/IMAGE:TAG. Authentication: docker login ghcr.io with a token having read:packages scope.</div></div><div class="question-card"><div class="question-text">Q2. A reusable workflow needs access to secrets without explicitly listing each one. Which approach should be used?</div><div class="options"><div class="option" data-q="1" onclick="answerQuestion(1,0,1,'exp19-1')"><span class="option-letter">A.</span> secrets: all in the workflow_call trigger</div><div class="option" data-q="1" onclick="answerQuestion(1,1,1,'exp19-1')"><span class="option-letter">B.</span> secrets: inherit in the calling workflow's job</div><div class="option" data-q="1" onclick="answerQuestion(1,2,1,'exp19-1')"><span class="option-letter">C.</span> Secrets are automatically inherited — no configuration needed</div><div class="option" data-q="1" onclick="answerQuestion(1,3,1,'exp19-1')"><span class="option-letter">D.</span> Secrets must always be explicitly named in reusable workflows</div></div><div class="explanation" id="exp19-1">💡 Using secrets: inherit in the calling workflow's job (under uses:) passes all of the caller's secrets to the reusable workflow. Without this, secrets are not automatically available to reusable workflows.</div></div><div class="question-card"><div class="question-text">Q3. What scope does GITHUB_TOKEN need to publish packages to GitHub Packages?</div><div class="options"><div class="option" data-q="2" onclick="answerQuestion(2,0,2,'exp19-2')"><span class="option-letter">A.</span> repo</div><div class="option" data-q="2" onclick="answerQuestion(2,1,2,'exp19-2')"><span class="option-letter">B.</span> packages</div><div class="option" data-q="2" onclick="answerQuestion(2,2,2,'exp19-2')"><span class="option-letter">C.</span> write:packages</div><div class="option" data-q="2" onclick="answerQuestion(2,3,2,'exp19-2')"><span class="option-letter">D.</span> admin:org</div></div><div class="explanation" id="exp19-2">💡 Publishing packages requires write:packages scope. Reading/downloading packages requires read:packages scope. GITHUB_TOKEN in a workflow automatically has these permissions when working with packages in the same repository.</div></div><div class="question-card"><div class="question-text">Q4. A workflow runs on every push but you want to cancel the previous run when a new push occurs on the same branch. What do you configure?</div><div class="options"><div class="option" data-q="3" onclick="answerQuestion(3,0,1,'exp19-3')"><span class="option-letter">A.</span> concurrency: cancel: true</div><div class="option" data-q="3" onclick="answerQuestion(3,1,1,'exp19-3')"><span class="option-letter">B.</span> concurrency: group: ${{ github.ref }} with cancel-in-progress: true</div><div class="option" data-q="3" onclick="answerQuestion(3,2,1,'exp19-3')"><span class="option-letter">C.</span> timeout-minutes: 0</div><div class="option" data-q="3" onclick="answerQuestion(3,3,1,'exp19-3')"><span class="option-letter">D.</span> if: github.event.before == '' </div></div><div class="explanation" id="exp19-3">💡 Set concurrency: group: ${{ github.ref }} to group runs by branch, and cancel-in-progress: true to cancel the previous run when a new one starts for the same branch. This is the standard pattern for saving CI minutes.</div></div><div class="question-card"><div class="question-text">Q5. Which package format is NOT supported by GitHub Packages?</div><div class="options"><div class="option" data-q="4" onclick="answerQuestion(4,0,2,'exp19-4')"><span class="option-letter">A.</span> npm (JavaScript)</div><div class="option" data-q="4" onclick="answerQuestion(4,1,2,'exp19-4')"><span class="option-letter">B.</span> Docker/OCI containers</div><div class="option" data-q="4" onclick="answerQuestion(4,2,2,'exp19-4')"><span class="option-letter">C.</span> Helm charts (Kubernetes)</div><div class="option" data-q="4" onclick="answerQuestion(4,3,2,'exp19-4')"><span class="option-letter">D.</span> NuGet (.NET)</div></div><div class="explanation" id="exp19-4">💡 GitHub Packages supports npm, Maven/Gradle, NuGet, RubyGems, Docker/OCI (ghcr.io), and PyPI-compatible Python packages. Helm charts are NOT natively supported as a package format in GitHub Packages.</div></div>
+</div>
+<div class="done-bar">
+  <button class="btn-done" id="done-btn" onclick="markDone()">Mark Session Complete ✓</button>
+  <a class="btn-slides" href="topic-day19-slides.html">▶ View Slides</a>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DAY = 19;
+let timerInterval = null, timerSeconds = 1800, timerRunning = false;
+function pad(n){return String(n).padStart(2,'0');}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('timer-btn').textContent = (timerRunning ? '⏸ ' : '⏱ ') + pad(m) + ':' + pad(s);
+}
+function toggleTimer(){
+  timerRunning = !timerRunning;
+  if(timerRunning){
+    timerInterval = setInterval(()=>{
+      timerSeconds--;
+      if(timerSeconds <= 0){timerSeconds=0;timerRunning=false;clearInterval(timerInterval);}
+      updateTimerDisplay();
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+  updateTimerDisplay();
+}
+function markDone(){
+  const isDone = localStorage.getItem('day'+DAY+'_done') === 'true';
+  if(!isDone){
+    localStorage.setItem('day'+DAY+'_done','true');
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function checkDone(){
+  if(localStorage.getItem('day'+DAY+'_done') === 'true'){
+    document.getElementById('done-btn').textContent = '✓ Session Completed!';
+    document.getElementById('done-btn').classList.add('done');
+  }
+}
+function answerQuestion(qIdx, oIdx, correct, expId){
+  const opts = document.querySelectorAll('[data-q="'+qIdx+'"]');
+  opts.forEach((o,i)=>{
+    o.classList.add('revealed');
+    if(i===correct) o.classList.add('correct');
+    else if(i===oIdx && i!==correct) o.classList.add('incorrect');
+  });
+  document.getElementById(expId).classList.add('show');
+}
+window.addEventListener('scroll',()=>{
+  const d=document.documentElement, p=(d.scrollTop)/(d.scrollHeight-d.clientHeight)*100;
+  document.getElementById('scroll-progress').style.width=p+'%';
+});
+checkDone();
+</script>
+</body>
+</html>

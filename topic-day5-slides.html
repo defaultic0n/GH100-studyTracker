@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 5 Slides: SAML SSO: Concepts & Configuration — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+  --accent:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100vh;overflow:hidden;user-select:none;}
+.overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;gap:20px;padding:20px;}
+.overlay-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;text-align:center;}
+.overlay-sub{color:var(--text2);text-align:center;font-size:14px;max-width:400px;line-height:1.6;}
+.overlay-btn{background:var(--accent);color:#000;font-weight:700;font-size:16px;padding:14px 36px;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.slides-container{position:relative;width:100%;height:100%;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:0;}
+.slide.active{display:flex;}
+.slide-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 24px;max-width:700px;margin:0 auto;width:100%;}
+.slide-type-title .slide-inner{align-items:center;text-align:center;}
+.slide-type-title .slide-day{font-size:80px;font-family:'Playfair Display',serif;font-weight:700;color:var(--accent);opacity:0.15;line-height:1;margin-bottom:-20px;}
+.slide-type-title h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,42px);font-weight:700;margin-bottom:10px;}
+.slide-type-title .sub{font-size:14px;color:var(--text2);}
+h2{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,28px);font-weight:700;margin-bottom:18px;line-height:1.2;}
+h2 .accent{color:var(--accent);}
+.body-text{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:var(--text2);white-space:pre-line;}
+.key-card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:18px;}
+.key-card .body-text{color:var(--text);}
+.tip-card{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.3);border-radius:8px;padding:18px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.quiz-label{font-size:11px;font-weight:700;color:var(--amber);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.summary-label{font-size:11px;font-weight:700;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:100;}
+.nav-btn{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.progress-area{flex:1;display:flex;flex-direction:column;gap:4px;}
+.slide-counter{font-size:11px;color:var(--text2);text-align:center;}
+.progress-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);transition:width 0.3s;border-radius:2px;}
+.speed-btn{padding:6px 10px;border-radius:6px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.speed-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(45,212,191,0.1);}
+.sound-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;}
+.sound-btn.speaking{border-color:var(--accent);color:var(--accent);}
+.home-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;text-decoration:none;display:flex;align-items:center;}
+.auto-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-left:4px;}
+.auto-on{background:rgba(45,212,191,0.2);color:var(--teal);}
+.auto-off{background:var(--bg3);color:var(--text2);}
+</style>
+</head>
+<body>
+<div class="overlay" id="start-overlay">
+  <div style="font-size:48px">🎓</div>
+  <div class="overlay-title">Day 5 Slides<br><span style="color:var(--accent)">SAML SSO: Concepts & Configuration</span></div>
+  <div class="overlay-sub">20 slides with voice narration. Tap Start to begin. Audio will be enabled.</div>
+  <button class="overlay-btn" onclick="startPresentation()">▶ Start Slides</button>
+  <a href="topic-day5.html" style="color:var(--text2);font-size:13px;text-decoration:underline;">← Back to Reading</a>
+</div>
+<div class="slides-container" id="slides-container">
+<div class="slide slide-type-title" id="slide-0">
+  <div class="slide-inner">
+    <div class="slide-day">5</div>
+    <h1>SAML SSO: Concepts & Configuration</h1>
+    <p class="sub">Domain 2: User Identities & Authentication · Week 2</p>
+  </div>
+</div>
+<div class="slide" id="slide-1">
+  <div class="slide-inner">
+    <h2>What is SAML SSO?</h2>
+    <p class="body-text">Security Assertion Markup Language (SAML 2.0) is an XML-based open standard for exchanging authentication data between an Identity Provider (IdP) and a Service Provider (SP). GitHub is the SP. Users authenticate once with the IdP and get access to GitHub.</p>
+  </div>
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-inner">
+    <h2>SAML Roles</h2>
+    <div class="key-card"><p class="body-text">Identity Provider (IdP)
+→ Authenticates users, issues SAML assertions
+→ Examples: Okta, Azure AD, ADFS, Ping Identity, Google Workspace
+
+Service Provider (SP)
+→ GitHub — trusts the IdP's assertions
+→ Does NOT authenticate users directly</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-inner">
+    <h2>SAML SSO Flow</h2>
+    <p class="body-text">1. User tries to access GitHub org resource
+2. GitHub redirects to IdP's SSO URL
+3. User authenticates with IdP (password + MFA)
+4. IdP sends signed SAML assertion to GitHub
+5. GitHub validates signature using IdP certificate
+6. User gains access to GitHub resources</p>
+  </div>
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-inner">
+    <h2>Three Required SAML Fields</h2>
+    <div class="key-card"><p class="body-text">1. SAML SSO URL
+→ IdP's authentication endpoint URL
+
+2. Issuer (EntityID)
+→ Unique identifier for the IdP
+
+3. Certificate (X.509)
+→ IdP's public certificate for signature verification
+
+All three are required. Missing any one breaks SSO.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-inner">
+    <h2>Exam Tip: Required SAML Fields</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">SAML SSO requires exactly:
+• SSO URL
+• Issuer/EntityID
+• Certificate
+
+Always test BEFORE enforcing.
+
+Enforcing broken SAML = everyone (including owners) gets locked out!</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-inner">
+    <h2>Quick Check</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">After enabling SAML SSO enforcement, a developer's git push using a PAT fails. What must the developer do?
+
+A) Generate a new PAT
+B) Authorize the PAT for SAML SSO
+C) Contact the org admin
+D) Re-install git
+
+Answer: B — PATs must be explicitly SAML-authorized after SSO enforcement.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-inner">
+    <h2>SAML Enforcement</h2>
+    <p class="body-text">When enforced, all org members must authenticate via IdP. Members without active SAML sessions are removed from the org. PATs and SSH keys must be SAML-authorized. OAuth Apps also need SAML authorization.</p>
+  </div>
+</div>
+<div class="slide" id="slide-8">
+  <div class="slide-inner">
+    <h2>What Needs SAML Authorization</h2>
+    <div class="key-card"><p class="body-text">After enforcement, these need authorization:
+✓ Personal Access Tokens (PATs)
+✓ SSH keys
+✓ OAuth Apps
+✓ GitHub Apps (automatically authorized)
+
+Authorize PATs/SSH keys:
+Settings → Developer settings (or SSH and GPG keys) → Authorize</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-9">
+  <div class="slide-inner">
+    <h2>SAML NameID</h2>
+    <p class="body-text">NameID is the primary identifier in SAML assertions. It must be: persistent (doesn't change), unique (one user per NameID), and stable (never updated). Best choices: employee ID, immutable username. Avoid: email (changes when names change).</p>
+  </div>
+</div>
+<div class="slide" id="slide-10">
+  <div class="slide-inner">
+    <h2>Exam Tip: NameID Immutability</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">NameID MUST be persistent and immutable.
+
+If NameID changes (e.g., email-based and user changes name):
+→ SAML link BREAKS
+→ User LOSES access
+→ Admin must re-link the identity
+
+Use employee IDs, not emails, as NameID.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-11">
+  <div class="slide-inner">
+    <h2>SAML Attributes</h2>
+    <p class="body-text">SAML assertions include attributes mapped to GitHub profile fields:
+• email → user's primary email
+• firstName → display name (first)
+• lastName → display name (last)
+• NameID → primary identifier (required)
+
+Configure attribute mapping in the IdP's GitHub application settings.</p>
+  </div>
+</div>
+<div class="slide" id="slide-12">
+  <div class="slide-inner">
+    <h2>Troubleshooting SAML</h2>
+    <p class="body-text">Common issues:
+1. Certificate expired → Update cert in GitHub org settings
+2. Clock skew > 5 min → Sync server clocks (NTP)
+3. Wrong NameID format → Check attribute mapping in IdP
+4. PAT not authorized → User authorizes in Settings
+5. User removed → Re-authenticate via IdP SSO</p>
+  </div>
+</div>
+<div class="slide" id="slide-13">
+  <div class="slide-inner">
+    <h2>Clock Skew in SAML</h2>
+    <div class="key-card"><p class="body-text">SAML assertions have a time validity window.
+
+If IdP clock and GitHub's clock differ by > ~5 minutes:
+→ Assertions appear 'expired' or 'not yet valid'
+→ Authentication fails intermittently
+
+Fix: Ensure both IdP servers and clients use NTP time sync.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-14">
+  <div class="slide-inner">
+    <h2>External Identities Management</h2>
+    <p class="body-text">View in: Org Settings → Security → Authentication security.
+
+Shows: GitHub username, linked NameID, SCIM external ID.
+
+Admin actions: Revoke a SAML identity (forces re-auth, removes from org if enforcement active).</p>
+  </div>
+</div>
+<div class="slide" id="slide-15">
+  <div class="slide-inner">
+    <h2>GHES SAML vs GHEC SAML</h2>
+    <p class="body-text">GHEC SAML: Configured per organization or enterprise. Available in web settings.
+
+GHES SAML: Configured in Management Console. Applies to the entire GHES instance (not per-org). One auth method at a time.</p>
+  </div>
+</div>
+<div class="slide" id="slide-16">
+  <div class="slide-inner">
+    <h2>Exam Tip: Org vs Enterprise SAML</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">GHEC: SAML can be org-level (different IdP per org) or enterprise-level (one IdP for all orgs).
+
+GHES: SAML is instance-wide — one IdP for all users on the GHES instance.
+
+EMU enterprises: SAML is always enterprise-level.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-17">
+  <div class="slide-inner">
+    <h2>SAML in GHEC — Organization Level</h2>
+    <div class="key-card"><p class="body-text">Standard GHEC org SAML:
+• Configure in Org Settings → Security → Auth security
+• Members link their personal accounts to SAML
+• Users can still have activity outside the org
+• Supports: Okta, Azure AD, ADFS, Ping, Google, and others</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-18">
+  <div class="slide-inner">
+    <h2>Final Quiz</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">SAML authentication is failing intermittently for remote employees. Investigation reveals the IdP server clock is 7 minutes ahead. What is the fix?
+
+A) Increase the certificate validity period
+B) Synchronize the IdP server clock using NTP
+C) Switch from email to employee ID as NameID
+D) Re-upload the SAML certificate in GitHub
+
+Answer: B — Clock skew > 5 minutes causes SAML validation failures. NTP sync fixes it.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-19">
+  <div class="slide-inner">
+    <h2>Day 5 Summary</h2>
+    <div class="summary-card">
+      <div class="summary-label">✅ Summary</div>
+      <p class="body-text">✅ SAML: IdP authenticates, GitHub trusts assertion
+✅ 3 required fields: SSO URL, Issuer, Certificate
+✅ Test before enforcing (or lock everyone out)
+✅ PATs/SSH keys need SAML authorization
+✅ NameID must be persistent and immutable
+✅ Clock skew > 5 min = intermittent failures
+
+Next: SCIM Provisioning & User Lifecycle →</p>
+    </div>
+  </div>
+</div>
+</div>
+<div class="bottom-bar">
+  <a class="home-btn" href="index.html">⌂</a>
+  <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+  <div class="progress-area">
+    <div class="slide-counter" id="counter">1 / 20</div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <button class="nav-btn" onclick="nextSlide()">Next →</button>
+  <button class="sound-btn" id="speak-btn" onclick="toggleSpeak()">🔈</button>
+  <button class="speed-btn active" id="speed-btn" onclick="cycleSpeed()">1×</button>
+  <button class="nav-btn" onclick="toggleAuto()" id="auto-btn">Auto <span class="auto-badge auto-off" id="auto-badge">Off</span></button>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const TOTAL = 20;
+let current = 0;
+let autoAdvance = false;
+let autoTimer = null;
+let speakEnabled = false;
+let speaking = false;
+let speeds = [0.8, 1.0, 1.2, 1.5];
+let speedIdx = 1;
+let synth = window.speechSynthesis;
+
+const narrations = ["Welcome to SAML SSO: Concepts & Configuration. Domain 2: User Identities & Authentication \u00b7 Week 2. Let's begin.", "What is SAML SSO?. Security Assertion Markup Language (SAML 2.0) is an XML-based open standard for exchanging authentication data between an Identity Provider (IdP) and a Service Provider (SP). GitHub is the SP. Users authenticate once with the IdP and get access to GitHub.", "Key concept: SAML Roles. Identity Provider (IdP). \u2192 Authenticates users, issues SAML assertions. \u2192 Examples: Okta, Azure AD, ADFS, Ping Identity, Google Workspace. . Service Provider (SP). \u2192 GitHub \u2014 trusts the IdP's assertions. \u2192 Does NOT authenticate users directly", "SAML SSO Flow. 1. User tries to access GitHub org resource. 2. GitHub redirects to IdP's SSO URL. 3. User authenticates with IdP (password + MFA). 4. IdP sends signed SAML assertion to GitHub. 5. GitHub validates signature using IdP certificate. 6. User gains access to GitHub resources", "Key concept: Three Required SAML Fields. 1. SAML SSO URL. \u2192 IdP's authentication endpoint URL. . 2. Issuer (EntityID). \u2192 Unique identifier for the IdP. . 3. Certificate (X.509). \u2192 IdP's public certificate for signature verification. . All three are required. Missing any one breaks SSO.", "Exam tip. Exam Tip: Required SAML Fields. SAML SSO requires exactly:. \u2022 SSO URL. \u2022 Issuer/EntityID. \u2022 Certificate. . Always test BEFORE enforcing.. . Enforcing broken SAML = everyone (including owners) gets locked out!", "Quick check. Quick Check. After enabling SAML SSO enforcement, a developer's git push using a PAT fails. What must the developer do?. . A) Generate a new PAT. B) Authorize the PAT for SAML SSO. C) Contact the org admin. D) Re-install git. . Answer: B \u2014 PATs must be explicitly SAML-authorized after SSO enforcement.", "SAML Enforcement. When enforced, all org members must authenticate via IdP. Members without active SAML sessions are removed from the org. PATs and SSH keys must be SAML-authorized. OAuth Apps also need SAML authorization.", "Key concept: What Needs SAML Authorization. After enforcement, these need authorization:. \u2713 Personal Access Tokens (PATs). \u2713 SSH keys. \u2713 OAuth Apps. \u2713 GitHub Apps (automatically authorized). . Authorize PATs/SSH keys:. Settings \u2192 Developer settings (or SSH and GPG keys) \u2192 Authorize", "SAML NameID. NameID is the primary identifier in SAML assertions. It must be: persistent (doesn't change), unique (one user per NameID), and stable (never updated). Best choices: employee ID, immutable username. Avoid: email (changes when names change).", "Exam tip. Exam Tip: NameID Immutability. NameID MUST be persistent and immutable.. . If NameID changes (e.g., email-based and user changes name):. \u2192 SAML link BREAKS. \u2192 User LOSES access. \u2192 Admin must re-link the identity. . Use employee IDs, not emails, as NameID.", "SAML Attributes. SAML assertions include attributes mapped to GitHub profile fields:. \u2022 email \u2192 user's primary email. \u2022 firstName \u2192 display name (first). \u2022 lastName \u2192 display name (last). \u2022 NameID \u2192 primary identifier (required). . Configure attribute mapping in the IdP's GitHub application settings.", "Troubleshooting SAML. Common issues:. 1. Certificate expired \u2192 Update cert in GitHub org settings. 2. Clock skew > 5 min \u2192 Sync server clocks (NTP). 3. Wrong NameID format \u2192 Check attribute mapping in IdP. 4. PAT not authorized \u2192 User authorizes in Settings. 5. User removed \u2192 Re-authenticate via IdP SSO", "Key concept: Clock Skew in SAML. SAML assertions have a time validity window.. . If IdP clock and GitHub's clock differ by > ~5 minutes:. \u2192 Assertions appear 'expired' or 'not yet valid'. \u2192 Authentication fails intermittently. . Fix: Ensure both IdP servers and clients use NTP time sync.", "External Identities Management. View in: Org Settings \u2192 Security \u2192 Authentication security.. . Shows: GitHub username, linked NameID, SCIM external ID.. . Admin actions: Revoke a SAML identity (forces re-auth, removes from org if enforcement active).", "GHES SAML vs GHEC SAML. GHEC SAML: Configured per organization or enterprise. Available in web settings.. . GHES SAML: Configured in Management Console. Applies to the entire GHES instance (not per-org). One auth method at a time.", "Exam tip. Exam Tip: Org vs Enterprise SAML. GHEC: SAML can be org-level (different IdP per org) or enterprise-level (one IdP for all orgs).. . GHES: SAML is instance-wide \u2014 one IdP for all users on the GHES instance.. . EMU enterprises: SAML is always enterprise-level.", "Key concept: SAML in GHEC \u2014 Organization Level. Standard GHEC org SAML:. \u2022 Configure in Org Settings \u2192 Security \u2192 Auth security. \u2022 Members link their personal accounts to SAML. \u2022 Users can still have activity outside the org. \u2022 Supports: Okta, Azure AD, ADFS, Ping, Google, and others", "Quick check. Final Quiz. SAML authentication is failing intermittently for remote employees. Investigation reveals the IdP server clock is 7 minutes ahead. What is the fix?. . A) Increase the certificate validity period. B) Synchronize the IdP server clock using NTP. C) Switch from email to employee ID as NameID. D) Re-upload the SAML certificate in GitHub. . Answer: B \u2014 Clock skew > 5 minutes causes SAML validation failures. NTP sync fixes it.", "Summary. Day 5 Summary. \u2705 SAML: IdP authenticates, GitHub trusts assertion. \u2705 3 required fields: SSO URL, Issuer, Certificate. \u2705 Test before enforcing (or lock everyone out). \u2705 PATs/SSH keys need SAML authorization. \u2705 NameID must be persistent and immutable. \u2705 Clock skew > 5 min = intermittent failures. . Next: SCIM Provisioning & User Lifecycle \u2192"];
+
+function startPresentation(){
+  document.getElementById('start-overlay').style.display='none';
+  speakEnabled = true;
+  document.getElementById('speak-btn').textContent = '🔊';
+  document.getElementById('speak-btn').classList.add('speaking');
+  showSlide(0);
+  speakSlide(0);
+}
+
+function showSlide(n){
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  current = n;
+  document.getElementById('counter').textContent = (n+1)+' / '+TOTAL;
+  document.getElementById('prog').style.width = ((n+1)/TOTAL*100)+'%';
+  if(autoTimer) clearTimeout(autoTimer);
+  if(autoAdvance && n < TOTAL-1){
+    const duration = Math.max(8000, (narrations[n]||'').split(' ').length * 60000 / (speeds[speedIdx] * 150) + 2000);
+    autoTimer = setTimeout(()=>nextSlide(), duration);
+  }
+}
+
+function speakSlide(n){
+  if(!speakEnabled) return;
+  synth.cancel();
+  const text = narrations[n] || '';
+  if(!text) return;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = speeds[speedIdx];
+  utt.pitch = 1;
+  utt.lang = 'en-US';
+  utt.onstart = ()=>{ speaking=true; document.getElementById('speak-btn').textContent='🔊'; };
+  utt.onend = ()=>{ speaking=false; };
+  synth.speak(utt);
+}
+
+function nextSlide(){
+  if(current < TOTAL-1){
+    showSlide(current+1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function prevSlide(){
+  synth.cancel();
+  if(current > 0){
+    showSlide(current-1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function toggleSpeak(){
+  speakEnabled = !speakEnabled;
+  const btn = document.getElementById('speak-btn');
+  if(speakEnabled){
+    btn.textContent='🔊'; btn.classList.add('speaking');
+    speakSlide(current);
+  } else {
+    btn.textContent='🔈'; btn.classList.remove('speaking');
+    synth.cancel();
+  }
+}
+function cycleSpeed(){
+  speedIdx = (speedIdx+1) % speeds.length;
+  const labels = ['0.8×','1×','1.2×','1.5×'];
+  document.getElementById('speed-btn').textContent = labels[speedIdx];
+  if(speaking && speakEnabled) speakSlide(current);
+}
+function toggleAuto(){
+  autoAdvance = !autoAdvance;
+  const badge = document.getElementById('auto-badge');
+  badge.textContent = autoAdvance ? 'On' : 'Off';
+  badge.className = 'auto-badge ' + (autoAdvance ? 'auto-on' : 'auto-off');
+  if(autoAdvance) showSlide(current);
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+  if(e.key===' ') toggleSpeak();
+});
+let ts = null;
+document.addEventListener('touchstart', e=>{ ts = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(ts===null) return;
+  const diff = ts - e.changedTouches[0].clientX;
+  if(Math.abs(diff)>50){ diff>0?nextSlide():prevSlide(); }
+  ts=null;
+});
+</script>
+</body>
+</html>

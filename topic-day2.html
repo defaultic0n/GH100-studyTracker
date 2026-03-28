@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2: Managing GitHub Enterprise Cloud — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--teal2:#14b8a6;--text:#e6edf3;--text2:#8b949e;--border:#30363d;--purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px}
+.nav-left{display:flex;align-items:center;gap:12px}.nav-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:12px;padding:3px 8px;border-radius:20px}
+.nav-title{font-weight:600;font-size:14px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-family:monospace;font-size:18px;font-weight:700;color:var(--teal)}.timer.warning{color:var(--amber)}
+.progress-bar{position:fixed;top:56px;left:0;right:0;height:3px;background:var(--border);z-index:99}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .3s}
+.hero{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a2332 100%);border-bottom:1px solid var(--border);padding:48px 24px 40px;text-align:center}
+.hero-domain{color:var(--teal);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-family:"Playfair Display",serif;font-size:clamp(24px,5vw,40px);font-weight:700;line-height:1.2;margin-bottom:16px}
+.hero-meta{color:var(--text2);font-size:14px}main{max-width:800px;margin:0 auto;padding:32px 20px 120px}
+.content-section{margin-bottom:48px;padding:32px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden}
+.content-section::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+.section-number{font-size:64px;font-weight:900;color:var(--border);position:absolute;top:16px;right:20px;line-height:1;font-family:"Playfair Display",serif}
+.content-section h2{font-family:"Playfair Display",serif;font-size:22px;margin-bottom:16px;color:var(--teal)}
+.section-body{line-height:1.8;color:#cdd5de;font-size:15px}.section-body p{margin-bottom:12px}
+.section-body ul,.section-body ol{margin:12px 0 12px 24px}.section-body li{margin-bottom:8px}
+.section-body strong{color:var(--text)}.section-body code{background:var(--bg3);color:var(--teal);padding:2px 6px;border-radius:4px;font-size:13px;font-family:monospace}
+.highlight{display:inline-block;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--teal);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;margin:0 4px 8px 0}
+.def-box{background:var(--bg3);border-left:3px solid var(--blue);padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.def-term{font-weight:700;color:var(--blue);display:block;margin-bottom:4px}.def-body{font-size:14px;color:var(--text2);line-height:1.6}
+.exam-tip{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:14px 16px;border-radius:8px;margin-top:16px;font-size:14px;color:#fde68a}
+.tip-icon{margin-right:8px}
+.quiz-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:32px;margin-top:48px}
+.quiz-section h2{font-family:"Playfair Display",serif;font-size:24px;color:var(--teal);margin-bottom:24px}
+.quiz-item{margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}.quiz-item:last-of-type{border-bottom:none}
+.quiz-q{font-size:15px;font-weight:500;margin-bottom:12px;line-height:1.6}.options{display:flex;flex-direction:column;gap:8px}
+.opt-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;text-align:left;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;transition:all .2s}
+.opt-btn:hover:not([disabled]){border-color:var(--teal);color:var(--teal)}.opt-btn.correct{background:rgba(52,211,153,.15);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:rgba(248,113,113,.15);border-color:var(--coral);color:var(--coral)}
+.feedback{padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;margin-top:8px}
+.feedback.correct{background:rgba(52,211,153,.1);color:var(--green)}.feedback.wrong{background:rgba(248,113,113,.1);color:var(--coral)}
+.explanation{background:var(--bg3);padding:12px 14px;border-radius:8px;font-size:13px;color:var(--text2);margin-top:8px;line-height:1.6}
+.quiz-score{text-align:center;padding:24px;background:var(--bg3);border-radius:8px;margin-top:20px;display:none}
+.quiz-score .score-num{font-size:48px;font-weight:900;color:var(--teal);font-family:"Playfair Display",serif}
+.done-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(13,17,23,.97);border-top:1px solid var(--border);padding:16px 20px;display:flex;gap:12px;justify-content:center;backdrop-filter:blur(12px);z-index:100}
+.btn{padding:12px 24px;border-radius:8px;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--teal);color:#0d1117}.btn-primary:hover{background:var(--teal2)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-done{background:var(--green);color:#0d1117}.btn-done.marked{background:var(--bg3);color:var(--green);border:1px solid var(--green)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+</style></head><body>
+<nav><div class="nav-left"><span class="nav-badge">Day 2</span><span class="nav-title">Managing GitHub Enterprise Cloud</span></div><div class="timer" id="timer">30:00</div></nav>
+<div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+<div class="hero"><div class="hero-domain">Domain 1: Support GitHub Enterprise</div><h1>Managing GitHub Enterprise Cloud</h1><p class="hero-meta">📖 Reading Session &nbsp;·&nbsp; 30 minutes &nbsp;·&nbsp; 5 sections + quiz</p></div>
+<main>
+<section class="content-section" id="section-1">
+  <div class="section-number">01</div>
+  <h2>Managing GitHub Enterprise Cloud Organizations</h2>
+  <span class="highlight">organization owners</span><span class="highlight">enterprise owners</span><span class="highlight">managed organizations</span><span class="highlight">policy inheritance</span>
+  <div class="section-body"><p>GitHub Enterprise Cloud organizes users into <strong>Organizations</strong> — shared accounts for collaboration. Admins manage orgs at both org and enterprise levels.</p><p><strong>Organization owners</strong> have the highest permissions within an org: add/remove members, manage teams, configure security, manage billing. <strong>Enterprise owners</strong> supersede org owners — they manage ALL organizations, set enterprise-wide policies, and view a unified audit log.</p><p>Enterprise owners can <strong>force-install</strong> GitHub Apps across all organizations and set baseline policies org owners cannot override.</p></div>
+  <div class="def-box"><span class="def-term">Organization Owner</span><span class="def-body">Highest permission within an org — manages all org settings, members, and repositories.</span></div><div class="def-box"><span class="def-term">Enterprise Owner</span><span class="def-body">Manages all organizations in an enterprise, sets enterprise-wide policies, views unified audit log.</span></div><div class="def-box"><span class="def-term">Managed Organization</span><span class="def-body">An org within an enterprise account, subject to enterprise-level policies.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Enterprise owners override org-level settings through enterprise policies. Hierarchy: Enterprise Owner > Org Owner > Team Maintainer > Member.</div>
+</section>
+<section class="content-section" id="section-2">
+  <div class="section-number">02</div>
+  <h2>Enterprise Policies</h2>
+  <span class="highlight">enabled for all orgs</span><span class="highlight">disabled for all orgs</span><span class="highlight">no policy</span><span class="highlight">base permissions</span>
+  <div class="section-body"><p>Enterprise policies enforce consistent settings across all organizations. Three states:</p><ul><li><strong>Enabled for all organizations</strong> — forces setting ON; org owners cannot disable</li><li><strong>Disabled for all organizations</strong> — forces setting OFF; org owners cannot enable</li><li><strong>No policy</strong> — org owners manage this setting themselves</li></ul><p>Common policies: repository creation, base repo permissions, team creation, private repo forking, and required 2FA. The <strong>base permission</strong> policy sets the minimum permission all org members have for org repos.</p></div>
+  <div class="def-box"><span class="def-term">Enterprise Policy</span><span class="def-body">A setting by enterprise owners that applies uniformly to all organizations.</span></div><div class="def-box"><span class="def-term">Base Permission</span><span class="def-body">Default permission all org members receive for org repos: None, Read, Write, or Admin.</span></div><div class="def-box"><span class="def-term">No Policy State</span><span class="def-body">Enterprise policy is unset; individual orgs configure the setting themselves.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Know the three policy states. 'No policy' means org owners decide. This three-state model is frequently tested.</div>
+</section>
+<section class="content-section" id="section-3">
+  <div class="section-number">03</div>
+  <h2>Enterprise Audit Logs</h2>
+  <span class="highlight">audit log</span><span class="highlight">log streaming</span><span class="highlight">6 months retention</span><span class="highlight">3 months git events</span>
+  <div class="section-body"><p>The enterprise audit log records all security-relevant events across your enterprise. Access at Enterprise Settings → Audit Log.</p><p>Key categories: <strong>repo</strong> (create, delete, transfer), <strong>org</strong> (member changes, team events), <strong>business</strong> (enterprise settings), <strong>authentication</strong> (SSO, 2FA events).</p><p><strong>Retention:</strong> Web events = 6 months, Git events = 3 months. <strong>Log streaming</strong> sends events in real-time to AWS S3, Azure Blob, Datadog, Splunk, and others for extended retention.</p></div>
+  <div class="def-box"><span class="def-term">Audit Log</span><span class="def-body">Record of security-relevant actions in an enterprise, organization, or repository.</span></div><div class="def-box"><span class="def-term">Log Streaming</span><span class="def-body">Real-time forwarding of audit events to external SIEM or storage.</span></div><div class="def-box"><span class="def-term">Retention</span><span class="def-body">GHEC: 6 months web events, 3 months Git events.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> GHEC audit log: 6 months web, 3 months Git. Use log streaming for longer retention. This numbers distinction is frequently tested.</div>
+</section>
+<section class="content-section" id="section-4">
+  <div class="section-number">04</div>
+  <h2>Managing Outside Collaborators</h2>
+  <span class="highlight">outside collaborators</span><span class="highlight">fork policy</span><span class="highlight">repository visibility</span><span class="highlight">non-member access</span>
+  <div class="section-body"><p><strong>Outside collaborators</strong> have access to specific repositories but are NOT org members. They don't appear in org member lists but can access private repos if explicitly invited.</p><ul><li>Only access repos they're explicitly invited to</li><li>Do NOT appear in org member lists</li><li>Removing from org removes all repo access</li><li>Can be converted to full org members</li><li>Enterprise policy can block orgs from inviting outside collaborators</li></ul></div>
+  <div class="def-box"><span class="def-term">Outside Collaborator</span><span class="def-body">User with repo access who is not an org member — per-repo access only.</span></div><div class="def-box"><span class="def-term">Fork Policy</span><span class="def-body">Setting controlling whether private/internal repos can be forked.</span></div><div class="def-box"><span class="def-term">Repository Visibility</span><span class="def-body">Public, Private, or Internal (org-visible, GHEC/GHES only).</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Outside collaborators are NOT org members. They access specific repos only. Enterprise policy can block this entirely.</div>
+</section>
+<section class="content-section" id="section-5">
+  <div class="section-number">05</div>
+  <h2>Enterprise-Wide Security Settings</h2>
+  <span class="highlight">required 2FA</span><span class="highlight">IP allow lists</span><span class="highlight">SSH certificate authorities</span><span class="highlight">member removal</span>
+  <div class="section-body"><p><strong>Required 2FA:</strong> Enterprise owners can mandate 2FA for all members. Users without it are automatically <strong>removed</strong> from organizations (not suspended). They receive email notification before removal and can rejoin after enabling 2FA.</p><p><strong>IP Allow Lists:</strong> Restrict GitHub access to specific IP ranges or CIDR blocks. Can be enterprise-wide or per-org.</p><p><strong>SSH Certificate Authorities:</strong> Upload SSH CAs so members use SSH certificates instead of static keys — certificates can include expiry and restrict repo access.</p></div>
+  <div class="def-box"><span class="def-term">Required 2FA</span><span class="def-body">Enterprise policy forcing all org members to have 2FA enabled.</span></div><div class="def-box"><span class="def-term">IP Allow List</span><span class="def-body">Approved IP ranges that can access enterprise or org resources.</span></div><div class="def-box"><span class="def-term">SSH Certificate Authority</span><span class="def-body">CA managed by enterprise; members use short-lived certificates instead of static SSH keys.</span></div>
+  <div class="exam-tip"><span class="tip-icon">🎯</span><strong>Exam Tip:</strong> Required 2FA non-compliance: users are REMOVED from the organization, not suspended. They can rejoin after enabling 2FA. This specific behavior is tested.</div>
+</section>
+<div class="quiz-section"><h2>📝 Session Quiz</h2>
+<div class="quiz-item" id="quiz-0">
+  <p class="quiz-q"><strong>Q1.</strong> An enterprise owner wants to prevent org owners from changing base repository permissions. What should they do?</p>
+  <div class="options"><button class="opt-btn" data-qi="0" data-oi="0" onclick="checkAnswer(0,0,1)">Send a policy memo</button><button class="opt-btn" data-qi="0" data-oi="1" onclick="checkAnswer(0,1,1)">Set an enterprise policy for base permissions</button><button class="opt-btn" data-qi="0" data-oi="2" onclick="checkAnswer(0,2,1)">Use branch protection rules</button><button class="opt-btn" data-qi="0" data-oi="3" onclick="checkAnswer(0,3,1)">Configure SAML SSO</button></div>
+  <div class="feedback" id="fb-0" style="display:none"></div>
+  <div class="explanation" id="exp-0" style="display:none"><strong>Explanation:</strong> Enterprise policies allow enterprise owners to enforce settings across all organizations, preventing org owners from changing them.</div>
+</div>
+<div class="quiz-item" id="quiz-1">
+  <p class="quiz-q"><strong>Q2.</strong> How long does GHEC retain web audit log events by default?</p>
+  <div class="options"><button class="opt-btn" data-qi="1" data-oi="0" onclick="checkAnswer(1,0,2)">30 days</button><button class="opt-btn" data-qi="1" data-oi="1" onclick="checkAnswer(1,1,2)">3 months</button><button class="opt-btn" data-qi="1" data-oi="2" onclick="checkAnswer(1,2,2)">6 months</button><button class="opt-btn" data-qi="1" data-oi="3" onclick="checkAnswer(1,3,2)">1 year</button></div>
+  <div class="feedback" id="fb-1" style="display:none"></div>
+  <div class="explanation" id="exp-1" style="display:none"><strong>Explanation:</strong> GHEC retains web audit events for 6 months. Git events are retained for 3 months. Log streaming extends this externally.</div>
+</div>
+<div class="quiz-item" id="quiz-2">
+  <p class="quiz-q"><strong>Q3.</strong> What happens when required 2FA is enforced and a member doesn't have 2FA enabled?</p>
+  <div class="options"><button class="opt-btn" data-qi="2" data-oi="0" onclick="checkAnswer(2,0,1)">Account is suspended</button><button class="opt-btn" data-qi="2" data-oi="1" onclick="checkAnswer(2,1,1)">User is removed from the org</button><button class="opt-btn" data-qi="2" data-oi="2" onclick="checkAnswer(2,2,1)">Repos are locked</button><button class="opt-btn" data-qi="2" data-oi="3" onclick="checkAnswer(2,3,1)">Warning email only</button></div>
+  <div class="feedback" id="fb-2" style="display:none"></div>
+  <div class="explanation" id="exp-2" style="display:none"><strong>Explanation:</strong> Users without 2FA are automatically REMOVED from organizations — not suspended. They can rejoin after enabling 2FA.</div>
+</div>
+<div class="quiz-item" id="quiz-3">
+  <p class="quiz-q"><strong>Q4.</strong> What is an 'outside collaborator' in GitHub?</p>
+  <div class="options"><button class="opt-btn" data-qi="3" data-oi="0" onclick="checkAnswer(3,0,1)">User from external org with enterprise access</button><button class="opt-btn" data-qi="3" data-oi="1" onclick="checkAnswer(3,1,1)">Non-member with access to specific repositories</button><button class="opt-btn" data-qi="3" data-oi="2" onclick="checkAnswer(3,2,1)">Guest with read-only access to all org repos</button><button class="opt-btn" data-qi="3" data-oi="3" onclick="checkAnswer(3,3,1)">Contractor with temporary account</button></div>
+  <div class="feedback" id="fb-3" style="display:none"></div>
+  <div class="explanation" id="exp-3" style="display:none"><strong>Explanation:</strong> Outside collaborators have access to specific repos but are NOT org members. They don't appear in membership lists.</div>
+</div>
+<div class="quiz-item" id="quiz-4">
+  <p class="quiz-q"><strong>Q5.</strong> Which log streaming destinations are supported by GHEC audit logs?</p>
+  <div class="options"><button class="opt-btn" data-qi="4" data-oi="0" onclick="checkAnswer(4,0,1)">Only Splunk and Datadog</button><button class="opt-btn" data-qi="4" data-oi="1" onclick="checkAnswer(4,1,1)">AWS S3, Azure Blob, Datadog, Splunk, and others</button><button class="opt-btn" data-qi="4" data-oi="2" onclick="checkAnswer(4,2,1)">Only AWS S3</button><button class="opt-btn" data-qi="4" data-oi="3" onclick="checkAnswer(4,3,1)">GitHub does not support log streaming</button></div>
+  <div class="feedback" id="fb-4" style="display:none"></div>
+  <div class="explanation" id="exp-4" style="display:none"><strong>Explanation:</strong> GHEC audit log streaming supports multiple destinations including AWS S3, Azure Blob, Datadog, and Splunk.</div>
+</div>
+<div class="quiz-score" id="quiz-score"><div class="score-num" id="score-num">0/5</div><p style="color:var(--text2);margin-top:8px">Review missed topics before moving on!</p></div>
+<button class="btn btn-primary" style="margin-top:20px;width:100%" onclick="submitQuiz()">Submit Quiz</button>
+</div></main>
+<div class="done-bar">
+  <a href="index.html" class="btn btn-secondary">← Dashboard</a>
+  <a href="topic-day2-slides.html" class="btn btn-secondary">▶ Slides</a>
+  <button class="btn btn-done" id="done-btn" onclick="markDone()">✓ Mark Complete</button>
+</div>
+<script>
+let seconds=1800;
+const timerEl=document.getElementById("timer"),progressEl=document.getElementById("progress");
+function fmt(s){return Math.floor(s/60).toString().padStart(2,"0")+":"+("0"+(s%60)).slice(-2)}
+timerEl.textContent=fmt(seconds);
+setInterval(()=>{seconds--;timerEl.textContent=fmt(seconds);timerEl.className="timer"+(seconds<300?" warning":"");progressEl.style.width=((1800-seconds)/1800*100)+"%";if(seconds<=0)timerEl.textContent="00:00"},1000);
+const answers={};const correct=[1, 2, 1, 1, 1];
+function checkAnswer(qi,oi,ca){
+  if(answers[qi]!==undefined)return;answers[qi]=oi;
+  document.querySelectorAll('[data-qi="'+qi+'"]').forEach(b=>{b.disabled=true;if(+b.dataset.oi===ca)b.classList.add("correct");else if(+b.dataset.oi===oi)b.classList.add("wrong")});
+  const fb=document.getElementById("fb-"+qi);fb.style.display="block";fb.className="feedback "+(oi===ca?"correct":"wrong");fb.textContent=oi===ca?"✓ Correct!":"✗ Incorrect";
+  document.getElementById("exp-"+qi).style.display="block";
+}
+function submitQuiz(){
+  let score=0;for(let i=0;i<5;i++)if(answers[i]===correct[i])score++;
+  const sc=document.getElementById("quiz-score");sc.style.display="block";
+  document.getElementById("score-num").textContent=score+"/5";sc.scrollIntoView({behavior:"smooth"});
+  localStorage.setItem("gh100-quiz-day2",score+"/5");
+}
+function markDone(){localStorage.setItem("gh100-done-day2","1");const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}
+window.addEventListener("load",()=>{if(localStorage.getItem("gh100-done-day2")==="1"){const btn=document.getElementById("done-btn");btn.textContent="✓ Completed!";btn.classList.add("marked")}});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

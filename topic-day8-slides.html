@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 8 Slides: Enterprise Managed Users (EMUs) & Auth Tokens — GH-100</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;
+  --teal:#2dd4bf;--teal-dim:#1a9485;
+  --purple:#a78bfa;--blue:#60a5fa;--amber:#fbbf24;--green:#34d399;--coral:#f87171;
+  --accent:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100vh;overflow:hidden;user-select:none;}
+.overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;gap:20px;padding:20px;}
+.overlay-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;text-align:center;}
+.overlay-sub{color:var(--text2);text-align:center;font-size:14px;max-width:400px;line-height:1.6;}
+.overlay-btn{background:var(--accent);color:#000;font-weight:700;font-size:16px;padding:14px 36px;border:none;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.slides-container{position:relative;width:100%;height:100%;}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:0;}
+.slide.active{display:flex;}
+.slide-inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 24px;max-width:700px;margin:0 auto;width:100%;}
+.slide-type-title .slide-inner{align-items:center;text-align:center;}
+.slide-type-title .slide-day{font-size:80px;font-family:'Playfair Display',serif;font-weight:700;color:var(--accent);opacity:0.15;line-height:1;margin-bottom:-20px;}
+.slide-type-title h1{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,42px);font-weight:700;margin-bottom:10px;}
+.slide-type-title .sub{font-size:14px;color:var(--text2);}
+h2{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,28px);font-weight:700;margin-bottom:18px;line-height:1.2;}
+h2 .accent{color:var(--accent);}
+.body-text{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:var(--text2);white-space:pre-line;}
+.key-card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:8px;padding:18px;}
+.key-card .body-text{color:var(--text);}
+.tip-card{background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.3);border-radius:8px;padding:18px;}
+.tip-label{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.quiz-label{font-size:11px;font-weight:700;color:var(--amber);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.summary-label{font-size:11px;font-weight:700;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;height:56px;background:rgba(13,17,23,0.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:100;}
+.nav-btn{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;white-space:nowrap;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.progress-area{flex:1;display:flex;flex-direction:column;gap:4px;}
+.slide-counter{font-size:11px;color:var(--text2);text-align:center;}
+.progress-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);transition:width 0.3s;border-radius:2px;}
+.speed-btn{padding:6px 10px;border-radius:6px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.speed-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(45,212,191,0.1);}
+.sound-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;}
+.sound-btn.speaking{border-color:var(--accent);color:var(--accent);}
+.home-btn{padding:8px 12px;border-radius:8px;font-size:13px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;text-decoration:none;display:flex;align-items:center;}
+.auto-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-left:4px;}
+.auto-on{background:rgba(45,212,191,0.2);color:var(--teal);}
+.auto-off{background:var(--bg3);color:var(--text2);}
+</style>
+</head>
+<body>
+<div class="overlay" id="start-overlay">
+  <div style="font-size:48px">🎓</div>
+  <div class="overlay-title">Day 8 Slides<br><span style="color:var(--accent)">Enterprise Managed Users (EMUs) & Auth Tokens</span></div>
+  <div class="overlay-sub">20 slides with voice narration. Tap Start to begin. Audio will be enabled.</div>
+  <button class="overlay-btn" onclick="startPresentation()">▶ Start Slides</button>
+  <a href="topic-day8.html" style="color:var(--text2);font-size:13px;text-decoration:underline;">← Back to Reading</a>
+</div>
+<div class="slides-container" id="slides-container">
+<div class="slide slide-type-title" id="slide-0">
+  <div class="slide-inner">
+    <div class="slide-day">8</div>
+    <h1>Enterprise Managed Users (EMUs) & Auth Tokens</h1>
+    <p class="sub">Domain 2: User Identities & Authentication · Week 2</p>
+  </div>
+</div>
+<div class="slide" id="slide-1">
+  <div class="slide-inner">
+    <h2>Enterprise Managed Users (EMUs)</h2>
+    <p class="body-text">EMU is a GHEC configuration where all user accounts are created and OWNED by the enterprise — not by individuals. Every account is provisioned via SCIM. Users cannot have activity outside the enterprise. Full corporate control over identity.</p>
+  </div>
+</div>
+<div class="slide" id="slide-2">
+  <div class="slide-inner">
+    <h2>EMU Username Format</h2>
+    <div class="key-card"><p class="body-text">All EMU usernames follow this pattern:
+{shortname}_{enterprise_shortcode}
+
+Example: jsmith_acmecorp
+
+The enterprise shortcode is set at enterprise creation and CANNOT be changed later. This is your permanent brand identifier for all user accounts.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-3">
+  <div class="slide-inner">
+    <h2>Exam Tip: EMU Key Restrictions</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">EMU users CANNOT:
+✗ Create public repositories
+✗ Interact with external GitHub content
+✗ Join organizations outside the enterprise
+✗ Have a separate personal GitHub identity
+✗ Fork enterprise repos to personal accounts
+
+EMU = fully isolated, fully controlled.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-4">
+  <div class="slide-inner">
+    <h2>EMU vs Standard GHEC</h2>
+    <p class="body-text">Standard GHEC:
+• Users have personal GitHub.com accounts
+• SAML links their account to the enterprise
+• Can contribute to public repos outside
+• If they leave: account persists
+
+EMU:
+• Enterprise owns and creates all accounts
+• Fully isolated to the enterprise
+• If deprovisioned: account suspended, all in enterprise</p>
+  </div>
+</div>
+<div class="slide" id="slide-5">
+  <div class="slide-inner">
+    <h2>Quick Check</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">Can an EMU enterprise be created by converting an existing GHEC enterprise?
+
+A) Yes, in enterprise settings
+B) Yes, with GitHub Support assistance
+C) No — EMU requires a brand new enterprise
+D) Yes, but only if SCIM is already configured
+
+Answer: C — EMU enterprises must be created new. Existing enterprises cannot be converted.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-6">
+  <div class="slide-inner">
+    <h2>EMU Setup Process</h2>
+    <p class="body-text">1. Create a NEW GitHub Enterprise Cloud enterprise
+2. Configure SAML SSO at enterprise level
+3. Create a 'Setup User' account for SCIM
+4. Configure SCIM in the IdP using the Setup User token
+5. Begin provisioning users from the IdP
+6. All subsequent users come from IdP via SCIM</p>
+  </div>
+</div>
+<div class="slide" id="slide-7">
+  <div class="slide-inner">
+    <h2>The EMU Setup User</h2>
+    <div class="key-card"><p class="body-text">A special account used only to configure SCIM provisioning.
+
+• Has a specific username format
+• Used to generate the SCIM bearer token
+• Should NOT be used for regular admin tasks
+• After SCIM is running, use regular provisioned enterprise owners
+• Treat like a service account: secure, audited</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-8">
+  <div class="slide-inner">
+    <h2>Supported IdPs for EMU</h2>
+    <p class="body-text">EMU SCIM provisioning is supported with:
+• Azure Active Directory (Azure AD / Entra ID)
+• Okta
+• PingFederate
+
+Other IdPs: use SCIM protocol with manual configuration (limited support).</p>
+  </div>
+</div>
+<div class="slide" id="slide-9">
+  <div class="slide-inner">
+    <h2>Personal Access Tokens (PATs)</h2>
+    <p class="body-text">PATs are credentials for API access and git operations.
+
+Classic PAT: broad scope-based, no mandatory expiry.
+Fine-grained PAT: repository-specific permissions, mandatory expiry, org approval workflow.
+
+Enterprise policy can: restrict PAT types, set max expiry, require approval.</p>
+  </div>
+</div>
+<div class="slide" id="slide-10">
+  <div class="slide-inner">
+    <h2>Classic vs Fine-grained PAT</h2>
+    <div class="key-card"><p class="body-text">Classic PAT:
+• Scope-based (repo, admin:org, etc.)
+• No expiry by default
+• Access to all repos user can access
+
+Fine-grained PAT:
+• Specific repo(s) only
+• Mandatory expiry
+• Org-level approval option
+• More secure and auditable</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-11">
+  <div class="slide-inner">
+    <h2>Exam Tip: PAT Policy Controls</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">Enterprise/org admins can:
+• Require fine-grained PATs (block classic)
+• Set maximum expiry duration
+• Require org approval for fine-grained PATs
+• See all PATs used against the org
+• Revoke PATs that violate policy
+
+This is a security control, not just a suggestion.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-12">
+  <div class="slide-inner">
+    <h2>OAuth Apps vs GitHub Apps</h2>
+    <p class="body-text">OAuth App: Authenticates AS a user. Inherits all user permissions. No fine-grained control. Legacy approach.
+
+GitHub App: Has its OWN identity. Specific permissions per resource. Installed at org/repo level. Modern, recommended approach.</p>
+  </div>
+</div>
+<div class="slide" id="slide-13">
+  <div class="slide-inner">
+    <h2>GitHub App Advantages</h2>
+    <div class="key-card"><p class="body-text">GitHub Apps:
+✓ Own identity (not a user's identity)
+✓ Granular permissions (read-only on specific repos)
+✓ Org-level installation and management
+✓ Shorter-lived tokens (installation tokens)
+✓ Not affected by user leaving the org
+✓ Rate limits apply per app, not per user</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-14">
+  <div class="slide-inner">
+    <h2>SSH Keys & Deploy Keys</h2>
+    <p class="body-text">User SSH key: tied to a user, can access all their repos. In SAML org: must be SAML-authorized.
+
+Deploy key: tied to a specific REPO, not a user. Read-only or read/write. Ideal for CI/CD systems. Does NOT need SAML authorization.</p>
+  </div>
+</div>
+<div class="slide" id="slide-15">
+  <div class="slide-inner">
+    <h2>Exam Tip: Deploy Key Use Case</h2>
+    <div class="tip-card">
+      <div class="tip-label">🎯 Exam Tip</div>
+      <p class="body-text">When to use a deploy key:
+• CI/CD pipeline needs access to one specific repo
+• Access should NOT be tied to a user account
+• Read-only access is sufficient (preferred)
+
+Deploy keys are NOT tied to users and don't need SAML authorization.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-16">
+  <div class="slide-inner">
+    <h2>SSH Certificates</h2>
+    <div class="key-card"><p class="body-text">SSH Certificate Authority registered with GitHub enables:
+• Centralized SSH access management
+• No individual key management per user
+• Certificates issued by corporate CA
+• Automatic expiry and rotation
+• Available in GHEC and GHES
+
+Enterprise admins manage the CA registration.</p></div>
+  </div>
+</div>
+<div class="slide" id="slide-17">
+  <div class="slide-inner">
+    <h2>Final Quiz</h2>
+    <div class="quiz-card">
+      <div class="quiz-label">✍️ Quick Check</div>
+      <p class="body-text">A CI/CD system needs read-only git access to one private repo without tying it to a user account. What is best?
+
+A) Classic PAT with repo scope
+B) Fine-grained PAT for that repo
+C) Deploy key on the repository
+D) GitHub App installation
+
+Answer: C — Deploy keys are repo-specific, not user-tied, and can be read-only. Perfect for this use case.</p>
+    </div>
+  </div>
+</div>
+<div class="slide" id="slide-18">
+  <div class="slide-inner">
+    <h2>Day 8 Summary</h2>
+    <div class="summary-card">
+      <div class="summary-label">✅ Summary</div>
+      <p class="body-text">✅ EMU = enterprise-owned accounts, fully isolated
+✅ EMU = new enterprise only, cannot convert
+✅ Fine-grained PAT = repo-specific, expiry required
+✅ GitHub App = own identity, more secure than OAuth App
+✅ Deploy key = repo-specific SSH, not user-tied
+✅ EMU setup uses a special 'Setup User' for SCIM
+
+Week 2 Complete! Next: Week 3 — Access & Permissions →</p>
+    </div>
+  </div>
+</div>
+</div>
+<div class="bottom-bar">
+  <a class="home-btn" href="index.html">⌂</a>
+  <button class="nav-btn" onclick="prevSlide()">← Prev</button>
+  <div class="progress-area">
+    <div class="slide-counter" id="counter">1 / 19</div>
+    <div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+  </div>
+  <button class="nav-btn" onclick="nextSlide()">Next →</button>
+  <button class="sound-btn" id="speak-btn" onclick="toggleSpeak()">🔈</button>
+  <button class="speed-btn active" id="speed-btn" onclick="cycleSpeed()">1×</button>
+  <button class="nav-btn" onclick="toggleAuto()" id="auto-btn">Auto <span class="auto-badge auto-off" id="auto-badge">Off</span></button>
+</div>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+const TOTAL = 19;
+let current = 0;
+let autoAdvance = false;
+let autoTimer = null;
+let speakEnabled = false;
+let speaking = false;
+let speeds = [0.8, 1.0, 1.2, 1.5];
+let speedIdx = 1;
+let synth = window.speechSynthesis;
+
+const narrations = ["Welcome to Enterprise Managed Users (EMUs) & Auth Tokens. Domain 2: User Identities & Authentication \u00b7 Week 2. Let's begin.", "Enterprise Managed Users (EMUs). EMU is a GHEC configuration where all user accounts are created and OWNED by the enterprise \u2014 not by individuals. Every account is provisioned via SCIM. Users cannot have activity outside the enterprise. Full corporate control over identity.", "Key concept: EMU Username Format. All EMU usernames follow this pattern:. {shortname}_{enterprise_shortcode}. . Example: jsmith_acmecorp. . The enterprise shortcode is set at enterprise creation and CANNOT be changed later. This is your permanent brand identifier for all user accounts.", "Exam tip. Exam Tip: EMU Key Restrictions. EMU users CANNOT:. \u2717 Create public repositories. \u2717 Interact with external GitHub content. \u2717 Join organizations outside the enterprise. \u2717 Have a separate personal GitHub identity. \u2717 Fork enterprise repos to personal accounts. . EMU = fully isolated, fully controlled.", "EMU vs Standard GHEC. Standard GHEC:. \u2022 Users have personal GitHub.com accounts. \u2022 SAML links their account to the enterprise. \u2022 Can contribute to public repos outside. \u2022 If they leave: account persists. . EMU:. \u2022 Enterprise owns and creates all accounts. \u2022 Fully isolated to the enterprise. \u2022 If deprovisioned: account suspended, all in enterprise", "Quick check. Quick Check. Can an EMU enterprise be created by converting an existing GHEC enterprise?. . A) Yes, in enterprise settings. B) Yes, with GitHub Support assistance. C) No \u2014 EMU requires a brand new enterprise. D) Yes, but only if SCIM is already configured. . Answer: C \u2014 EMU enterprises must be created new. Existing enterprises cannot be converted.", "EMU Setup Process. 1. Create a NEW GitHub Enterprise Cloud enterprise. 2. Configure SAML SSO at enterprise level. 3. Create a 'Setup User' account for SCIM. 4. Configure SCIM in the IdP using the Setup User token. 5. Begin provisioning users from the IdP. 6. All subsequent users come from IdP via SCIM", "Key concept: The EMU Setup User. A special account used only to configure SCIM provisioning.. . \u2022 Has a specific username format. \u2022 Used to generate the SCIM bearer token. \u2022 Should NOT be used for regular admin tasks. \u2022 After SCIM is running, use regular provisioned enterprise owners. \u2022 Treat like a service account: secure, audited", "Supported IdPs for EMU. EMU SCIM provisioning is supported with:. \u2022 Azure Active Directory (Azure AD / Entra ID). \u2022 Okta. \u2022 PingFederate. . Other IdPs: use SCIM protocol with manual configuration (limited support).", "Personal Access Tokens (PATs). PATs are credentials for API access and git operations.. . Classic PAT: broad scope-based, no mandatory expiry.. Fine-grained PAT: repository-specific permissions, mandatory expiry, org approval workflow.. . Enterprise policy can: restrict PAT types, set max expiry, require approval.", "Key concept: Classic vs Fine-grained PAT. Classic PAT:. \u2022 Scope-based (repo, admin:org, etc.). \u2022 No expiry by default. \u2022 Access to all repos user can access. . Fine-grained PAT:. \u2022 Specific repo(s) only. \u2022 Mandatory expiry. \u2022 Org-level approval option. \u2022 More secure and auditable", "Exam tip. Exam Tip: PAT Policy Controls. Enterprise/org admins can:. \u2022 Require fine-grained PATs (block classic). \u2022 Set maximum expiry duration. \u2022 Require org approval for fine-grained PATs. \u2022 See all PATs used against the org. \u2022 Revoke PATs that violate policy. . This is a security control, not just a suggestion.", "OAuth Apps vs GitHub Apps. OAuth App: Authenticates AS a user. Inherits all user permissions. No fine-grained control. Legacy approach.. . GitHub App: Has its OWN identity. Specific permissions per resource. Installed at org/repo level. Modern, recommended approach.", "Key concept: GitHub App Advantages. GitHub Apps:. \u2713 Own identity (not a user's identity). \u2713 Granular permissions (read-only on specific repos). \u2713 Org-level installation and management. \u2713 Shorter-lived tokens (installation tokens). \u2713 Not affected by user leaving the org. \u2713 Rate limits apply per app, not per user", "SSH Keys & Deploy Keys. User SSH key: tied to a user, can access all their repos. In SAML org: must be SAML-authorized.. . Deploy key: tied to a specific REPO, not a user. Read-only or read/write. Ideal for CI/CD systems. Does NOT need SAML authorization.", "Exam tip. Exam Tip: Deploy Key Use Case. When to use a deploy key:. \u2022 CI/CD pipeline needs access to one specific repo. \u2022 Access should NOT be tied to a user account. \u2022 Read-only access is sufficient (preferred). . Deploy keys are NOT tied to users and don't need SAML authorization.", "Key concept: SSH Certificates. SSH Certificate Authority registered with GitHub enables:. \u2022 Centralized SSH access management. \u2022 No individual key management per user. \u2022 Certificates issued by corporate CA. \u2022 Automatic expiry and rotation. \u2022 Available in GHEC and GHES. . Enterprise admins manage the CA registration.", "Quick check. Final Quiz. A CI/CD system needs read-only git access to one private repo without tying it to a user account. What is best?. . A) Classic PAT with repo scope. B) Fine-grained PAT for that repo. C) Deploy key on the repository. D) GitHub App installation. . Answer: C \u2014 Deploy keys are repo-specific, not user-tied, and can be read-only. Perfect for this use case.", "Summary. Day 8 Summary. \u2705 EMU = enterprise-owned accounts, fully isolated. \u2705 EMU = new enterprise only, cannot convert. \u2705 Fine-grained PAT = repo-specific, expiry required. \u2705 GitHub App = own identity, more secure than OAuth App. \u2705 Deploy key = repo-specific SSH, not user-tied. \u2705 EMU setup uses a special 'Setup User' for SCIM. . Week 2 Complete! Next: Week 3 \u2014 Access & Permissions \u2192"];
+
+function startPresentation(){
+  document.getElementById('start-overlay').style.display='none';
+  speakEnabled = true;
+  document.getElementById('speak-btn').textContent = '🔊';
+  document.getElementById('speak-btn').classList.add('speaking');
+  showSlide(0);
+  speakSlide(0);
+}
+
+function showSlide(n){
+  const slides = document.querySelectorAll('.slide');
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  current = n;
+  document.getElementById('counter').textContent = (n+1)+' / '+TOTAL;
+  document.getElementById('prog').style.width = ((n+1)/TOTAL*100)+'%';
+  if(autoTimer) clearTimeout(autoTimer);
+  if(autoAdvance && n < TOTAL-1){
+    const duration = Math.max(8000, (narrations[n]||'').split(' ').length * 60000 / (speeds[speedIdx] * 150) + 2000);
+    autoTimer = setTimeout(()=>nextSlide(), duration);
+  }
+}
+
+function speakSlide(n){
+  if(!speakEnabled) return;
+  synth.cancel();
+  const text = narrations[n] || '';
+  if(!text) return;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = speeds[speedIdx];
+  utt.pitch = 1;
+  utt.lang = 'en-US';
+  utt.onstart = ()=>{ speaking=true; document.getElementById('speak-btn').textContent='🔊'; };
+  utt.onend = ()=>{ speaking=false; };
+  synth.speak(utt);
+}
+
+function nextSlide(){
+  if(current < TOTAL-1){
+    showSlide(current+1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function prevSlide(){
+  synth.cancel();
+  if(current > 0){
+    showSlide(current-1);
+    if(speakEnabled) speakSlide(current);
+  }
+}
+function toggleSpeak(){
+  speakEnabled = !speakEnabled;
+  const btn = document.getElementById('speak-btn');
+  if(speakEnabled){
+    btn.textContent='🔊'; btn.classList.add('speaking');
+    speakSlide(current);
+  } else {
+    btn.textContent='🔈'; btn.classList.remove('speaking');
+    synth.cancel();
+  }
+}
+function cycleSpeed(){
+  speedIdx = (speedIdx+1) % speeds.length;
+  const labels = ['0.8×','1×','1.2×','1.5×'];
+  document.getElementById('speed-btn').textContent = labels[speedIdx];
+  if(speaking && speakEnabled) speakSlide(current);
+}
+function toggleAuto(){
+  autoAdvance = !autoAdvance;
+  const badge = document.getElementById('auto-badge');
+  badge.textContent = autoAdvance ? 'On' : 'Off';
+  badge.className = 'auto-badge ' + (autoAdvance ? 'auto-on' : 'auto-off');
+  if(autoAdvance) showSlide(current);
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+  if(e.key===' ') toggleSpeak();
+});
+let ts = null;
+document.addEventListener('touchstart', e=>{ ts = e.touches[0].clientX; });
+document.addEventListener('touchend', e=>{
+  if(ts===null) return;
+  const diff = ts - e.changedTouches[0].clientX;
+  if(Math.abs(diff)>50){ diff>0?nextSlide():prevSlide(); }
+  ts=null;
+});
+</script>
+</body>
+</html>

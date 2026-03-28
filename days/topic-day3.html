@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 3: GitHub Enterprise Server Administration — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 3: GitHub Enterprise Server Administra...</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day3-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 1: Support GitHub Enterprise</div>
+    <h1>GitHub Enterprise Server Administration</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 1 · Session 3 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>GHES Architecture & Installation</h2>
+      <p>GitHub Enterprise Server runs as a virtual machine appliance. It's distributed as an installation image that you deploy on your hypervisor or cloud infrastructure.</p>
+<div class="def-box"><div class="def-term">GHES Appliance</div>A pre-built, self-contained virtual machine image containing the GitHub application, database, search index, and all supporting services. You import this image into your environment and configure it.</div>
+<p>Supported platforms include VMware vSphere, Microsoft Hyper-V, Amazon AWS, Microsoft Azure, and Google Cloud Platform. GitHub recommends minimum hardware specs that scale with user count.</p>
+<div class="highlight">Initial setup is done through the <strong>Management Console</strong> — a web UI available at <code>https://&lt;hostname&gt;:8443</code>. This is separate from the main GitHub application UI.</div>
+<div class="exam-tip">The Management Console runs on port 8443. The main GitHub application runs on port 443 (HTTPS). Know these port distinctions — they appear in exam scenarios.</div>
+    </section>
+    <section class="section" id="sec2">
+      <h2>The Management Console</h2>
+      <p>The Management Console is a separate administrative interface for configuring the GHES appliance itself — not the GitHub application running inside it.</p>
+<div class="def-box"><div class="def-term">Management Console</div>Web UI at port 8443. Used to configure hostname, SSL certificates, SMTP, authentication methods, system resources, and to perform upgrades and maintenance mode operations.</div>
+<p>Key Management Console tasks:</p>
+<ul>
+<li>Configure TLS/SSL certificates</li>
+<li>Set hostname and network configuration</li>
+<li>Configure external authentication (LDAP, SAML, CAS)</li>
+<li>Enable/disable services (Actions, Packages, etc.)</li>
+<li>Apply hotpatches and upgrades</li>
+<li>Enable/disable maintenance mode</li>
+</ul>
+<div class="warning-box">Changes to the Management Console that affect core services require the application to be restarted. Maintenance mode should be enabled before applying configuration changes that require a restart.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>Upgrades and Hotpatches</h2>
+      <p>GHES has two update mechanisms: full upgrades and hotpatches.</p>
+<div class="def-box"><div class="def-term">Full Upgrade</div>Replaces the appliance OS and application. Requires downloading a new VM image or upgrade package (.pkg file). Usually requires maintenance mode and causes downtime (minutes to tens of minutes).</div>
+<div class="def-box"><div class="def-term">Hotpatch</div>An in-place patch for security fixes and minor bug fixes. Applied without replacing the OS image. Faster than a full upgrade. Can often be applied without maintenance mode (check release notes).</div>
+<p>GitHub's semantic versioning for GHES: <code>MAJOR.MINOR.PATCH-HOTPATCH</code>. For example, <code>3.11.4</code> is GHES version 3.11, patch level 4.</p>
+<div class="exam-tip">GHES only supports upgrades one minor version at a time. You cannot jump from 3.9 to 3.12 directly — you must upgrade through each minor version. Plan upgrade paths carefully.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>Backups and High Availability</h2>
+      <p>Data protection for GHES requires both regular backups and optionally a high-availability configuration.</p>
+<div class="def-box"><div class="def-term">backup-utils</div>GitHub's open-source backup tool for GHES. Uses rsync over SSH to create incremental snapshots of all GHES data: repositories, metadata, MySQL database, Redis, and more. Available at github.com/github/backup-utils.</div>
+<div class="def-box"><div class="def-term">High Availability (HA)</div>A GHES configuration with a primary and a replica appliance. The replica receives asynchronous data replication. If the primary fails, you perform manual failover to the replica.</div>
+<p>HA provides resilience against primary appliance failure. For geographic distribution, <strong>geo-replication</strong> adds additional read-only replica sites closer to distributed teams.</p>
+<div class="highlight">Backups using backup-utils are the responsibility of the GHES administrator — GitHub does NOT back up your self-hosted appliance. Schedule daily or more frequent backups.</div>
+<div class="exam-tip">Understand the difference: backup-utils = point-in-time snapshots for disaster recovery. HA replica = live replication for high availability. They serve different purposes and are often used together.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>Administrative Shell (SSH)</h2>
+      <p>GHES provides an administrative SSH interface for command-line management of the appliance.</p>
+<div class="def-box"><div class="def-term">Admin SSH Access</div>SSH access to the GHES appliance as the <code>admin</code> user on port 122 (not the standard port 22). Used for ghe-* administrative commands, log access, and support bundle generation.</div>
+<p>Common <code>ghe-*</code> commands:</p>
+<ul>
+<li><code>ghe-support-bundle</code> — Generate a support bundle</li>
+<li><code>ghe-backup</code> — Trigger a manual backup (if backup-utils configured)</li>
+<li><code>ghe-maintenance</code> — Enable/disable maintenance mode</li>
+<li><code>ghe-repl-status</code> — Check HA replication status</li>
+<li><code>ghe-diagnostics</code> — Run system diagnostics</li>
+</ul>
+<div class="warning-box">Admin SSH access (port 122) is different from git+SSH for repository operations (port 22). Always use port 122 for administrative tasks on GHES.</div>
+<div class="exam-tip">The exam tests knowledge of ghe-support-bundle and ghe-repl-status commands. Know what they do and when to use them.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day2.html" class="nav-btn" style="text-decoration:none">← Day 2</a>
+    <a href="topic-day3-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day4.html" class="nav-btn" style="text-decoration:none">Day 4 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `On which port does the GHES Management Console run by default?`, options: ["443", "80", "8080", "8443"], answer: 3, explanation: `The GHES Management Console runs on port 8443. The main GitHub application runs on port 443 (HTTPS).` },
+    { question: `An administrator needs to apply a security fix to GHES with minimal downtime. Which update mechanism should they use?`, options: ["Full upgrade", "Hotpatch", "Reinstallation", "Database migration"], answer: 1, explanation: `Hotpatches are designed for security fixes and minor bug fixes. They can often be applied in-place with less downtime than a full upgrade.` },
+    { question: `What is the correct way to upgrade GHES from version 3.9 to version 3.12?`, options: ["Upgrade directly from 3.9 to 3.12 in one step", "Upgrade through each minor version: 3.9→3.10→3.11→3.12", "Reinstall fresh with version 3.12", "Use hotpatch to jump versions"], answer: 1, explanation: `GHES only supports upgrades one minor version at a time. You must upgrade sequentially through each minor version.` },
+    { question: `Which tool is used to create incremental backup snapshots of a GHES instance?`, options: ["ghe-maintenance", "GitHub Connect", "backup-utils", "ghe-repl-status"], answer: 2, explanation: `backup-utils is GitHub's official open-source backup tool for GHES. It creates incremental snapshots using rsync over SSH.` },
+    { question: `An admin needs to connect to the GHES administrative shell for command-line operations. Which SSH port should they use?`, options: ["22", "443", "8443", "122"], answer: 3, explanation: `GHES admin SSH access uses port 122. Standard git+SSH operations use port 22. These are different interfaces for different purposes.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_3', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_3')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 Slides: Managing GitHub Enterprise Cloud — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+<div class="slide-app">
+
+  <div class="slide-overlay" id="overlay">
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:.75rem;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Day 2 · Slides</div>
+      <h2 style="font-family:var(--font-head);color:var(--text);margin-bottom:.5rem">Managing GitHub Enterprise Cloud</h2>
+      <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">20 slides · Voiceover narration</p>
+      <button class="btn-primary" onclick="startPresentation()">▶ Start Presentation</button>
+      <div style="margin-top:.75rem"><a href="topic-day2.html" style="font-size:.85rem;color:var(--text2)">📖 Reading instead</a></div>
+    </div>
+  </div>
+
+  <div class="slide-header">
+    <span style="font-size:.8rem;color:var(--text2)">Day 2: Managing GitHub Enterprise Cloud</span>
+    <div style="display:flex;gap:.5rem;align-items:center">
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed()">
+        <option value="0.8">0.8×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.2">1.2×</option>
+        <option value="1.5">1.5×</option>
+      </select>
+      <button class="slide-nav-btn" onclick="toggleNarration()" id="narBtn">🔊 On</button>
+      <a href="../index.html" class="slide-nav-btn" style="text-decoration:none">🏠</a>
+    </div>
+  </div>
+
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="slide-content" id="slideContent"></div>
+
+  <div class="slide-footer">
+    <button class="slide-nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← Prev</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="slide-nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+  </div>
+
+</div>
+
+<script>
+const SLIDES = [
+  { theme: "theme-blue", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Day 2 · Domain 1</div><h1 class="slide-heading" style="color:var(--accent)">Managing GitHub Enterprise Cloud</h1><p style="color:var(--text2);max-width:400px">Organizations, policies, billing & audit logs</p></div>`, narration: `Managing GitHub Enterprise Cloud. Organizations, policies, billing & audit logs` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise Admin Entry Point</h2><ul class="slide-body slide-list"><li>Access via github.com/enterprises/<slug></li><li>Enterprise owners can manage all orgs from here</li><li>No need to be individual org owner</li><li>Central hub for policy, billing, security settings</li></ul>`, narration: `Enterprise Admin Entry Point. Access via github.com/enterprises/<slug>. Enterprise owners can manage all orgs from here. No need to be individual org owner. Central hub for policy, billing, security settings` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Managing Organizations</h2><ul class="slide-body slide-list"><li>Create new orgs within enterprise</li><li>Transfer existing orgs into enterprise</li><li>Remove orgs from enterprise (they become independent)</li><li>Each org retains data when transferred</li><li>Transferred orgs become subject to enterprise policies</li></ul>`, narration: `Managing Organizations. Create new orgs within enterprise. Transfer existing orgs into enterprise. Remove orgs from enterprise (they become independent). Each org retains data when transferred. Transferred orgs become subject to enterprise policies` },
+  { theme: "theme-amber", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Transfer vs Create</h2><p class="slide-body">Transferred orgs keep all existing repos, teams, and members. Created orgs start fresh. Both become subject to enterprise policies immediately.</p></div></div>`, narration: `Transfer vs Create. Transferred orgs keep all existing repos, teams, and members. Created orgs start fresh. Both become subject to enterprise policies immediately.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise Policies: How They Work</h2><ul class="slide-body slide-list"><li>"Enforced" = org admins cannot override</li><li>"Allow organizations to configure" = org admins choose</li><li>Enforced policies appear greyed out in org settings</li><li>Applies to all orgs in the enterprise simultaneously</li></ul>`, narration: `Enterprise Policies: How They Work. "Enforced" = org admins cannot override. "Allow organizations to configure" = org admins choose. Enforced policies appear greyed out in org settings. Applies to all orgs in the enterprise simultaneously` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Key Enterprise Policies</h2><ul class="slide-body slide-list"><li>Repository visibility (public/private/internal)</li><li>Forking of private repositories</li><li>Actions: allowed actions and workflows</li><li>GitHub Advanced Security enablement</li><li>Two-factor authentication requirement</li></ul>`, narration: `Key Enterprise Policies. Repository visibility (public/private/internal). Forking of private repositories. Actions: allowed actions and workflows. GitHub Advanced Security enablement. Two-factor authentication requirement` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Internal Repositories</h2><ul class="slide-body slide-list"><li>Visible to all enterprise members by default</li><li>Not accessible to outside collaborators</li><li>Useful for inner-source sharing across orgs</li><li>Distinct from private (org-only) visibility</li><li>Only available when using enterprise accounts</li></ul>`, narration: `Internal Repositories. Visible to all enterprise members by default. Not accessible to outside collaborators. Useful for inner-source sharing across orgs. Distinct from private (org-only) visibility. Only available when using enterprise accounts` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Billing Manager Role</h2><ul class="slide-body slide-list"><li>Read-only access to billing data</li><li>Cannot manage enterprise members</li><li>Cannot change settings</li><li>Can view license usage and download reports</li><li>Useful for finance teams</li></ul>`, narration: `Billing Manager Role. Read-only access to billing data. Cannot manage enterprise members. Cannot change settings. Can view license usage and download reports. Useful for finance teams` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">What Billing Shows You</h2><ul class="slide-body slide-list"><li>License seat usage vs available seats</li><li>GitHub Actions minutes (hosted runners)</li><li>GitHub Packages storage consumption</li><li>GHAS committer count</li><li>Historical spend trends</li></ul>`, narration: `What Billing Shows You. License seat usage vs available seats. GitHub Actions minutes (hosted runners). GitHub Packages storage consumption. GHAS committer count. Historical spend trends` },
+  { theme: "theme-coral", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">GHAS Billing Gotcha</h2><p class="slide-body">GitHub Advanced Security bills per unique active committer — NOT per seat. One dev pushing to 10 GHAS repos = 1 committer count.</p></div></div>`, narration: `GHAS Billing Gotcha. GitHub Advanced Security bills per unique active committer — NOT per seat. One dev pushing to 10 GHAS repos = 1 committer count.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise Audit Log</h2><ul class="slide-body slide-list"><li>Records all significant enterprise actions</li><li>Each entry: actor, action, resource, timestamp, IP</li><li>Searchable by event type, actor, date</li><li>Export as JSON or CSV</li><li>Real-time streaming available</li></ul>`, narration: `Enterprise Audit Log. Records all significant enterprise actions. Each entry: actor, action, resource, timestamp, IP. Searchable by event type, actor, date. Export as JSON or CSV. Real-time streaming available` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Audit Log Streaming Destinations</h2><ul class="slide-body slide-list"><li>Amazon S3</li><li>Azure Blob Storage</li><li>Google Cloud Storage</li><li>Splunk</li><li>Datadog</li></ul>`, narration: `Audit Log Streaming Destinations. Amazon S3. Azure Blob Storage. Google Cloud Storage. Splunk. Datadog` },
+  { theme: "theme-teal", content: `<div class="slide-opener" style="min-height:50vh"><div style="background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:2rem;max-width:500px;text-align:center"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent);margin-bottom:.75rem">Key Point</div><h2 class="slide-heading" style="color:var(--accent);margin-bottom:1rem">Retention Key Fact</h2><p class="slide-body">Web UI shows 7 days of audit logs. Configure streaming to preserve logs indefinitely in your own storage system.</p></div></div>`, narration: `Retention Key Fact. Web UI shows 7 days of audit logs. Configure streaming to preserve logs indefinitely in your own storage system.` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Security Manager Role (Org-Level)</h2><ul class="slide-body slide-list"><li>Manages security alerts and policies for an org</li><li>Read access to all repos in org for security purposes</li><li>Can enable/disable security features</li><li>Does NOT have full org admin permissions</li><li>Introduced to separate security from org admin concerns</li></ul>`, narration: `Security Manager Role (Org-Level). Manages security alerts and policies for an org. Read access to all repos in org for security purposes. Can enable/disable security features. Does NOT have full org admin permissions. Introduced to separate security from org admin concerns` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Repository Creation Policies</h2><ul class="slide-body slide-list"><li>Enterprise owners can restrict who creates repos</li><li>Options: all members, owners only, or disabled</li><li>Can apply per-organization or enterprise-wide</li><li>Default visibility for new repos can be enforced</li></ul>`, narration: `Repository Creation Policies. Enterprise owners can restrict who creates repos. Options: all members, owners only, or disabled. Can apply per-organization or enterprise-wide. Default visibility for new repos can be enforced` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Enterprise Member Management</h2><ul class="slide-body slide-list"><li>View all enterprise members across orgs</li><li>Remove member from enterprise (removes from all orgs)</li><li>View which orgs each member belongs to</li><li>Download member list as CSV</li></ul>`, narration: `Enterprise Member Management. View all enterprise members across orgs. Remove member from enterprise (removes from all orgs). View which orgs each member belongs to. Download member list as CSV` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">IP Allow List</h2><ul class="slide-body slide-list"><li>Restrict access to enterprise to specific IP ranges</li><li>Applies to GitHub.com UI and API</li><li>Useful for VPN enforcement</li><li>Can be set at enterprise or organization level</li><li>Enterprise-level overrides org-level settings</li></ul>`, narration: `IP Allow List. Restrict access to enterprise to specific IP ranges. Applies to GitHub.com UI and API. Useful for VPN enforcement. Can be set at enterprise or organization level. Enterprise-level overrides org-level settings` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Actions Policy at Enterprise Level</h2><ul class="slide-body slide-list"><li>Allow all actions, only local actions, or selected actions</li><li>Can restrict to verified creators only</li><li>Can allow specific pattern-matched actions</li><li>Self-hosted runner groups can be shared across orgs</li><li>Policies flow down: enterprise → org → repo</li></ul>`, narration: `Actions Policy at Enterprise Level. Allow all actions, only local actions, or selected actions. Can restrict to verified creators only. Can allow specific pattern-matched actions. Self-hosted runner groups can be shared across orgs. Policies flow down: enterprise → org → repo` },
+  { theme: "theme-teal", content: `<h2 class="slide-heading">Summary: Day 2 Key Points</h2><ul class="slide-body slide-list"><li>Manage orgs from enterprise account</li><li>Enforced policies override org settings</li><li>Billing manager = read-only billing access</li><li>GHAS = unique committer billing</li><li>Audit log: 7-day UI retention, stream for longer</li></ul>`, narration: `Summary: Day 2 Key Points. Manage orgs from enterprise account. Enforced policies override org settings. Billing manager = read-only billing access. GHAS = unique committer billing. Audit log: 7-day UI retention, stream for longer` },
+  { theme: "theme-teal", content: `<div class="slide-opener"><div class="slide-chip" style="background:var(--accent-bg);color:var(--accent)">Session Complete</div><h1 class="slide-heading" style="color:var(--accent)">Day 2 Complete</h1><p class="slide-body" style="max-width:400px;text-align:center">Next: Day 3 — GitHub Enterprise Server administration, installation, upgrades, and backups.</p><a href="../days/topic-day3.html" style="margin-top:1rem;padding:.7rem 2rem;background:var(--accent);color:#000;border-radius:8px;text-decoration:none;font-weight:600">Next Session →</a></div>`, narration: `Day 2 Complete. Next: Day 3 — GitHub Enterprise Server administration, installation, upgrades, and backups.` },
+];
+
+let current = 0, narEnabled = true, spRate = 1, utterance = null;
+const total = SLIDES.length;
+
+function startPresentation() {
+  document.getElementById('overlay').style.display = 'none';
+  showSlide(0);
+  // Prime iOS audio
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0; speechSynthesis.speak(u);
+}
+
+function showSlide(idx) {
+  current = Math.max(0, Math.min(idx, total-1));
+  const s = SLIDES[current];
+  
+  // Theme
+  const app = document.querySelector('.slide-app');
+  app.className = 'slide-app ' + s.theme;
+  
+  // Content
+  document.getElementById('slideContent').innerHTML = s.content;
+  
+  // Progress
+  document.getElementById('progressFill').style.width = ((current+1)/total*100) + '%';
+  document.getElementById('slideCounter').textContent = (current+1) + ' / ' + total;
+  
+  // Buttons
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total-1 ? '✓ Done' : 'Next →';
+  
+  // Narration
+  if (narEnabled) narrate(s.narration);
+}
+
+function narrate(text) {
+  if (utterance) speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = spRate;
+  utterance.onend = () => {
+    if (narEnabled && current < total-1) {
+      setTimeout(() => navigate(1), 1200);
+    }
+  };
+  speechSynthesis.speak(utterance);
+}
+
+function navigate(dir) {
+  if (utterance) speechSynthesis.cancel();
+  const next = current + dir;
+  if (next >= 0 && next < total) showSlide(next);
+}
+
+function toggleNarration() {
+  narEnabled = !narEnabled;
+  document.getElementById('narBtn').textContent = narEnabled ? '🔊 On' : '🔇 Off';
+  if (!narEnabled && utterance) speechSynthesis.cancel();
+  else if (narEnabled) narrate(SLIDES[current].narration);
+}
+
+function changeSpeed() {
+  spRate = parseFloat(document.getElementById('speedSelect').value);
+  if (narEnabled) { if (utterance) speechSynthesis.cancel(); narrate(SLIDES[current].narration); }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+});
+
+// Swipe navigation
+let touchStart = 0;
+document.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStart - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 5: SAML SSO Configuration — GH-100</title>
+<link rel="stylesheet" href="../shared.css">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d1117">
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="nav-title">Day 5: SAML SSO Configuration</span>
+  <span class="nav-timer" id="timer">30:00</span>
+  <button class="nav-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+  <button class="nav-btn done-btn " id="doneBtn" onclick="markDone()">✓ Mark Done</button>
+  <span class="nav-links">
+    <a href="topic-day5-slides.html">🎞 Slides</a> &nbsp;
+    <a href="../index.html">🏠 Home</a>
+  </span>
+</nav>
+
+<div class="container">
+
+  <div style="margin-bottom:2rem">
+    <div style="font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem">Domain 2: Manage User Identities and Authentication</div>
+    <h1>SAML SSO Configuration</h1>
+    <div style="color:var(--text2);font-size:.85rem;margin-top:.4rem">Week 2 · Session 5 of 20 · 30 minutes</div>
+  </div>
+
+  
+    <section class="section" id="sec1">
+      <h2>What is SAML SSO?</h2>
+      <p>SAML (Security Assertion Markup Language) Single Sign-On lets users authenticate to GitHub using your organization's existing Identity Provider (IdP) — such as Okta, Azure AD (Entra ID), or OneLogin — instead of separate GitHub credentials.</p>
+<div class="def-box"><div class="def-term">SAML SSO</div>A federated authentication protocol where your IdP is the source of truth for identity. GitHub acts as the Service Provider (SP). Users authenticate at the IdP and receive an assertion that GitHub accepts.</div>
+<div class="def-box"><div class="def-term">Identity Provider (IdP)</div>The system that authenticates users. Common IdPs for GitHub: Okta, Azure AD (Microsoft Entra ID), OneLogin, PingFederate, ADFS.</div>
+<p>With SAML SSO, users still have GitHub.com accounts — they just authenticate through your IdP. This is different from Enterprise Managed Users (EMUs), where GitHub accounts are fully controlled by the IdP.</p>
+<div class="exam-tip">SAML SSO is configured at the organization level (GHEC) or the enterprise level. Know which — enterprise-level SAML SSO is a GHEC enterprise feature and applies to all member organizations.</div>
+    </section>
+    <section class="section" id="sec2">
+      <h2>Configuring SAML SSO</h2>
+      <p>Setting up SAML SSO requires configuration on both the GitHub side and your IdP side.</p>
+<p><strong>GitHub side</strong> (Organization Settings → Authentication Security → SAML SSO):</p>
+<ul>
+<li>Enable SAML SSO</li>
+<li>Enter your IdP's SSO URL (where GitHub redirects for authentication)</li>
+<li>Enter your IdP's Issuer URL</li>
+<li>Enter your IdP's public certificate (for verifying SAML responses)</li>
+</ul>
+<p><strong>IdP side</strong>:</p>
+<ul>
+<li>Create a SAML application for GitHub</li>
+<li>Set the ACS (Assertion Consumer Service) URL to GitHub's callback URL</li>
+<li>Set the Entity ID to <code>https://github.com/orgs/&lt;org-name&gt;</code></li>
+<li>Configure attribute mappings (email, username)</li>
+</ul>
+<div class="exam-tip">The SAML SSO setup in GitHub has a "Test SAML configuration" button. GitHub strongly recommends testing before enforcing — enforcement locks out users who haven't linked their GitHub account to the IdP.</div>
+    </section>
+    <section class="section" id="sec3">
+      <h2>SAML SSO Enforcement vs. Enablement</h2>
+      <p>There's an important distinction between <em>enabling</em> SAML SSO and <em>enforcing</em> it.</p>
+<div class="def-box"><div class="def-term">SAML Enabled (not enforced)</div>Users can optionally authenticate via SAML SSO, but it is not required. Users who haven't linked their GitHub account to the IdP can still access org resources with their GitHub credentials.</div>
+<div class="def-box"><div class="def-term">SAML Enforced</div>ALL members must authenticate via SAML SSO to access organization resources. Any member who hasn't linked their account will lose access. Outside collaborators are exempt from enforcement by default.</div>
+<div class="warning-box">Before enforcing SAML SSO, ensure all members have authenticated at least once via SAML to link their accounts. After enforcement, members who haven't linked will immediately lose access and must be re-invited.</div>
+<div class="highlight">After SAML enforcement, machine accounts (service accounts, bots) need special handling. They can be given a personal access token (PAT) authorized for SAML SSO, or be excluded from enforcement via the IdP.</div>
+    </section>
+    <section class="section" id="sec4">
+      <h2>Active Sessions & Authorized PATs</h2>
+      <p>When SAML SSO is enabled, users who authenticate via the browser automatically create an active SAML session for the organization. However, programmatic access via PATs and SSH keys requires additional authorization.</p>
+<div class="def-box"><div class="def-term">SAML-Authorized PAT</div>A Personal Access Token that has been explicitly authorized for SSO access to a specific organization. Users must authorize their PATs in addition to SAML authentication for API access.</div>
+<p>Users authorize PATs/SSH keys for SAML in their GitHub settings under <strong>Applications → Authorized OAuth Apps</strong> or <strong>SSH and GPG keys</strong>.</p>
+<div class="highlight">If a user's SAML session expires or they deauthorize from the IdP, their PAT/SSH key access is also revoked for SAML-protected resources. They must re-authenticate via SAML to restore access.</div>
+<div class="exam-tip">Common exam scenario: "A developer's CI/CD pipeline suddenly fails with authentication errors after SAML enforcement." The fix: have the developer authorize their PAT for SAML SSO.</div>
+    </section>
+    <section class="section" id="sec5">
+      <h2>Linked Identities & External Identities</h2>
+      <p>GitHub maintains a mapping between GitHub user accounts and IdP identities called <strong>external identities</strong>.</p>
+<div class="def-box"><div class="def-term">Linked Identity</div>The connection between a GitHub.com account and an IdP identity (SAML NameID). Created when a user first authenticates via SAML SSO. Organization owners can view these in Security settings.</div>
+<p>Organization owners can view, manage, and remove linked identities. When you remove a user's linked identity, they must re-authenticate via SAML to re-link. This is useful when users change IdP accounts.</p>
+<div class="highlight">If a user is <strong>deprovisioned in the IdP</strong> but not removed from GitHub, they can still access resources if SAML sessions or authorized tokens remain valid. This is a security risk — SCIM (next topic) solves this by automating deprovisioning.</div>
+<div class="exam-tip">Know that SAML SSO alone does NOT automatically remove users when deprovisioned in the IdP. SCIM is required for automatic deprovisioning. This distinction is heavily tested.</div>
+    </section>
+
+  <div class="quiz-section">
+    <h2>📝 Knowledge Check</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.5rem">Test your understanding of today's material. 5 questions covering key concepts.</p>
+    <div id="quiz-container"></div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;margin-top:2rem;flex-wrap:wrap">
+    <a href="topic-day4.html" class="nav-btn" style="text-decoration:none">← Day 4</a>
+    <a href="topic-day5-slides.html" class="nav-btn" style="text-decoration:none;flex:1;text-align:center">🎞 Open Slides</a>
+    <a href="topic-day6.html" class="nav-btn" style="text-decoration:none">Day 6 →</a>
+  </div>
+
+</div>
+
+<script src="../shared.js"></script>
+<script>
+const QUIZ_DATA = [
+    { question: `A user's SAML SSO has been enforced in their organization. Their CI/CD pipeline using a PAT suddenly cannot access repositories. What is the most likely cause?`, options: ["The PAT has expired", "The PAT has not been authorized for SAML SSO", "The user's GitHub account was deleted", "The repository permissions were changed"], answer: 1, explanation: `When SAML SSO is enforced, PATs must be explicitly authorized for SAML SSO. An unauthorized PAT cannot access SAML-protected resources.` },
+    { question: `What is the key difference between enabling SAML SSO and enforcing it?`, options: ["Enabling requires IdP configuration; enforcing does not", "Enforcement requires all members to use SAML; enabling makes it optional", "Enabling applies org-wide; enforcing is per-repository", "There is no difference"], answer: 1, explanation: `When enabled (not enforced), SAML SSO is optional. When enforced, all members must authenticate via SAML or lose access to organization resources.` },
+    { question: `What critical step should be taken before enforcing SAML SSO to avoid locking out members?`, options: ["Reset all member passwords", "Ensure all members have authenticated via SAML at least once", "Remove all outside collaborators first", "Disable all existing PATs"], answer: 1, explanation: `Members must link their GitHub account to their IdP identity before SAML enforcement. Enforcement immediately removes access for any unlinked members.` },
+    { question: `A user is deprovisioned in the IdP but still has an active SAML session in GitHub. What will happen if SAML SSO is enabled but NOT enforced?`, options: ["They immediately lose all access", "They can still access resources until their SAML session expires or they re-authenticate", "They are automatically removed from all organizations", "Their repositories are deleted"], answer: 1, explanation: `SAML alone does not automatically remove users. They retain access through existing sessions/tokens. SCIM is needed for automatic deprovisioning.` },
+    { question: `At which level can SAML SSO be configured in GitHub Enterprise Cloud?`, options: ["Only at the repository level", "Only at the organization level", "At the organization level or enterprise account level", "Only at the enterprise account level"], answer: 2, explanation: `SAML SSO can be configured at the organization level or at the enterprise account level. Enterprise-level SAML applies to all member organizations.` },
+  ];
+
+// Timer
+const timerEl = document.getElementById('timer');
+const timerBtnEl = document.getElementById('timerBtn');
+let remaining = 30 * 60, running = false, timerInterval;
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(timerInterval); running = false;
+    timerBtnEl.textContent = '▶ Resume';
+  } else {
+    running = true; timerBtnEl.textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      remaining--;
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      timerEl.textContent = m+':'+s;
+      if (remaining <= 300) timerEl.style.color='#f87171';
+      if (remaining <= 0) { clearInterval(timerInterval); running = false; timerBtnEl.textContent = 'Done!'; }
+    }, 1000);
+  }
+}
+
+function markDone() {
+  localStorage.setItem('gh100_day_5', JSON.stringify({done:true, ts:Date.now()}));
+  const btn = document.getElementById('doneBtn');
+  btn.classList.add('completed'); btn.textContent = '✓ Completed!';
+}
+
+// Check if already done
+if (localStorage.getItem('gh100_day_5')) {
+  document.getElementById('doneBtn').classList.add('completed');
+  document.getElementById('doneBtn').textContent = '✓ Completed!';
+}
+
+// Render quiz
+const qc = document.getElementById('quiz-container');
+qc.innerHTML = QUIZ_DATA.map((q,i) => `
+  <div class="quiz-q" id="qq-${i}">
+    <p class="q-text"><span class="q-num">Q${i+1}.</span> ${q.question}</p>
+    <div class="q-options" id="opts-${i}">
+      ${q.options.map((opt,j) => `<label class="q-opt" id="opt-${i}-${j}"><input type="radio" name="q${i}" value="${j}"><span>${opt}</span></label>`).join('')}
+    </div>
+    <div class="q-feedback" id="fb-${i}" style="display:none"></div>
+  </div>
+`).join('') + '<button class="btn-submit" onclick="submitQuiz()">Submit Answers</button><div id="quiz-score"></div>';
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_DATA.forEach((q,i) => {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = sel ? parseInt(sel.value) : -1;
+    const correct = chosen === q.answer;
+    if (correct) score++;
+    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+    const fb = document.getElementById(`fb-${i}`);
+    fb.style.display='block'; fb.className=`q-feedback ${correct?'correct':'incorrect'}`;
+    fb.innerHTML=`<strong>${correct?'✓ Correct!':'✗ Incorrect.'}</strong> ${q.explanation}`;
+    q.options.forEach((_,j) => {
+      const lbl = document.getElementById(`opt-${i}-${j}`);
+      if (j === q.answer) lbl.classList.add('opt-correct');
+      else if (j === chosen && !correct) lbl.classList.add('opt-wrong');
+    });
+  });
+  const sb = document.querySelector('.btn-submit'); sb.disabled=true;
+  document.getElementById('quiz-score').innerHTML=`<div class="score-box ${score>=4?'pass':'review'}"><span class="score-num">${score}/5</span><span class="score-label">${score>=4?'🎉 Great job!':'📖 Review the material'}</span></div>`;
+  if (score >= 4) markDone();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>

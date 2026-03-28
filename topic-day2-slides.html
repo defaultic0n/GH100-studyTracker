@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 Slides: Managing GitHub Enterprise Cloud — GH-100</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2dd4bf">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--teal:#2dd4bf;--text:#e6edf3;--text2:#8b949e;--border:#30363d}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;display:flex;flex-direction:column}
+#overlay{position:fixed;inset:0;z-index:200;background:rgba(13,17,23,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.overlay-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:13px;padding:4px 12px;border-radius:20px;margin-bottom:20px}
+.overlay h2{font-family:"Playfair Display",serif;font-size:clamp(22px,5vw,36px);margin-bottom:12px}
+.overlay p{color:var(--text2);font-size:15px;margin-bottom:32px;max-width:360px}
+.start-btn{background:var(--teal);color:#0d1117;font-weight:700;font-size:16px;padding:14px 40px;border-radius:8px;border:none;cursor:pointer;font-family:"DM Sans",sans-serif}
+.top-bar{height:52px;background:rgba(13,17,23,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.tb-badge{background:var(--teal);color:#0d1117;font-weight:700;font-size:11px;padding:2px 8px;border-radius:20px}
+.tb-title{font-size:13px;font-weight:600;margin-left:10px;color:var(--text);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{font-size:12px;color:var(--text2);font-weight:600}
+.sw{flex:1;overflow:hidden;position:relative;touch-action:pan-y}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px 24px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+.slide.active{opacity:1;pointer-events:all}
+.slide.section-slide .slide-inner{border:2px solid var(--sa);background:var(--sb);border-radius:16px;padding:36px 28px;max-width:480px;width:100%}
+.slide-domain{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;color:var(--sa)}
+.slide h1{font-family:"Playfair Display",serif;font-size:clamp(24px,6vw,42px);font-weight:700;line-height:1.2;margin-bottom:14px;color:var(--sa)}
+.slide h2{font-family:"Playfair Display",serif;font-size:clamp(18px,4vw,30px);font-weight:700;margin-bottom:18px;color:var(--sa)}
+.slide-body{font-size:clamp(13px,2.5vw,16px);line-height:1.75;color:#cdd5de;max-width:640px;text-align:left;width:100%}
+.slide-body ul{margin-left:18px}.slide-body li{margin-bottom:7px}.slide-body strong{color:#e6edf3}
+.slide-body code{background:var(--bg3);color:var(--teal);padding:2px 5px;border-radius:4px;font-size:12px;font-family:monospace}
+.def-card{background:var(--bg2);border-left:3px solid var(--sa);border-radius:0 8px 8px 0;padding:9px 13px;margin:7px 0;text-align:left;width:100%;max-width:640px}
+.def-card strong{color:var(--sa);display:block;margin-bottom:3px;font-size:13px}.def-card span{color:var(--text2);font-size:12px}
+.tip-card{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:11px 14px;border-radius:8px;margin-top:10px;font-size:12px;color:#fde68a;text-align:left;width:100%;max-width:640px}
+.dots{display:flex;gap:4px;justify-content:center;padding:8px;flex-wrap:wrap;max-width:400px;margin:0 auto;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0}
+.dot.active{background:var(--teal)}.dot.done{background:var(--text2)}
+.controls{background:rgba(13,17,23,.95);border-top:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ctrl-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:7px;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600}
+.ctrl-btn.active{background:var(--teal);color:#0d1117;border-color:var(--teal)}
+.speed-group{display:flex;gap:3px}.sp{flex:1}
+.ctrl-nav{background:var(--teal);color:#0d1117;border:none;padding:7px 14px;border-radius:7px;cursor:pointer;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:700}
+.ctrl-nav:disabled{background:var(--bg3);color:var(--text2);cursor:not-allowed;border:1px solid var(--border)}
+.ai{font-size:10px;color:var(--teal);font-weight:600;display:none}.ai.v{display:block}
+.pl{position:absolute;bottom:0;left:0;height:2px;background:var(--teal);transition:width .3s}
+</style></head><body>
+<div id="overlay">
+  <div class="overlay-badge">Day 2 · Slides</div>
+  <h2>Managing GitHub Enterprise Cloud</h2>
+  <p>20 slides with voiceover. Tap Start to enable audio on iOS.</p>
+  <button class="start-btn" onclick="start()">▶ Start Presentation</button>
+</div>
+<div class="top-bar">
+  <div style="display:flex;align-items:center"><span class="tb-badge">Day 2</span><span class="tb-title">Managing GitHub Enterprise Cloud</span></div>
+  <span class="sc" id="sc">1 / 14</span>
+</div>
+<div class="sw" id="sw"><div class="pl" id="pl" style="width:0%"></div></div>
+<div class="dots" id="dots"></div>
+<div class="controls">
+  <button class="ctrl-btn" id="btn-auto" onclick="toggleAuto()">⏵ Auto</button>
+  <span class="ai" id="ai">● PLAYING</span>
+  <div class="sp"></div>
+  <div class="speed-group">
+    <button class="ctrl-btn" onclick="setSpeed(0.8)" id="sp-0.8">0.8×</button>
+    <button class="ctrl-btn active" onclick="setSpeed(1)" id="sp-1">1×</button>
+    <button class="ctrl-btn" onclick="setSpeed(1.2)" id="sp-1.2">1.2×</button>
+    <button class="ctrl-btn" onclick="setSpeed(1.5)" id="sp-1.5">1.5×</button>
+  </div>
+  <div class="sp"></div>
+  <button class="ctrl-nav" id="btn-prev" onclick="prev()" disabled>‹</button>
+  <button class="ctrl-nav" id="btn-next" onclick="next()">›</button>
+</div>
+<script>
+const S=[{"title":"Managing GHEC Organizations","body":"Policies, audit logs, and security settings","type":"section","bg":"rgba(96,165,250,0.15)","accent":"#60a5fa","notes":"Day 2 goes deeper into GitHub Enterprise Cloud organization management — enterprise policies, audit logs, outside collaborators, and security controls."},{"title":"Org vs Enterprise Owner","body":"<ul><li><strong>Enterprise Owner:</strong><br>→ Manages all organizations<br>→ Sets enterprise-wide policies<br>→ Views unified audit log<br>→ Force-installs GitHub Apps</li><li><strong>Organization Owner:</strong><br>→ Manages single organization<br>→ Works within enterprise policy bounds</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Enterprise owners have authority over all organizations. Org owners control their single org but can't exceed enterprise policy limits."},{"title":"Three Policy States","body":"<ul><li><strong>Enabled for all orgs</strong> — forced ON, org owners cannot disable</li><li><strong>Disabled for all orgs</strong> — forced OFF, org owners cannot enable</li><li><strong>No policy</strong> — org owners configure independently</li></ul><div class='tip-card'>🎯 Three states! Not just on/off — No Policy means org decides.</div>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Three states for enterprise policies: enabled for all, disabled for all, or no policy. The third state allows org owners to configure independently. This three-state model is heavily tested."},{"title":"Common Enterprise Policies","body":"<ul><li>Repository creation permissions</li><li>Base repository permissions (None/Read/Write/Admin)</li><li>Team creation rights</li><li>Private/internal repo forking</li><li>Required two-factor authentication</li><li>GitHub Actions permissions</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"These are the most common enterprise policies you'll configure. Base permissions determine what all org members can do by default. Actions permissions control which workflows can run."},{"title":"Audit Logs","body":"Monitoring, retention, and SIEM integration","type":"section","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Audit logs are your enterprise security record. Let's cover categories, retention, and streaming."},{"title":"Audit Log Retention","body":"<ul><li><strong>Web events:</strong> 6 months (e.g., org settings, repo creation)</li><li><strong>Git events:</strong> 3 months (e.g., push, clone)</li><li><strong>Log Streaming</strong> — extends retention externally</li><li>Destinations: AWS S3, Azure Blob, Datadog, Splunk</li><li>Real-time event forwarding to your SIEM</li></ul><div class='tip-card'>🎯 6 months web, 3 months git — exam favourite!</div>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Six months for web events, three months for Git events. This distinction is frequently tested. Use log streaming if you need longer retention for compliance."},{"title":"Key Audit Log Categories","body":"<ul><li><strong>repo</strong> — create, delete, transfer, archive</li><li><strong>org</strong> — member add/remove, team changes</li><li><strong>business</strong> — enterprise settings changed</li><li><strong>authentication</strong> — SSO, 2FA events</li><li><strong>secret_scanning</strong> — secret detected</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Know the main audit categories for exam scenarios. Business covers enterprise-level changes. Authentication covers SSO and 2FA events. Use these categories to filter when investigating incidents."},{"title":"Security Controls","body":"2FA, IP allow lists, SSH CAs","type":"section","bg":"rgba(251,191,36,0.15)","accent":"#fbbf24","notes":"Enterprise security controls affect every organization. Let's review the key ones that appear on the exam."},{"title":"Required Two-Factor Authentication","body":"<ul><li>Enterprise owners can require 2FA enterprise-wide</li><li>Non-compliant users are <strong>REMOVED</strong> from orgs (not suspended)</li><li>Users receive email warning before removal</li><li>They can rejoin after enabling 2FA</li></ul><div class='tip-card'>🎯 Removed, not suspended! Critical exam detail.</div>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"When required 2FA is enforced, users without it are removed — not just warned or suspended. They can rejoin after enabling 2FA. This specific behavior is a common exam trap."},{"title":"IP Allow Lists & SSH CAs","body":"<ul><li><strong>IP Allow Lists:</strong> restrict access to approved IP ranges</li><li>Set at enterprise level (all orgs) or per-org</li><li>GitHub Apps and OAuth Apps also need to be allowed</li><li><strong>SSH CAs:</strong> short-lived certificates instead of static keys</li><li>Certificates can include expiry dates</li><li>Can restrict certificate access to specific repos</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"IP allow lists are a strong perimeter control. SSH Certificate Authorities let you issue short-lived certs to users — more secure than static SSH keys because they expire."},{"title":"Outside Collaborators","body":"Non-member access and management","type":"section","bg":"rgba(52,211,153,0.15)","accent":"#34d399","notes":"Outside collaborators are common but carry security implications. Let's understand how they differ from org members."},{"title":"Outside Collaborators vs Members","body":"<ul><li><strong>Members:</strong> Org-wide access via role + teams</li><li><strong>Outside Collaborators:</strong> Access to specific repos only</li><li>NOT in org membership lists</li><li>Can access private repos if explicitly invited</li><li>Enterprise policy can prevent adding them entirely</li><li>Removing from org removes ALL their repo access</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"The key distinction: members have role-based org-wide access. Outside collaborators only access repos they're explicitly added to. They don't appear in membership audits — a security risk."},{"title":"Day 2 Summary","body":"<ul><li>📋 3 policy states: Enabled / Disabled / No Policy</li><li>🗂️ Audit log: 6 months web, 3 months git</li><li>📡 Log streaming: AWS S3, Azure Blob, Datadog, Splunk</li><li>🔐 Required 2FA: REMOVED (not suspended)</li><li>🌐 IP Allow Lists: enterprise or per-org</li><li>👥 Outside collaborators: repo-only, not members</li></ul>","type":"content","bg":"rgba(45,212,191,0.15)","accent":"#2dd4bf","notes":"Day 2 summary: three policy states, audit retention numbers, 2FA removal behavior, IP allow lists, and outside collaborators. All high-frequency exam topics."},{"title":"Up Next: Day 3","body":"<ul><li>SAML SSO fundamentals</li><li>Configuring SAML for GitHub Enterprise</li><li>Identity providers: Okta, Azure AD</li><li>SAML enforcement and linked identities</li></ul>","type":"content","bg":"rgba(96,165,250,0.15)","accent":"#60a5fa","notes":"Tomorrow we move into Domain 2 — identity and authentication. SAML SSO is one of the highest-weighted exam topics. Take a break and come back fresh!"}];
+let cur=0,auto=false,rate=1,spk=false;
+const sw=document.getElementById("sw"),de=document.getElementById("dots"),scEl=document.getElementById("sc"),pl=document.getElementById("pl");
+function build(){
+  S.forEach((s,i)=>{
+    const d=document.createElement("div");
+    d.className="slide"+(s.type==="section"?" section-slide":"")+(i===0?" active":"");
+    d.style.setProperty("--sa",s.accent);d.style.setProperty("--sb",s.bg);
+    d.innerHTML=s.type==="section"?`<div class="slide-inner"><div class="slide-domain">Domain 1: Support GitHub Enterprise</div><h1>${s.title}</h1><div class="slide-body" style="text-align:center;color:${s.accent}">${s.body}</div></div>`:`<h2>${s.title}</h2><div class="slide-body">${s.body}</div>`;
+    sw.appendChild(d);
+    const dot=document.createElement("div");dot.className="dot"+(i===0?" active":"");de.appendChild(dot);
+  });
+}
+function show(n){
+  sw.querySelectorAll(".slide").forEach((s,i)=>s.classList.toggle("active",i===n));
+  de.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===n?" active":i<n?" done":"")});
+  cur=n;scEl.textContent=(n+1)+" / "+S.length;pl.style.width=((n+1)/S.length*100)+"%";
+  document.getElementById("btn-prev").disabled=n===0;document.getElementById("btn-next").disabled=n===S.length-1;
+}
+function speak(txt,cb){
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.rate=rate;u.lang="en-US";spk=true;
+  u.onend=()=>{spk=false;if(cb)cb()};u.onerror=()=>{spk=false;if(cb)cb()};
+  window.speechSynthesis.speak(u);
+}
+function autoAdv(){
+  if(!auto)return;
+  speak(S[cur].notes,()=>{if(!auto)return;if(cur<S.length-1)setTimeout(()=>{if(!auto)return;show(cur+1);autoAdv()},600);else stopAuto()});
+}
+function stopAuto(){auto=false;window.speechSynthesis.cancel();document.getElementById("btn-auto").className="ctrl-btn";document.getElementById("btn-auto").textContent="⏵ Auto";document.getElementById("ai").classList.remove("v")}
+function toggleAuto(){
+  auto=!auto;
+  if(auto){document.getElementById("btn-auto").className="ctrl-btn active";document.getElementById("btn-auto").textContent="⏸ Pause";document.getElementById("ai").classList.add("v");autoAdv()}
+  else stopAuto();
+}
+function next(){window.speechSynthesis.cancel();if(auto)stopAuto();if(cur<S.length-1)show(cur+1)}
+function prev(){window.speechSynthesis.cancel();if(auto)stopAuto();if(cur>0)show(cur-1)}
+function setSpeed(s){rate=s;document.querySelectorAll(".speed-group .ctrl-btn").forEach(b=>b.classList.remove("active"));document.getElementById("sp-"+s).classList.add("active");if(auto&&spk){window.speechSynthesis.cancel();autoAdv()}}
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next()}if(e.key==="ArrowLeft"){e.preventDefault();prev()}});
+let tx=0;sw.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+sw.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){if(dx<0)next();else prev()}},{passive:true});
+function start(){document.getElementById("overlay").style.display="none";window.speechSynthesis.speak(new SpeechSynthesisUtterance(""))}
+build();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
